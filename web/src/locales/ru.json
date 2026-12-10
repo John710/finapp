@@ -1,6 +1,8 @@
 {
   "app": {
-    "footer": "Данные хранятся на вашем сервере"
+    "footer": "Данные хранятся на вашем сервере",
+    "update_available": "Доступно обновление {version}",
+    "github_title": "Открыть проект на GitHub"
   },
   "nav": {
     "dashboard": "Обзор",
@@ -428,8 +430,8 @@
     "status_saved": "Сохранено",
     "status_unsaved": "Изменено",
     "theme": "Тема оформления",
-    "theme_desc": "Светлая, тёмная или авто",
-    "theme_auto": "Авто",
+    "theme_desc": "Светлая, тёмная или как в системе",
+    "theme_system": "Как в системе",
     "theme_light": "Светлая",
     "theme_dark": "Тёмная",
     "language": "Язык",

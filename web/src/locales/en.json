@@ -1,6 +1,8 @@
 {
   "app": {
-    "footer": "Your data stays on your own server"
+    "footer": "Your data stays on your own server",
+    "update_available": "update {version} available",
+    "github_title": "Open the project on GitHub"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -428,8 +430,8 @@
     "status_saved": "Saved",
     "status_unsaved": "Unsaved",
     "theme": "Theme",
-    "theme_desc": "Light, dark or auto",
-    "theme_auto": "Auto",
+    "theme_desc": "Light, dark or the system's",
+    "theme_system": "System",
     "theme_light": "Light",
     "theme_dark": "Dark",
     "language": "Language",

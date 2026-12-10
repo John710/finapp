@@ -20,7 +20,7 @@ import { useDismissable } from "@/lib/use-dismissable";
 const OPTIONS = [
   { value: "light", key: "settings.theme_light", Icon: Sun },
   { value: "dark", key: "settings.theme_dark", Icon: Moon },
-  { value: "system", key: "settings.theme_auto", Icon: Monitor },
+  { value: "system", key: "settings.theme_system", Icon: Monitor },
 ] as const;
 
 export function ThemeToggle() {

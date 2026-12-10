@@ -81,6 +81,7 @@
 - **Light and dark theme** — follows the system, or pinned from the header
 - **Search (Ctrl/Cmd+K)** — jump to a section, or start a new transaction
 - **Skeleton screens** — a page keeps its shape while it loads, so nothing jumps
+- **Release check** — the footer shows the version and announces a newer release from GitHub
 ---
  
 ## 🚀 Quick Start
@@ -121,7 +122,12 @@ docker compose up -d
 ```
  
 Open `http://localhost:6253` and complete the initial setup.
- 
+
+The footer carries the version beside the GitHub mark, and it tells you when a newer release
+exists. `GET /api/v1/version` asks GitHub at most once every six hours (a failed check is retried
+after ten minutes), so a page never waits on the network; an instance with no way out simply shows
+its version.
+
 ### HTTPS / Reverse Proxy
 
 The application does **not** enforce HTTPS or send HSTS headers itself. For production deployments, place FinApp behind a reverse proxy (Traefik, Nginx, Caddy, etc.) and configure TLS and HSTS there. This keeps plain HTTP access working for local development without breaking the app.

@@ -23,7 +23,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { HelpDialog } from "@/components/layout/help-dialog";
 import { Tooltip } from "@/components/tooltip";
-import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-links";
+import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { LOCALES, useI18n } from "@/lib/i18n";
