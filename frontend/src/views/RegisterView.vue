@@ -1,68 +1,64 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-app dark:bg-app-dark px-4">
-    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-card dark:shadow-card-dark border-0">
+  <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-sm border border-slate-200 dark:border-slate-800">
       <div class="text-center mb-6">
         <div class="w-12 h-12 rounded-xl mx-auto mb-4 overflow-hidden flex-shrink-0">
           <img src="/icon-192.png" alt="FinApp" class="w-full h-full object-cover" />
         </div>
-        <h1 class="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">{{ $t('auth.register') }}</h1>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-slate-100">{{ $t('auth.register') }}</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ $t('auth.register_subtitle') }}</p>
       </div>
-      <form class="space-y-4" @submit.prevent="handleRegister">
+      <form @submit.prevent="handleRegister" class="space-y-4">
         <div>
-          <label :for="`${uid}-login`" class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.username') }}</label>
+          <label class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.username') }}</label>
           <input
-            :id="`${uid}-login`"
             v-model="form.login"
             type="text"
             autocomplete="username"
             required
-            class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-0 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <div>
-          <label :for="`${uid}-password`" class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.password') }}</label>
+          <label class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.password') }}</label>
           <input
-            :id="`${uid}-password`"
             v-model="form.password"
             type="password"
             autocomplete="new-password"
             required
             minlength="6"
-            class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-0 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <div>
-          <label :for="`${uid}-confirm`" class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.confirm_password') }}</label>
+          <label class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.confirm_password') }}</label>
           <input
-            :id="`${uid}-confirm`"
             v-model="form.confirmPassword"
             type="password"
             autocomplete="new-password"
             required
             minlength="6"
-            class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-0 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <div>
-          <label :for="`${uid}-language`" class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.language') }}</label>
+          <label class="block text-sm font-medium mb-1.5 text-slate-700 dark:text-slate-300">{{ $t('auth.language') }}</label>
           <select
-            :id="`${uid}-language`"
             v-model="form.language"
-            class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border-0 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            class="w-full px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option v-for="lang in availableLocales" :key="lang" :value="lang">
               {{ lang === 'ru' ? 'Русский' : 'English' }}
             </option>
           </select>
         </div>
-        <button type="submit" :disabled="loading" class="w-full py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 shadow-card disabled:opacity-50 text-white font-medium transition-colors">
+        <button type="submit" :disabled="loading" class="w-full py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-medium transition-colors">
           {{ loading ? $t('common.loading') : $t('auth.create_account') }}
         </button>
       </form>
       <p class="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
         {{ $t('auth.already_have_account') }}
-        <router-link to="/login" class="text-primary-500 hover:text-primary-600 font-medium">
+        <router-link to="/login" class="text-primary-600 hover:text-primary-700 font-medium">
           {{ $t('auth.go_to_login') }}
         </router-link>
       </p>
@@ -71,14 +67,13 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted, useId } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { api } from '@/utils/api'
 import i18n from '@/i18n'
 
 const { t } = useI18n()
-const uid = useId()
 const router = useRouter()
 
 const availableLocales = i18n.global.availableLocales

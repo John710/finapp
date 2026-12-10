@@ -8,11 +8,8 @@ export const useCategoriesStore = defineStore('categories', () => {
 
   async function fetchCategories() {
     loading.value = true
-    try {
-      categories.value = await api('/categories')
-    } finally {
-      loading.value = false
-    }
+    categories.value = await api('/categories')
+    loading.value = false
   }
 
   async function createCategory(data) {

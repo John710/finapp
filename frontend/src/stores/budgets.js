@@ -8,11 +8,8 @@ export const useBudgetsStore = defineStore('budgets', () => {
 
   async function fetchBudgets() {
     loading.value = true
-    try {
-      budgets.value = await api('/budgets')
-    } finally {
-      loading.value = false
-    }
+    budgets.value = await api('/budgets')
+    loading.value = false
   }
 
   async function createBudget(data) {

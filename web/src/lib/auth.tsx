@@ -1,0 +1,140 @@
+"use client";
+
+/**
+ * FinApp web — the session.
+ *
+ * The backend keeps the tokens in httpOnly cookies, so this holds only what the interface needs:
+ * the signed-in account, whether the check has finished, and whether the instance still waits for
+ * its first user (the initial setup). A refresh on mount restores the session after a reload.
+ */
+
+import { useRouter } from "next/navigation";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { API_BASE, api } from "@/lib/api";
+
+export interface AuthUser {
+  id: number;
+  login: string;
+  role: string;
+  language?: string;
+  base_currency?: string;
+  [key: string]: unknown;
+}
+
+interface AuthValue {
+  user: AuthUser | null;
+  checked: boolean;
+  setupRequired: boolean;
+  signIn: (login: string, password: string, totpCode?: string) => Promise<AuthUser>;
+  /** The first run: creates the administrator (only while the instance has no account). */
+  setup: (login: string, password: string, language: string) => Promise<void>;
+  /** Creates an account from an invitation link. */
+  acceptInvite: (code: string, login: string, password: string, language: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  reload: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthValue>({
+  user: null,
+  checked: false,
+  setupRequired: false,
+  signIn: async () => ({}) as AuthUser,
+  setup: async () => {},
+  acceptInvite: async () => {},
+  signOut: async () => {},
+  reload: async () => {},
+});
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [setupRequired, setSetupRequired] = useState(false);
+
+  // The refresh cookie is the only way to learn who is signed in after a reload.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const data = await api<{ user: AuthUser }>("/auth/refresh", { method: "POST" });
+        if (active) setUser(data.user);
+      } catch (error) {
+        // A network failure is not a logout: fetch rejects with TypeError, an auth rejection does not.
+        if (active && !(error instanceof TypeError)) setUser(null);
+      } finally {
+        if (active) setChecked(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/setup-required`);
+        if (!res.ok) return;
+        const data = (await res.json()) as { required?: boolean };
+        if (active) setSetupRequired(Boolean(data.required));
+      } catch {
+        // The sign-in page says so if the instance cannot be reached.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const signIn = useCallback<AuthValue["signIn"]>(async (login, password, totpCode) => {
+    const body: Record<string, string> = { login, password };
+    if (totpCode) body.totp_code = totpCode;
+    const data = await api<{ user: AuthUser }>("/auth/login", { method: "POST", body });
+    setUser(data.user);
+    if (data.user?.language) window.localStorage.setItem("lang", data.user.language);
+    return data.user;
+  }, []);
+
+  const setup = useCallback<AuthValue["setup"]>(async (login, password, language) => {
+    await api("/setup", { method: "POST", body: { login, password, language } });
+  }, []);
+
+  const acceptInvite = useCallback<AuthValue["acceptInvite"]>(
+    async (code, login, password, language) => {
+      await api(`/invite/${encodeURIComponent(code)}`, {
+        method: "POST",
+        body: { login, password, language },
+      });
+    },
+    [],
+  );
+
+  const signOut = useCallback<AuthValue["signOut"]>(async () => {
+    try {
+      await api("/users/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+      window.localStorage.removeItem("lang");
+      window.localStorage.removeItem("base_currency");
+      router.replace("/login");
+    }
+  }, [router]);
+
+  const reload = useCallback<AuthValue["reload"]>(async () => {
+    const me = await api<AuthUser>("/users/me");
+    setUser(me);
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{ user, checked, setupRequired, signIn, setup, acceptInvite, signOut, reload }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthValue {
+  return useContext(AuthContext);
+}

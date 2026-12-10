@@ -1,21 +1,21 @@
 <template>
   <div v-if="visible" class="fixed inset-0 z-[70] flex items-center justify-center p-4" @keydown="onKeydown">
-    <div class="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" @click="cancel"></div>
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="cancel"></div>
     <div
       ref="modalRef"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="titleId"
-      class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 relative z-10 shadow-float border-0 outline-none"
+      class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 relative z-10 shadow-xl border border-slate-200 dark:border-slate-800 outline-none"
       tabindex="-1"
     >
-      <h3 :id="titleId" class="font-display text-lg font-semibold mb-2">{{ title }}</h3>
+      <h3 :id="titleId" class="text-lg font-bold mb-2">{{ title }}</h3>
       <p class="text-sm text-slate-500 mb-6">{{ message }}</p>
       <div class="flex gap-3">
-        <button ref="cancelBtn" class="flex-1 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" @click="cancel">
+        <button ref="cancelBtn" @click="cancel" class="flex-1 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
           {{ cancelText }}
         </button>
-        <button ref="confirmBtn" :class="danger ? 'bg-danger-500 hover:bg-danger-600' : 'bg-primary-500 hover:bg-primary-600 shadow-card'" class="flex-1 py-2.5 rounded-full text-white text-sm font-semibold transition-colors" @click="confirm">
+        <button ref="confirmBtn" @click="confirm" :class="danger ? 'bg-danger-500 hover:bg-danger-600' : 'bg-primary-600 hover:bg-primary-700'" class="flex-1 py-2.5 rounded-lg text-white text-sm font-medium transition-colors">
           {{ confirmText }}
         </button>
       </div>
@@ -25,15 +25,12 @@
 
 <script setup>
 import { ref, nextTick } from 'vue'
-import { useI18n } from 'vue-i18n'
-
-const { t } = useI18n()
 
 const visible = ref(false)
-const title = ref('')
+const title = ref('Confirm')
 const message = ref('')
-const confirmText = ref('')
-const cancelText = ref('')
+const confirmText = ref('OK')
+const cancelText = ref('Cancel')
 const danger = ref(false)
 let resolvePromise = null
 
@@ -43,16 +40,14 @@ const confirmBtn = ref(null)
 const cancelBtn = ref(null)
 
 function open(opts = {}) {
-  // A previous confirm that is still pending is superseded: settle it as cancelled
-  if (resolvePromise) resolvePromise(false)
-  title.value = opts.title || t('common.confirm_title')
+  title.value = opts.title || 'Confirm'
   message.value = opts.message || ''
-  confirmText.value = opts.confirmText || t('common.confirm')
-  cancelText.value = opts.cancelText || t('common.cancel')
+  confirmText.value = opts.confirmText || 'OK'
+  cancelText.value = opts.cancelText || 'Cancel'
   danger.value = opts.danger || false
   visible.value = true
   nextTick(() => {
-    cancelBtn.value?.focus()
+    confirmBtn.value?.focus()
   })
   return new Promise((resolve) => {
     resolvePromise = resolve

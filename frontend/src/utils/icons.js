@@ -26,7 +26,6 @@ export const uiIconImports = {
   repeat: () => import('@hugeicons/core-free-icons/dist/esm/RepeatIcon'),
   bell: () => import('@hugeicons/core-free-icons/dist/esm/Notification03Icon'),
   tag: () => import('@hugeicons/core-free-icons/dist/esm/Tag01Icon'),
-  share: () => import('@hugeicons/core-free-icons/dist/esm/Share01Icon'),
   settings: () => import('@hugeicons/core-free-icons/dist/esm/Settings01Icon'),
   user: () => import('@hugeicons/core-free-icons/dist/esm/UserIcon'),
   userAdd: () => import('@hugeicons/core-free-icons/dist/esm/UserAdd01Icon'),
@@ -42,8 +41,6 @@ export const uiIconImports = {
   boat: () => import('@hugeicons/core-free-icons/dist/esm/BoatIcon'),
   arrowDown: () => import('@hugeicons/core-free-icons/dist/esm/ArrowDown01Icon'),
   money: () => import('@hugeicons/core-free-icons/dist/esm/Money01Icon'),
-  calendar: () => import('@hugeicons/core-free-icons/dist/esm/Calendar01Icon'),
-  clock: () => import('@hugeicons/core-free-icons/dist/esm/Clock01Icon'),
 }
 
 export const categoryIconImports = {
@@ -66,8 +63,7 @@ export const categoryIconImports = {
   bread: () => import('@hugeicons/core-free-icons/dist/esm/Bread01Icon'),
   cake: () => import('@hugeicons/core-free-icons/dist/esm/CakeIcon'),
   beer: () => import('@hugeicons/core-free-icons/dist/esm/BeerIcon'),
-  // BottleWineIcon was dropped from the free icon set in @hugeicons/core-free-icons 4.3
-  wine: () => import('@hugeicons/core-free-icons/dist/esm/DrinkIcon'),
+  wine: () => import('@hugeicons/core-free-icons/dist/esm/BottleWineIcon'),
   pizza: () => import('@hugeicons/core-free-icons/dist/esm/Pizza01Icon'),
   iceCream: () => import('@hugeicons/core-free-icons/dist/esm/Cupcake01Icon'),
   cookie: () => import('@hugeicons/core-free-icons/dist/esm/CookieIcon'),

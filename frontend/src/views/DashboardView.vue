@@ -1,100 +1,59 @@
 <template>
   <div>
-    <!-- Gradient stat cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 mb-5">
-      <div class="rounded-3xl p-5 bg-gradient-to-br from-[#c9bef7] to-[#a18ff0] dark:from-[#4f439b] dark:to-[#3c327d] text-white shadow-card">
-        <div class="flex items-start justify-between mb-6">
-          <p class="text-sm text-white/80 font-medium">{{ $t('dashboard.total_balance') }}</p>
-          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center">
-            <Icon name="wallet" class="w-5 h-5" />
-          </div>
-        </div>
-        <p class="font-display text-2xl font-semibold tracking-tight truncate">{{ formatCurrency(totalBalance) }}</p>
+    <!-- Stats cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 lg:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.total_balance') }}</p>
+        <p class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white">{{ formatCurrency(totalBalance) }}</p>
       </div>
-      <div class="rounded-3xl p-5 bg-gradient-to-br from-[#fbd3b4] to-[#f2a488] dark:from-[#b06e3a] dark:to-[#8d5124] text-white shadow-card">
-        <div class="flex items-start justify-between mb-6">
-          <p class="text-sm text-white/80 font-medium">{{ $t('dashboard.income_month') }}</p>
-          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center">
-            <Icon name="money" class="w-5 h-5" />
-          </div>
-        </div>
-        <p class="font-display text-2xl font-semibold tracking-tight truncate">+{{ formatCurrency(monthIncome) }}</p>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 lg:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.income_month') }}</p>
+        <p class="text-xl lg:text-2xl font-bold text-primary-600">+{{ formatCurrency(monthIncome) }}</p>
       </div>
-      <div class="rounded-3xl p-5 bg-gradient-to-br from-[#b9d5f7] to-[#8fb9ef] dark:from-[#3e6ca6] dark:to-[#2e5382] text-white shadow-card">
-        <div class="flex items-start justify-between mb-6">
-          <p class="text-sm text-white/80 font-medium">{{ $t('dashboard.expense_month') }}</p>
-          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center">
-            <Icon name="arrowDown" class="w-5 h-5" />
-          </div>
-        </div>
-        <p class="font-display text-2xl font-semibold tracking-tight truncate">−{{ formatCurrency(monthExpense) }}</p>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 lg:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.expense_month') }}</p>
+        <p class="text-xl lg:text-2xl font-bold text-danger-500">−{{ formatCurrency(monthExpense) }}</p>
       </div>
-      <div class="rounded-3xl p-5 bg-gradient-to-br from-[#bfe9d8] to-[#8fd4bc] dark:from-[#2f8168] dark:to-[#226250] text-white shadow-card">
-        <div class="flex items-start justify-between mb-6">
-          <p class="text-sm text-white/80 font-medium">{{ $t('dashboard.active_accounts') }}</p>
-          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center">
-            <Icon name="layers" class="w-5 h-5" />
-          </div>
-        </div>
-        <p class="font-display text-2xl font-semibold tracking-tight">{{ accountsStore.accounts.length }}</p>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 lg:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.active_accounts') }}</p>
+        <p class="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white">{{ accountsStore.accounts.length }}</p>
       </div>
     </div>
 
     <!-- Quick info cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5 mb-6">
-      <router-link to="/accounts" class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-card dark:shadow-card-dark hover:shadow-float dark:hover:shadow-none transition-shadow flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-primary-100 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center flex-shrink-0">
-          <Icon name="money" class="w-6 h-6" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs text-slate-400 dark:text-slate-500 mb-0.5">{{ $t('dashboard.crypto_balance') }}</p>
-          <p class="font-display font-semibold truncate">{{ formatCurrency(cryptoBalance) }}</p>
-          <p class="text-xs text-slate-400 mt-0.5">{{ accountsStore.accounts.filter(a => a.type === 'crypto').length }} {{ $t('accounts.types.crypto') }}</p>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <router-link to="/accounts" class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.crypto_balance') }}</p>
+        <p class="text-lg font-bold text-slate-900 dark:text-white">{{ formatCurrency(cryptoBalance) }}</p>
+        <p class="text-xs text-slate-400 mt-1">{{ accountsStore.accounts.filter(a => a.type === 'crypto').length }} {{ $t('accounts.types.crypto') }}</p>
       </router-link>
-      <router-link to="/debts" class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-card dark:shadow-card-dark hover:shadow-float dark:hover:shadow-none transition-shadow flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center flex-shrink-0">
-          <Icon name="briefcase" class="w-6 h-6" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs text-slate-400 dark:text-slate-500 mb-0.5">{{ $t('dashboard.unpaid_debts') }}</p>
-          <p class="font-display font-semibold truncate text-danger-500">{{ formatCurrency(unpaidDebtsTotal) }}</p>
-          <p class="text-xs text-slate-400 mt-0.5">{{ debtsStore.debts.filter(d => d.status !== 'paid').length }} {{ $t('reports.unpaid') }}</p>
-        </div>
+      <router-link to="/debts" class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.unpaid_debts') }}</p>
+        <p class="text-lg font-bold text-danger-500">{{ formatCurrency(unpaidDebtsTotal) }}</p>
+        <p class="text-xs text-slate-400 mt-1">{{ debtsStore.debts.filter(d => d.status !== 'paid').length }} {{ $t('reports.unpaid') }}</p>
       </router-link>
-      <router-link to="/recurring/calendar" class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-card dark:shadow-card-dark hover:shadow-float dark:hover:shadow-none transition-shadow flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/15 text-amber-500 flex items-center justify-center flex-shrink-0">
-          <Icon name="repeat" class="w-6 h-6" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-xs text-slate-400 dark:text-slate-500 mb-0.5">{{ $t('dashboard.monthly_commitments') }}</p>
-          <p class="font-display font-semibold truncate text-primary-600 dark:text-primary-400">{{ formatCurrency(monthlyCommitments) }}</p>
-          <p class="text-xs text-slate-400 mt-0.5">{{ $t('dashboard.active_subscriptions', { count: activeRecurringCount }) }}</p>
-        </div>
+      <router-link to="/recurring" class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ $t('dashboard.upcoming_recurring') }}</p>
+        <p class="text-lg font-bold text-primary-600">{{ upcomingRecurring.length }} — {{ formatCurrency(upcomingRecurringTotal) }}</p>
+        <p class="text-xs text-slate-400 mt-1">≤ 5 {{ $t('common.days') }}</p>
       </router-link>
     </div>
 
-    <div v-if="accountsStore.accounts.length === 0" class="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-card dark:shadow-card-dark text-center">
-      <div class="w-20 h-20 rounded-full bg-primary-100 dark:bg-primary-500/15 text-primary-500 flex items-center justify-center mx-auto mb-5">
-        <Icon name="chart" class="w-9 h-9" />
+    <div v-if="accountsStore.accounts.length === 0" class="bg-white dark:bg-slate-900 rounded-xl p-12 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+      <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+        <Icon name="chart" class="w-8 h-8 text-slate-400" />
       </div>
-      <h3 class="font-display text-lg font-semibold mb-2">{{ $t('dashboard.no_data') }}</h3>
-      <p class="text-slate-500 mb-5">{{ $t('dashboard.no_data_desc') }}</p>
-      <router-link to="/transactions" class="inline-flex items-center px-5 py-2.5 bg-primary-500 hover:bg-primary-600 shadow-card text-white rounded-full text-sm font-semibold transition-colors">
+      <h3 class="text-lg font-semibold mb-2">{{ $t('dashboard.no_data') }}</h3>
+      <p class="text-slate-500 mb-4">{{ $t('dashboard.no_data_desc') }}</p>
+      <router-link to="/transactions" class="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition-colors">
         {{ $t('dashboard.add_transaction') }}
       </router-link>
     </div>
 
-    <div v-else class="grid lg:grid-cols-2 gap-4 lg:gap-5">
+    <div v-else class="grid lg:grid-cols-2 gap-6">
       <!-- Trend chart -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 lg:p-6 shadow-card dark:shadow-card-dark">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="font-display font-semibold">{{ $t('dashboard.income_vs_expense') }}</h3>
-          <div v-if="reportsStore.trend.length" class="flex gap-3 text-xs text-slate-400">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary-500"></span>{{ $t('reports.income') }}</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#b8c1ea]"></span>{{ $t('reports.expense') }}</span>
-          </div>
-        </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-semibold mb-4">{{ $t('dashboard.income_vs_expense') }}</h3>
         <div v-if="reportsStore.trend.length" class="relative h-64">
           <BaseChart :option="trendChartOption" />
         </div>
@@ -102,8 +61,8 @@
       </div>
 
       <!-- Category chart -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 lg:p-6 shadow-card dark:shadow-card-dark">
-        <h3 class="font-display font-semibold mb-1">{{ $t('dashboard.expenses_by_category') }}</h3>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-semibold mb-4">{{ $t('dashboard.expenses_by_category') }}</h3>
         <div v-if="reportsStore.byCategory.filter(c => parseFloat(c.total) > 0).length" class="relative h-64">
           <BaseChart :option="categoryChartOption" />
         </div>
@@ -111,8 +70,8 @@
       </div>
 
       <!-- Net worth chart -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 lg:p-6 shadow-card dark:shadow-card-dark">
-        <h3 class="font-display font-semibold mb-1">{{ $t('dashboard.net_worth') }}</h3>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-semibold mb-4">{{ $t('dashboard.net_worth') }}</h3>
         <div v-if="reportsStore.netWorth.length" class="relative h-64">
           <BaseChart :option="netWorthChartOption" />
         </div>
@@ -120,65 +79,33 @@
       </div>
 
       <!-- Savings rate -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 lg:p-6 shadow-card dark:shadow-card-dark">
-        <h3 class="font-display font-semibold mb-1">{{ $t('dashboard.savings_rate') }}</h3>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-semibold mb-4">{{ $t('dashboard.savings_rate') }}</h3>
         <div v-if="reportsStore.savingsRate" class="relative h-80">
           <BaseChart :option="savingsRateChartOption" :height="'280px'" />
         </div>
         <p v-else class="text-slate-500 text-center py-12">{{ $t('dashboard.no_chart_data') }}</p>
       </div>
 
-      <!-- Upcoming occurrences from the schedule projection -->
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl shadow-card dark:shadow-card-dark overflow-hidden">
-        <div class="px-5 lg:px-7 py-5 flex items-center justify-between">
-          <h3 class="font-display font-semibold">{{ $t('dashboard.upcoming_occurrences') }}</h3>
-          <router-link to="/recurring/calendar" class="text-sm text-primary-500 hover:text-primary-600 font-medium">{{ $t('common.view_all') }} →</router-link>
-        </div>
-        <div v-if="upcomingOccurrences.length === 0" class="px-5 lg:px-7 py-8 text-center text-slate-500 text-sm">{{ $t('recurring.empty') }}</div>
-        <div v-else class="divide-y divide-slate-100 dark:divide-slate-800">
-          <div v-for="occurrence in upcomingOccurrences" :key="occurrenceKey(occurrence)" class="px-5 lg:px-7 py-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" :class="isIncomingRow(occurrence) ? 'bg-primary-100 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400' : 'bg-rose-100 dark:bg-rose-500/15 text-rose-500'">
-                <Icon name="repeat" class="w-5 h-5" />
-              </div>
-              <div class="min-w-0">
-                <p class="font-semibold text-sm truncate">
-                  <template v-if="isInstallmentRow(occurrence)">
-                    <span aria-hidden="true">{{ occurrence.debt_type === 'lend' ? '↑' : '↓' }} </span><span class="sr-only">{{ $t(occurrence.debt_type === 'lend' ? 'recurring.calendar.debt_lend' : 'recurring.calendar.debt_borrow') }}: </span>
-                  </template>
-                  {{ occurrence.name || '-' }}
-                </p>
-                <p class="text-xs text-slate-400 mt-0.5">{{ formatDate(occurrence.date) }}<template v-if="isInstallmentRow(occurrence)"> • {{ $t('recurring.calendar.installment') }}</template><template v-else> • {{ occurrence.account_name }}</template></p>
-              </div>
-            </div>
-            <span class="font-display font-semibold text-sm whitespace-nowrap" :class="isIncomingRow(occurrence) ? 'text-primary-600 dark:text-primary-400' : 'text-danger-500'">
-              {{ isIncomingRow(occurrence) ? '+' : '−' }}{{ formatFull(occurrence.amount, occurrence.currency, baseCurrency, ratesStore.rates) }}
-            </span>
-          </div>
-        </div>
-      </div>
-
       <!-- Recent transactions -->
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl shadow-card dark:shadow-card-dark overflow-hidden">
-        <div class="px-5 lg:px-7 py-5 flex items-center justify-between">
-          <h3 class="font-display font-semibold">{{ $t('transactions.title') }}</h3>
-          <router-link to="/transactions" class="text-sm text-primary-500 hover:text-primary-600 font-medium">{{ $t('common.view_all') }} →</router-link>
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="font-semibold">{{ $t('transactions.title') }}</h3>
+          <router-link to="/transactions" class="text-sm text-primary-600 hover:text-primary-700 font-medium">{{ $t('common.view_all') }} →</router-link>
         </div>
         <div class="divide-y divide-slate-100 dark:divide-slate-800">
-          <div v-for="t in recentTransactions" :key="t.id" class="px-5 lg:px-7 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div
-class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
-                :class="t.type === 'income' ? 'bg-primary-100 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400' : t.type === 'transfer' ? 'bg-sky-100 dark:bg-sky-500/15 text-sky-500' : 'bg-rose-100 dark:bg-rose-500/15 text-rose-500'">
-                <Icon :name="t.category_icon || 'money'" set="category" class="w-5 h-5" />
+          <div v-for="t in recentTransactions" :key="t.id" class="p-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-medium" :class="t.type === 'income' ? 'bg-primary-100 text-primary-600' : 'bg-danger-100 text-danger-600'">
+                {{ t.type === 'income' ? '+' : '−' }}
               </div>
-              <div class="min-w-0">
-                <p class="font-semibold text-sm truncate">{{ formatNote(t) || t.category_name || '-' }}</p>
-                <p class="text-xs text-slate-400 mt-0.5">{{ formatDate(t.date) }} • {{ t.account_name }}</p>
+              <div>
+                <p class="font-medium text-sm">{{ formatNote(t.note) || t.category_name || '-' }}</p>
+                <p class="text-xs text-slate-500">{{ formatDate(t.date) }} • {{ t.account_name }}</p>
               </div>
             </div>
-            <span class="font-display font-semibold text-sm whitespace-nowrap ml-3" :class="t.type === 'income' ? 'text-primary-600 dark:text-primary-400' : t.type === 'expense' ? 'text-danger-500' : 'text-slate-600 dark:text-slate-300'">
-              {{ t.type === 'income' ? '+' : (t.type === 'expense' ? '−' : '') }}{{ formatFull(t.amount, t.account_currency, baseCurrency.value, ratesStore.rates) }}
+            <span class="font-medium text-sm" :class="t.type === 'income' ? 'text-primary-600' : 'text-danger-500'">
+              {{ t.type === 'income' ? '+' : '−' }}{{ formatFull(t.amount, t.account_currency, baseCurrency.value, ratesStore.rates) }}
             </span>
           </div>
         </div>
@@ -195,14 +122,11 @@ import { useTransactionsStore } from '../stores/transactions'
 import { useReportsStore } from '../stores/reports'
 import { useRatesStore } from '../stores/rates'
 import { useDebtsStore } from '../stores/debts'
+import { useRecurringStore } from '../stores/recurring'
 import { formatFull } from '@/utils/currency'
-import { isInstallmentRow, isIncomingRow, occurrenceKey } from '@/utils/installments'
 import { getUserLocale } from '@/utils/locale'
 import { formatCurrency as formatCurrencyValue, formatDate as formatDateValue } from '@/utils/format'
-import { logger } from '@/utils/logger.js'
 import { useDarkMode } from '@/composables/useDarkMode.js'
-import { useTransactionDisplay } from '@/composables/useTransactionDisplay'
-import { useChartOptions } from '@/composables/useChartOptions'
 const BaseChart = defineAsyncComponent(() => import('@/components/BaseChart.vue'))
 
 const { t } = useI18n()
@@ -212,45 +136,30 @@ const transactionsStore = useTransactionsStore()
 const reportsStore = useReportsStore()
 const ratesStore = useRatesStore()
 const debtsStore = useDebtsStore()
+const recurringStore = useRecurringStore()
 const baseCurrency = computed(() => ratesStore.baseCurrency)
 
 const { isDark } = useDarkMode()
-const dashboard = ref(null)
-const { formatNote } = useTransactionDisplay(accountsStore)
-const { trendChartOption: buildTrendOption, categoryChartOption: buildCategoryOption } = useChartOptions({ isDark, baseCurrency, ratesStore })
 
 onMounted(async () => {
+  accountsStore.fetchAccounts()
+  transactionsStore.fetchTransactions({ limit: 5 })
   ratesStore.fetchRates()
 
-  // Single aggregate endpoint instead of ~11 individual requests
   const now = new Date()
   const monthFrom = new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('sv-SE')
   const monthTo = now.toLocaleDateString('sv-SE')
+  reportsStore.fetchSummary({ from: monthFrom, to: monthTo })
+  debtsStore.fetchDebts()
+  recurringStore.fetchRules()
+
+  // Fetch trend for last 6 months
   const from = new Date(now.getFullYear(), now.getMonth() - 5, 1).toLocaleDateString('sv-SE')
   const to = now.toLocaleDateString('sv-SE')
-
-  try {
-    const data = await reportsStore.fetchDashboard({ trend_months: 6, networth_months: 12 })
-    // Hydrate the stores the templates read from (single source of truth per concern)
-    accountsStore.accounts = data.accounts
-    transactionsStore.transactions = data.recent_transactions
-    debtsStore.debts = data.debts_full || debtsStore.debts
-    dashboard.value = data
-  } catch (e) {
-    logger.error('Dashboard aggregate failed', e)
-    // Fallback to per-endpoint fetches so the dashboard still renders
-    accountsStore.fetchAccounts()
-    transactionsStore.fetchTransactions({ limit: 5 })
-    debtsStore.fetchDebts()
-    reportsStore.fetchSummary({ from: monthFrom, to: monthTo })
-    reportsStore.fetchTrend({ from, to })
-    reportsStore.fetchByCategory({ from, to, type: 'expense' })
-    reportsStore.fetchNetWorth({ months: 12 })
-    reportsStore.fetchSavingsRate({ from, to })
-  }
-
-  // byCategory (pie) still uses its own endpoint — needs per-category rows
+  reportsStore.fetchTrend({ from, to })
   reportsStore.fetchByCategory({ from, to, type: 'expense' })
+  reportsStore.fetchNetWorth({ months: 12 })
+  reportsStore.fetchSavingsRate({ from, to })
 })
 
 const totalBalance = computed(() => {
@@ -287,25 +196,193 @@ const unpaidDebtsTotal = computed(() => {
     }, 0)
 })
 
-const upcomingOccurrences = computed(() => dashboard.value?.recurring?.upcoming || [])
-const monthlyCommitments = computed(() => parseFloat(dashboard.value?.recurring?.monthly_commitments) || 0)
-const activeRecurringCount = computed(() => dashboard.value?.recurring?.active_count || 0)
+const upcomingRecurring = computed(() => {
+  const now = new Date()
+  const fiveDaysLater = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5)
+  return recurringStore.rules.filter(r => {
+    if (!r.is_active) return false
+    const nextDate = new Date(r.next_date)
+    return nextDate >= now && nextDate <= fiveDaysLater
+  })
+})
+
+const upcomingRecurringTotal = computed(() => {
+  return upcomingRecurring.value.reduce((sum, r) => {
+    const amount = parseFloat(r.amount) || 0
+    const converted = ratesStore.convert(amount, r.currency || baseCurrency.value, baseCurrency.value)
+    return sum + (converted !== null ? converted : amount)
+  }, 0)
+})
 
 const recentTransactions = computed(() => transactionsStore.transactions.slice(0, 5))
 
-const trendChartOption = computed(() => buildTrendOption(reportsStore.trend))
+const trendChartOption = computed(() => {
+  return {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => {
+        let result = params[0].axisValue + '<br/>'
+        params.forEach(p => {
+          result += `${p.marker} ${p.seriesName}: ${formatFull(p.value, baseCurrency.value, baseCurrency.value, ratesStore.rates)}<br/>`
+        })
+        return result
+      }
+    },
+    legend: { show: false },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: reportsStore.trend.map(t => t.month)
+    },
+    yAxis: {
+      type: 'value'
+    },
+    series: [
+      {
+        name: t('reports.income'),
+        type: 'bar',
+        data: reportsStore.trend.map(t => t.income),
+        itemStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: '#10b981' },
+              { offset: 1, color: '#059669' }
+            ]
+          },
+          borderRadius: [4, 4, 0, 0]
+        }
+      },
+      {
+        name: t('reports.expense'),
+        type: 'bar',
+        data: reportsStore.trend.map(t => t.expense),
+        itemStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: '#f43f5e' },
+              { offset: 1, color: '#dc2626' }
+            ]
+          },
+          borderRadius: [4, 4, 0, 0]
+        }
+      },
+      {
+        name: t('transactions.types.transfer'),
+        type: 'bar',
+        data: reportsStore.trend.map(t => t.transfer || 0),
+        itemStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: '#3b82f6' },
+              { offset: 1, color: '#2563eb' }
+            ]
+          },
+          borderRadius: [4, 4, 0, 0]
+        }
+      }
+    ]
+  }
+})
 
-const categoryChartOption = computed(() => buildCategoryOption(reportsStore.byCategory.filter(c => parseFloat(c.total) > 0)))
+const categoryChartOption = computed(() => {
+  const items = reportsStore.byCategory.filter(c => parseFloat(c.total) > 0)
+  return {
+    tooltip: {
+      trigger: 'item',
+      formatter: (params) => {
+        return `${params.marker} ${params.name}: ${formatFull(params.value, baseCurrency.value, baseCurrency.value, ratesStore.rates)} (${params.percent}%)`
+      }
+    },
+    legend: { show: false },
+    series: [
+      {
+        name: t('categories.title'),
+        type: 'pie',
+        radius: ['40%', '70%'],
+        center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: {
+          borderRadius: 6,
+          borderColor: 'transparent',
+          borderWidth: 0
+        },
+        label: {
+          show: true,
+          formatter: '{b}: {d}%',
+          fontSize: 11
+        },
+        emphasis: {
+          scale: true,
+          scaleSize: 10,
+          itemStyle: {
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: true,
+            fontSize: 14,
+            fontWeight: 'bold'
+          }
+        },
+        data: items.map(c => ({
+          value: parseFloat(c.total),
+          name: c.name,
+          itemStyle: { color: c.color || '#94a3b8' }
+        }))
+      }
+    ]
+  }
+})
 
 const netWorthChartOption = computed(() => {
   const values = reportsStore.netWorth.map(n => parseFloat(n.balance))
+  const min = values.length ? Math.min(...values) : 0
+  const max = values.length ? Math.max(...values) : 0
+
+  // Build a vertical gradient: green above zero, red below zero.
+  const colorStops = []
+  if (max > 0) {
+    colorStops.push({ offset: 0, color: 'rgba(16, 185, 129, 0.35)' })
+  }
+  if (min < 0 && max > 0) {
+    const zeroOffset = max / (max - min)
+    colorStops.push({ offset: zeroOffset, color: 'rgba(16, 185, 129, 0.35)' })
+    colorStops.push({ offset: zeroOffset, color: 'rgba(244, 63, 94, 0.35)' })
+  }
+  if (min < 0) {
+    colorStops.push({ offset: 1, color: 'rgba(244, 63, 94, 0.35)' })
+  }
+
+  let lineColor = '#0f766e'
+  if (min >= 0) lineColor = '#10b981'
+  else if (max <= 0) lineColor = '#f43f5e'
+  else lineColor = '#64748b'
 
   return {
     tooltip: {
       trigger: 'axis',
-      backgroundColor: isDark.value ? '#1e293b' : '#ffffff',
-      borderColor: isDark.value ? '#334155' : '#eceaf6',
-      textStyle: { color: isDark.value ? '#e2e8f0' : '#3f3d56' },
       formatter: (params) => {
         const p = params[0]
         return `${p.axisValue}<br/>${t('dashboard.net_worth')}: ${formatFull(p.value, baseCurrency.value, baseCurrency.value, ratesStore.rates)}`
@@ -321,13 +398,10 @@ const netWorthChartOption = computed(() => {
     },
     xAxis: {
       type: 'category',
-      data: reportsStore.netWorth.map(n => n.month),
-      axisLine: { lineStyle: { color: isDark.value ? '#334155' : '#eceaf6' } },
-      axisTick: { show: false }
+      data: reportsStore.netWorth.map(n => n.month)
     },
     yAxis: {
-      type: 'value',
-      splitLine: { lineStyle: { color: isDark.value ? 'rgba(148,163,184,0.12)' : '#f1f1f7' } }
+      type: 'value'
     },
     series: [
       {
@@ -337,15 +411,6 @@ const netWorthChartOption = computed(() => {
         symbol: 'circle',
         symbolSize: 6,
         data: values,
-        lineStyle: {
-          color: '#7c6fde',
-          width: 3
-        },
-        itemStyle: {
-          color: '#7c6fde',
-          borderColor: isDark.value ? '#0f172a' : '#ffffff',
-          borderWidth: 2
-        },
         areaStyle: {
           color: {
             type: 'linear',
@@ -353,11 +418,15 @@ const netWorthChartOption = computed(() => {
             y: 0,
             x2: 0,
             y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(124, 111, 222, 0.22)' },
-              { offset: 1, color: 'rgba(124, 111, 222, 0.02)' }
-            ]
+            colorStops
           }
+        },
+        lineStyle: {
+          color: lineColor,
+          width: 2
+        },
+        itemStyle: {
+          color: lineColor
         }
       }
     ]
@@ -367,15 +436,9 @@ const netWorthChartOption = computed(() => {
 const savingsRateChartOption = computed(() => {
   const savingsRate = reportsStore.savingsRate
   const rate = savingsRate?.rate || 0
-  let color = '#34d399'
-  let colorDark = '#10b981'
-  if (rate < 10) {
-    color = '#fb7185'
-    colorDark = '#f43f5e'
-  } else if (rate < 20) {
-    color = '#fbbf24'
-    colorDark = '#f59e0b'
-  }
+  let color = '#10b981'
+  if (rate < 10) color = '#f43f5e'
+  else if (rate < 20) color = '#f59e0b'
 
   // Data: only show savings rate as a percentage bar
   const data = [
@@ -386,9 +449,6 @@ const savingsRateChartOption = computed(() => {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      backgroundColor: isDark.value ? '#1e293b' : '#ffffff',
-      borderColor: isDark.value ? '#334155' : '#eceaf6',
-      textStyle: { color: isDark.value ? '#e2e8f0' : '#3f3d56' },
       formatter: () => {
         return `${savingsRate ? formatFull(savingsRate.savings, baseCurrency.value, baseCurrency.value, ratesStore.rates) : '0'} (${rate.toFixed(1)}%)`
       }
@@ -406,11 +466,11 @@ const savingsRateChartOption = computed(() => {
       show: true,
       axisLabel: {
         formatter: '{value}%',
-        color: isDark.value ? '#94a3b8' : '#9ca0b5'
+        color: isDark.value ? '#94a3b8' : '#64748b'
       },
       splitLine: {
         lineStyle: {
-          color: isDark.value ? 'rgba(148,163,184,0.12)' : '#f1f1f7'
+          color: isDark.value ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.1)'
         }
       }
     },
@@ -437,10 +497,10 @@ const savingsRateChartOption = computed(() => {
             y2: 0,
             colorStops: [
               { offset: 0, color: color },
-              { offset: 1, color: colorDark }
+              { offset: 1, color: color === '#10b981' ? '#059669' : color === '#f43f5e' ? '#dc2626' : '#d97706' }
             ]
           },
-          borderRadius: 999
+          borderRadius: 10
         },
         label: {
           show: true,
@@ -448,7 +508,7 @@ const savingsRateChartOption = computed(() => {
           formatter: () => {
             return `${rate.toFixed(1)}%`
           },
-          color: isDark.value ? '#f1f5f9' : '#3f3d56',
+          color: isDark.value ? '#f1f5f9' : '#1e293b',
           fontSize: 14,
           fontWeight: 500,
           padding: [0, 0, 0, 8]
@@ -462,6 +522,15 @@ const savingsRateChartOption = computed(() => {
 
 function formatCurrency(value) {
   return formatCurrencyValue(value || 0, baseCurrency.value)
+}
+
+function formatNote(note) {
+  if (!note) return ''
+  return note
+    .replace(/^Debt created:\s*/, t('debts.tx_created') + ': ')
+    .replace(/^debt_created:\s*/, t('debts.tx_created') + ': ')
+    .replace(/^Debt payment:\s*/, t('debts.tx_payment') + ': ')
+    .replace(/^debt_payment:\s*/, t('debts.tx_payment') + ': ')
 }
 
 function formatDate(date) {

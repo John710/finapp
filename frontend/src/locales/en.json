@@ -10,7 +10,6 @@
     "settings": "Settings",
     "tags": "Tags",
     "recurring": "Recurring",
-    "calendar": "Calendar",
     "accountdetail": "Account Details"
   },
   "auth": {
@@ -34,9 +33,7 @@
     "no_account": "Don't have an account?",
     "already_have_account": "Already have an account?",
     "go_to_register": "Create one",
-    "go_to_login": "Sign in",
-    "totp_code": "2FA code",
-    "totp_required": "Enter the 2FA code to sign in"
+    "go_to_login": "Sign in"
   },
   "dashboard": {
     "total_balance": "Total balance",
@@ -45,9 +42,7 @@
     "active_accounts": "Active accounts",
     "crypto_balance": "Crypto Balance",
     "unpaid_debts": "Unpaid Debts",
-    "monthly_commitments": "Monthly Commitments",
-    "active_subscriptions": "Active: {count}",
-    "upcoming_occurrences": "Upcoming Payments",
+    "upcoming_recurring": "Recurring Payments",
     "no_data": "No data",
     "no_data_desc": "Add your first account and transaction to see statistics",
     "add_transaction": "Add transaction",
@@ -59,11 +54,7 @@
     "savings_rate_desc": "of income saved",
     "saved": "Saved",
     "spent": "Spent",
-    "no_chart_data": "Not enough data for chart",
-    "greeting_morning": "Good morning",
-    "greeting_afternoon": "Good afternoon",
-    "greeting_evening": "Good evening",
-    "greeting_night": "Good night"
+    "no_chart_data": "Not enough data for chart"
   },
   "transactions": {
     "title": "Transactions",
@@ -78,17 +69,7 @@
     "to_account": "To account",
     "types": {
       "transfer": "Transfer"
-    },
-    "invalid_amount": "Enter a valid amount",
-    "split": "Split",
-    "split_toggle": "Split by categories",
-    "split_add_part": "Add part",
-    "split_sum": "Sum",
-    "split_invalid": "Each split part needs a category and an amount",
-    "attachments": "Attachments",
-    "attachments_empty": "No attachments yet",
-    "attachments_upload": "Upload file",
-    "confirm_delete_attachments": "Delete this transaction? Its attachments will be deleted too, and this cannot be undone."
+    }
   },
   "categories": {
     "title": "Categories",
@@ -102,11 +83,7 @@
       "income": "Income",
       "expense": "Expenses"
     },
-    "uncategorized": "Uncategorized",
-    "merge": "Merge",
-    "merge_desc": "Move everything from \"{name}\" into:",
-    "merge_confirm": "Merge this category? All its transactions, rules and budgets will be moved.",
-    "merge_done": "Categories merged"
+    "uncategorized": "Uncategorized"
   },
   "budgets": {
     "title": "Budgets",
@@ -117,10 +94,7 @@
     "period_week": "Week",
     "remaining": "Remaining",
     "warning": "⚠️ 80% reached",
-    "exceeded": "❌ Budget exceeded",
-    "no_category": "No category (tags only)",
-    "target_hint": "A budget can target a category, tags, or both",
-    "target_required": "Select a category or at least one tag"
+    "exceeded": "❌ Budget exceeded"
   },
   "debts": {
     "title": "Debts",
@@ -142,177 +116,23 @@
     "paid_off": "Debt is fully paid",
     "account": "Account",
     "tx_created": "Debt created",
-    "tx_payment": "Debt payment",
-    "locked_by_payments": "This debt already has payments, so the amount, currency, type and account can no longer be changed.",
-    "confirm_delete": "Delete this debt? The transactions it created on your accounts are reversed too; transactions you edited by hand are kept.",
-    "delete_kept": "{count} transaction(s) edited by hand were kept on the accounts",
-    "delete_unmatched": "{count} payment(s) had no matching transaction, so nothing was reversed for them",
-    "invalid_amount": "Enter a valid amount greater than zero",
-    "installments": {
-      "title": "Repayment schedule",
-      "hint": "Split the debt into dated payments. They show up in the payment calendar.",
-      "add": "Set up schedule",
-      "remove": "Remove schedule",
-      "mode": "How to build the schedule",
-      "mode_equal": "Equal parts",
-      "mode_manual": "Manually",
-      "count": "Number of payments",
-      "first_date": "First payment date",
-      "step": "Every",
-      "step_value": "Step length",
-      "step_unit": "Step unit",
-      "unit_month": "months",
-      "unit_week": "weeks",
-      "unit_day": "days",
-      "preview": "Schedule preview",
-      "row_date": "Date of payment {n}",
-      "row_amount": "Amount of payment {n}",
-      "remove_row": "Remove payment {n}",
-      "add_row": "Add payment",
-      "sum_line": "Schedule total: {sum} of {amount} {currency}",
-      "sum_ok": "The schedule matches the debt amount",
-      "sum_mismatch": "The schedule must add up to the debt amount exactly (off by {diff} {currency})",
-      "error_invalid": "Each payment needs a real date and a positive amount",
-      "error_empty": "Add at least one payment or remove the schedule",
-      "error_duplicate": "Two payments fall on the same date",
-      "error_too_small": "The debt amount is too small to split into that many payments",
-      "locked_hint": "Part of the schedule is already paid or skipped, so it is protected and cannot be changed here.",
-      "locked_amount": "The schedule is already in progress, so the debt amount can no longer be changed.",
-      "status_due": "Due",
-      "status_paid": "Paid",
-      "status_skipped": "Skipped",
-      "progress": "{paid}/{total} installments paid",
-      "saved_toast": "Schedule saved",
-      "removed_toast": "Schedule removed",
-      "save_failed": "The debt was saved, but the schedule was not: {error}",
-      "pay": "Pay off",
-      "skip": "Skip",
-      "unpay": "Cancel payment",
-      "unskip": "Restore",
-      "row_action": "{action}: installment for {date}",
-      "paid_toast": "Installment for {date} paid",
-      "skipped_toast": "Installment for {date} skipped",
-      "unpaid_toast": "Payment of the installment for {date} cancelled",
-      "unskipped_toast": "Installment for {date} restored"
-    }
+    "tx_payment": "Debt payment"
   },
   "recurring": {
     "title": "Recurring",
     "empty": "No recurring rules",
     "amount": "Amount",
-    "currency_from_account": "Taken from the selected account",
-    "toggle_active": "Active",
     "frequency": "Frequency",
     "next_date": "Next date",
     "next": "Next",
     "income": "Income",
     "expense": "Expense",
-    "schedule": "Schedule",
-    "due": "Due",
-    "paid_count": "{count} paid",
-    "paid_toast": "Payment recorded for {date}",
-    "skipped_toast": "Occurrence on {date} skipped",
-    "unpaid_toast": "Payment for {date} cancelled",
-    "unskipped_toast": "Occurrence on {date} restored",
-    "ran_toast": "Occurrence generated",
     "frequencies": {
       "daily": "Daily",
       "weekly": "Weekly",
       "biweekly": "Biweekly",
       "monthly": "Monthly",
       "yearly": "Yearly"
-    },
-    "status": {
-      "scheduled": "Scheduled",
-      "due_today": "Due today",
-      "overdue": "Overdue",
-      "paused": "Paused",
-      "finished": "Finished"
-    },
-    "filters": {
-      "status": "Any status"
-    },
-    "sorts": {
-      "label": "Sort by",
-      "next": "Next date",
-      "amount": "Amount",
-      "name": "Name"
-    },
-    "amount_modes": {
-      "occurrence": "Per occurrence",
-      "monthly": "Monthly",
-      "yearly": "Yearly"
-    },
-    "period": {
-      "monthly": "per month",
-      "yearly": "per year"
-    },
-    "interval": {
-      "label": "Every",
-      "anchor_day": "Anchor day",
-      "anchor_hint": "Day of the month the charge lands on. Short months use their last day.",
-      "units": {
-        "day": "days",
-        "week": "weeks",
-        "month": "months",
-        "year": "years"
-      },
-      "every": {
-        "day": "Every {count} days",
-        "week": "Every {count} weeks",
-        "month": "Every {count} months",
-        "year": "Every {count} years"
-      }
-    },
-    "fields": {
-      "start_date": "Start date",
-      "end_date": "End date",
-      "payment_limit": "Payment limit",
-      "unlimited": "Unlimited",
-      "notify_days_before": "Remind (days before)",
-      "auto_renew": "Renew automatically"
-    },
-    "actions": {
-      "pay": "Pay",
-      "skip": "Skip",
-      "unpay": "Cancel payment",
-      "unskip": "Restore payment",
-      "run_now": "Run now",
-      "history": "History"
-    },
-    "history": {
-      "title": "History",
-      "empty": "Nothing recorded yet",
-      "by": "by {login}",
-      "created": "Created",
-      "price_changed": "Amount changed",
-      "schedule_changed": "Schedule changed",
-      "currency_changed": "Currency changed",
-      "paused": "Paused",
-      "resumed": "Resumed",
-      "skipped": "Occurrence skipped",
-      "paid": "Payment recorded",
-      "ended": "Ended",
-      "created_detail": "{amount}, {schedule}",
-      "schedule_changed_detail": "New schedule: {schedule}",
-      "paid_detail": "{date} — {amount}",
-      "skipped_detail": "{date}",
-      "ended_detail": "Last payment {date}"
-    },
-    "calendar": {
-      "prev_month": "Previous month",
-      "next_month": "Next month",
-      "today": "Today",
-      "legend_upcoming": "Upcoming",
-      "legend_due": "Due today",
-      "legend_overdue": "Overdue",
-      "legend_paid": "Paid",
-      "legend_skipped": "Skipped",
-      "legend_debts": "Debts",
-      "occurrence": "Scheduled payment",
-      "installment": "Debt installment",
-      "debt_lend": "Debt: they owe me",
-      "debt_borrow": "Debt: I owe"
     }
   },
   "import": {
@@ -325,11 +145,7 @@
     "import_btn": "Import",
     "created": "Created",
     "skipped": "Skipped",
-    "uncategorized": "Imported without a category (name not found)",
     "errors": "Errors",
-    "row": "Row {row}",
-    "errors_more": "...and {count} more",
-    "date_format": "Date format",
     "completed": "Import completed",
     "fields": {
       "date": "Date",
@@ -339,9 +155,7 @@
       "account": "Account",
       "note": "Note",
       "currency": "Currency"
-    },
-    "failed": "Import failed",
-    "delimiter_tab": "Tab"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -383,10 +197,7 @@
     "next_date": "Next Date",
     "status": "Status",
     "upcoming": "Upcoming",
-    "upcoming_recurring_payments": "Upcoming Recurring Payments",
-    "plan": "Plan",
-    "actual": "Actual",
-    "recurring_plan_vs_actual": "Subscriptions: Plan vs Actual"
+    "upcoming_recurring_payments": "Upcoming Recurring Payments"
   },
   "tags": {
     "title": "Tags",
@@ -395,8 +206,7 @@
     "name": "Name",
     "color": "Color",
     "empty": "No tags",
-    "empty_desc": "Create tags to group transactions",
-    "empty_list": "No tags yet"
+    "empty_desc": "Create tags to group transactions"
   },
   "command_palette": {
     "placeholder": "Search commands...",
@@ -502,54 +312,7 @@
     "clear_db_desc": "Delete all accounts, transactions, budgets, etc. (keeps user settings)",
     "clear": "Clear",
     "clear_db_confirm": "Are you sure you want to delete all data? This cannot be undone!",
-    "clear_db_success": "Database cleared successfully",
-    "avatar": "Avatar",
-    "avatar_desc": "PNG, JPEG, WebP or GIF — automatically resized to 256px",
-    "avatar_upload": "Upload",
-    "avatar_remove": "Remove",
-    "avatar_invalid": "Could not process the image — use a PNG, JPEG, WebP or GIF file",
-    "access_title": "Access & API",
-    "totp_title": "Two-factor authentication",
-    "totp_qr_alt": "QR code for two-factor authentication",
-    "totp_desc": "An extra one-time code from an authenticator app at login",
-    "totp_enabled": "Two-factor authentication is enabled",
-    "totp_disabled": "Two-factor authentication is disabled",
-    "totp_setup": "Start setup",
-    "totp_enable": "Confirm",
-    "totp_disable": "Disable 2FA",
-    "totp_enabled_success": "Two-factor authentication enabled",
-    "totp_disabled_success": "Two-factor authentication disabled",
-    "tokens_title": "API tokens",
-    "tokens_desc": "Bearer tokens for external clients (Authorization: Bearer <token>)",
-    "tokens_empty": "No tokens created",
-    "token_name": "Token name",
-    "token_created_once": "Copy the token now — it is shown only once:",
-    "token_last_used": "Last used",
-    "feed_title": "Calendar feed",
-    "feed_desc": "Subscribe from any calendar app with an iCal link. Read-only: it lists your upcoming scheduled payments (subscriptions and debt installments), never your transactions.",
-    "feed_empty": "No calendar links created",
-    "feed_name": "Calendar name",
-    "feed_created_once": "Copy the link now — it is shown only once:",
-    "feed_copy": "Copy",
-    "feed_copied": "Calendar link copied",
-    "feed_copy_manual": "Clipboard is unavailable — select the link and copy it manually",
-    "feed_last_used": "Last synced",
-    "feed_revoked": "Revoked",
-    "sharing_title": "Family sharing",
-    "sharing_desc": "Open any account, budget, debt or recurring rule and press Share to grant access to the whole family or to specific users. Shared accounts appear in everyone’s reports and dashboards.",
-    "users_title": "Users",
-    "users_desc": "Create accounts for family members (admin only). Each user keeps private finances and can share individual entities.",
-    "users_admin_badge": "admin",
-    "users_you": "you",
-    "users_created": "Created",
-    "users_reset_password": "Reset password",
-    "users_new_password_prompt": "New password for {login} (min 8 chars):",
-    "users_delete_confirm": "Delete user {login} with ALL their data? This cannot be undone.",
-    "users_2fa_on": "2FA on",
-    "users_2fa_off": "2FA off",
-    "users_reset_2fa": "Reset 2FA",
-    "users_reset_2fa_confirm": "Turn off two-factor authentication for {login}? Their authenticator secret is removed and they can sign in with the password alone until they set 2FA up again.",
-    "users_reset_2fa_done": "Two-factor authentication reset for {login}"
+    "clear_db_success": "Database cleared successfully"
   },
   "common": {
     "save": "Save",
@@ -573,14 +336,7 @@
     "undo": "Undo",
     "saved": "Saved",
     "created": "Created",
-    "error": "Error",
-    "back": "Back",
-    "prev": "Previous",
-    "next": "Next",
-    "confirm": "Confirm",
-    "confirm_title": "Confirm action",
-    "kb": "KB",
-    "load_more": "Load more"
+    "error": "Error"
   },
   "notifications": {
     "title": "Notifications",
@@ -606,11 +362,9 @@
     "star": "Star on GitHub",
     "current_version": "Current version: {version}",
     "update_available": "New version available: {version}",
-    "checking_updates": "Checking for updates...",
-    "title": "About the app"
+    "checking_updates": "Checking for updates..."
   },
   "accounts": {
-    "confirm_delete": "Delete this account? All its transactions will be deleted too, and this cannot be undone.",
     "title": "Accounts",
     "empty": "Account list will appear here",
     "types": {
@@ -628,24 +382,6 @@
     "target_amount": "Target amount",
     "color": "Color",
     "of": "of",
-    "completed": "completed",
-    "reorder_handle": "Reorder: press ArrowUp/ArrowDown to move this account"
-  },
-  "sharing": {
-    "title": "Share",
-    "family": "Whole family",
-    "users": "Specific users",
-    "view": "Can view",
-    "edit": "Can edit",
-    "pick_user": "Select a user…",
-    "permission": "Permission",
-    "permission_for": "Permission for {user}",
-    "shared_badge": "Shared"
-  },
-  "errors": {
-    "rate_limited": "Too many requests — please wait a moment and try again",
-    "session_expired": "Session expired. Please sign in again",
-    "http_status": "Request failed (HTTP {status})",
-    "unexpected": "Something went wrong. Please try again"
+    "completed": "completed"
   }
 }

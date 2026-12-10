@@ -8,11 +8,8 @@ export const useAccountsStore = defineStore('accounts', () => {
 
   async function fetchAccounts() {
     loading.value = true
-    try {
-      accounts.value = await api('/accounts')
-    } finally {
-      loading.value = false
-    }
+    accounts.value = await api('/accounts')
+    loading.value = false
   }
 
   async function createAccount(data) {

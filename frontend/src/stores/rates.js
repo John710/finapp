@@ -3,7 +3,6 @@ import { ref, computed } from 'vue'
 import { api } from '../utils/api'
 import { getUserLocale } from '../utils/locale'
 import { logger } from '../utils/logger.js'
-import { formatCurrency } from '../utils/format.js'
 
 export const useRatesStore = defineStore('rates', () => {
   const rates = ref([])
@@ -62,23 +61,15 @@ export const useRatesStore = defineStore('rates', () => {
     if (Number.isNaN(num)) return '-'
 
     const converted = convert(num, fromCurrency, baseCurrency.value)
-    // No rate: show the amount in its own currency. Formatting the raw number
-    // with the base-currency symbol would present a wrong figure as correct.
-    if (converted === null) return formatCurrency(num, fromCurrency)
+    const baseFormatted = new Intl.NumberFormat(getUserLocale(), { style: 'currency', currency: baseCurrency.value }).format(converted !== null ? converted : num)
 
-    const baseFormatted = formatCurrency(converted, baseCurrency.value)
-    if (!showOriginal || fromCurrency === baseCurrency.value) return baseFormatted
+    if (!showOriginal || fromCurrency === baseCurrency.value || converted === null) return baseFormatted
 
-    return `${formatCurrency(num, fromCurrency)} ≈ ${baseFormatted}`
+    const origFormatted = new Intl.NumberFormat(getUserLocale(), { style: 'currency', currency: fromCurrency }).format(num)
+    return `${origFormatted} ≈ ${baseFormatted}`
   }
 
-  // Rates change at most daily — a short TTL avoids refetching /currencies on
-  // every page navigation (the store is reloaded on each view mount).
-  const RATES_TTL = 60 * 1000
-  let lastFetchedAt = 0
-
-  async function fetchRates(force = false) {
-    if (!force && rates.value.length && Date.now() - lastFetchedAt < RATES_TTL) return
+  async function fetchRates() {
     loading.value = true
     try {
       const [ratesRes, fiatRes] = await Promise.all([
@@ -87,7 +78,6 @@ export const useRatesStore = defineStore('rates', () => {
       ])
       rates.value = ratesRes
       fiatCurrencies.value = fiatRes
-      lastFetchedAt = Date.now()
     } catch (e) {
       logger.error('Failed to load rates', e)
     } finally {

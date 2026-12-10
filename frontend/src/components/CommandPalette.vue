@@ -1,10 +1,10 @@
 <template>
   <BaseModal
-    :model-value="modelValue"
-    width-class="max-w-lg p-0 rounded-3xl overflow-hidden"
-    z-class="z-[60]"
-    align-class="items-start justify-center pt-[20vh]"
-    @update:model-value="$emit('update:modelValue', $event)"
+    :modelValue="modelValue"
+    @update:modelValue="$emit('update:modelValue', $event)"
+    widthClass="max-w-lg p-0 rounded-xl overflow-hidden"
+    zClass="z-[60]"
+    alignClass="items-start justify-center pt-[20vh]"
   >
     <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
       <Icon name="search" class="w-5 h-5 text-slate-400" />
@@ -12,7 +12,6 @@
         ref="inputRef"
         v-model="query"
         :placeholder="$t('command_palette.placeholder')"
-        :aria-label="$t('command_palette.placeholder')"
         class="flex-1 bg-transparent outline-none text-sm"
         role="combobox"
         aria-expanded="true"
@@ -27,12 +26,12 @@
       <button
         v-for="(item, i) in filtered"
         :id="`command-option-${i}`"
-        :key="item.id"
+        :key="item.path"
         role="option"
         :aria-selected="i === selectedIndex"
-        class="w-full text-left px-4 py-2.5 flex items-center gap-3 transition-colors"
-        :class="i === selectedIndex ? 'bg-primary-100 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300' : 'hover:bg-slate-50 dark:hover:bg-slate-800'"
         @click="select(item)"
+        class="w-full text-left px-4 py-2.5 flex items-center gap-3 transition-colors"
+        :class="i === selectedIndex ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300' : 'hover:bg-slate-50 dark:hover:bg-slate-800'"
       >
         <Icon :name="item.icon" class="w-4 h-4 text-slate-400" />
         <span class="text-sm">{{ item.name }}</span>
@@ -59,18 +58,17 @@ const inputRef = ref(null)
 const selectedId = computed(() => filtered.value.length ? `command-option-${selectedIndex.value}` : undefined)
 
 const items = computed(() => [
-  { id: 'dashboard', name: t('nav.dashboard'), path: '/', icon: 'home' },
-  { id: 'transactions', name: t('nav.transactions'), path: '/transactions', icon: 'calculator' },
-  { id: 'accounts', name: t('nav.accounts'), path: '/accounts', icon: 'creditCard' },
-  { id: 'categories', name: t('nav.categories'), path: '/categories', icon: 'tag' },
-  { id: 'budgets', name: t('nav.budgets'), path: '/budgets', icon: 'wallet' },
-  { id: 'debts', name: t('nav.debts'), path: '/debts', icon: 'bank' },
-  { id: 'reports', name: t('nav.reports'), path: '/reports', icon: 'chart' },
-  { id: 'tags', name: t('nav.tags'), path: '/tags', icon: 'tag' },
-  { id: 'recurring', name: t('nav.recurring'), path: '/recurring', icon: 'repeat' },
-  { id: 'calendar', name: t('nav.calendar'), path: '/recurring/calendar', icon: 'calendar' },
-  { id: 'settings', name: t('nav.settings'), path: '/settings', icon: 'settings' },
-  { id: 'new-transaction', name: `${t('transactions.add')} (${t('command_palette.new_transaction')})`, path: '/transactions', icon: 'plus', shortcut: 'Ctrl+Shift+N' }
+  { name: t('nav.dashboard'), path: '/', icon: 'home' },
+  { name: t('nav.transactions'), path: '/transactions', icon: 'calculator' },
+  { name: t('nav.accounts'), path: '/accounts', icon: 'creditCard' },
+  { name: t('nav.categories'), path: '/categories', icon: 'tag' },
+  { name: t('nav.budgets'), path: '/budgets', icon: 'wallet' },
+  { name: t('nav.debts'), path: '/debts', icon: 'bank' },
+  { name: t('nav.reports'), path: '/reports', icon: 'chart' },
+  { name: t('nav.tags'), path: '/tags', icon: 'tag' },
+  { name: t('nav.recurring'), path: '/recurring', icon: 'repeat' },
+  { name: t('nav.settings'), path: '/settings', icon: 'settings' },
+  { name: `${t('transactions.add')} (${t('command_palette.new_transaction')})`, path: '/transactions', icon: 'plus', shortcut: 'Ctrl+Shift+N' }
 ])
 
 const filtered = computed(() => {
@@ -108,14 +106,14 @@ function onKeydown(e) {
   }
 }
 
-async function select(item) {
+function select(item) {
   close()
-  if (item.id === 'new-transaction') {
-    // The transactions view opens its "add" modal when it sees `?new=1`,
-    // both when it is freshly mounted and when it is already on screen
-    await router.push({ path: '/transactions', query: { new: '1' } })
+  if (item.path === '/transactions' && item.shortcut) {
+    router.push('/transactions')
+    // Emit event for parent to open transaction modal
+    setTimeout(() => window.dispatchEvent(new CustomEvent('open-transaction-modal')), 100)
   } else {
-    await router.push(item.path)
+    router.push(item.path)
   }
 }
 

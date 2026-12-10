@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useRatesStore } from './rates'
-import { api, clearRefreshDead } from '@/utils/api.js'
-import { releasePushSubscription } from '@/composables/usePush.js'
+import { api } from '@/utils/api.js'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -12,14 +11,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!user.value)
 
-  async function login(login, password, totpCode) {
-    const body = { login, password }
-    if (totpCode) body.totp_code = totpCode
+  async function login(login, password) {
     const data = await api('/auth/login', {
       method: 'POST',
-      body: JSON.stringify(body)
+      body: JSON.stringify({ login, password })
     })
-    clearRefreshDead()
     user.value = data.user
     if (data.user?.language) {
       localStorage.setItem('lang', data.user.language)
@@ -38,9 +34,6 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = data.user
       if (data.user?.language) {
         localStorage.setItem('lang', data.user.language)
-      }
-      if (data.user?.base_currency) {
-        useRatesStore().setBaseCurrency(data.user.base_currency)
       }
     } catch (e) {
       // A network failure is not a logout: fetch rejects with TypeError, while
@@ -91,9 +84,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     try {
-      // While the session is still valid: drop this device's push subscription
-      // so it stops receiving the previous user's notifications.
-      await releasePushSubscription()
       await api('/users/logout', { method: 'POST' })
     } finally {
       user.value = null

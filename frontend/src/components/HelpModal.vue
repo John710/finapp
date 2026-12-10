@@ -1,8 +1,8 @@
 <template>
-  <BaseModal :model-value="modelValue" width-class="max-w-md" z-class="z-[60]" @update:model-value="$emit('update:modelValue', $event)">
+  <BaseModal :modelValue="modelValue" @update:modelValue="$emit('update:modelValue', $event)" widthClass="max-w-md" zClass="z-[60]">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold">{{ $t('help.title') }}</h2>
-        <button type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" :aria-label="$t('common.close')" @click="close">
+        <button @click="close" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
           <Icon name="cancel" class="w-5 h-5" />
         </button>
       </div>
@@ -17,8 +17,8 @@
           </div>
         </div>
       </div>
-      <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
-        <button class="px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700" @click="close">{{ $t('common.close') }}</button>
+      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
+        <button @click="close" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700">{{ $t('common.close') }}</button>
       </div>
   </BaseModal>
 </template>

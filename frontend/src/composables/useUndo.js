@@ -1,4 +1,4 @@
-import { ref, computed, toValue } from 'vue'
+import { ref, computed } from 'vue'
 
 const undoStack = ref([])
 const timeouts = new Map()
@@ -8,13 +8,10 @@ function removeEntry(id) {
   timeouts.delete(id)
 }
 
-// `scope` may be a string, a ref or a getter. A reactive scope lets the layout
-// (mounted once) follow the current route instead of the page that happened to
-// be opened first.
 export function useUndo(scope = 'global') {
   function push({ message, action }) {
     const id = Date.now() + Math.random()
-    const entry = { id, scope: toValue(scope), message, action }
+    const entry = { id, scope, message, action }
     undoStack.value.push(entry)
     timeouts.set(
       id,
@@ -23,14 +20,12 @@ export function useUndo(scope = 'global') {
   }
 
   const toast = computed(() => {
-    const current = toValue(scope)
-    const last = undoStack.value.filter(item => item.scope === current).at(-1)
+    const last = undoStack.value.filter(item => item.scope === scope).at(-1)
     return last ? { message: last.message } : null
   })
 
   function undo() {
-    const current = toValue(scope)
-    const idx = undoStack.value.findLastIndex(item => item.scope === current)
+    const idx = undoStack.value.findLastIndex(item => item.scope === scope)
     if (idx === -1) return
     const [item] = undoStack.value.splice(idx, 1)
     if (timeouts.has(item.id)) {
@@ -41,9 +36,8 @@ export function useUndo(scope = 'global') {
   }
 
   function dismiss() {
-    const current = toValue(scope)
     const ids = undoStack.value
-      .filter(item => item.scope === current)
+      .filter(item => item.scope === scope)
       .map(item => item.id)
 
     ids.forEach(id => {
@@ -53,7 +47,7 @@ export function useUndo(scope = 'global') {
       }
     })
 
-    undoStack.value = undoStack.value.filter(item => item.scope !== current)
+    undoStack.value = undoStack.value.filter(item => item.scope !== scope)
   }
 
   return { toast, push, undo, dismiss }

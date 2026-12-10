@@ -77,6 +77,10 @@
 ### Localization
 - **Multi-Language** — English and Russian support
 - **Multi-Currency** — auto-synced exchange rates including crypto
+### Interface
+- **Light and dark theme** — follows the system, or pinned from the header
+- **Search (Ctrl/Cmd+K)** — jump to a section, or start a new transaction
+- **Skeleton screens** — a page keeps its shape while it loads, so nothing jumps
 ---
  
 ## 🚀 Quick Start
@@ -225,7 +229,7 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | Layer | Technologies |
 |-------|-------------|
 | **Backend** | Node.js, Fastify, PostgreSQL, JWT, Web Push, Shoutrrr |
-| **Frontend** | Vue 3, Pinia, Vue Router, Vue I18n, Tailwind CSS v4, ECharts, Vite |
+| **Frontend** | React 19, Next.js 16 (static export), Tailwind CSS v4 + daisyUI, TypeScript, Biome |
 | **Infrastructure** | Docker, GitHub Actions, GHCR |
  
 ---
@@ -234,7 +238,10 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 
 Every user keeps **private finances by default**. Anything can additionally be shared — per entity:
 
-1. The **first registered user** becomes the administrator. They create accounts for family members in **Settings → Access & API → Users** (each member then logs in with their own credentials). Registration itself stays closed.
+1. The **first run** creates the administrator at `/setup` — registration is never open. Everybody
+   else joins through an **invitation link** the administrator creates in **Settings → Invitations**
+   (`/invite?code=...`); one link creates one account, and each member then signs in with their own
+   credentials.
 2. Open an account, budget, debt or recurring rule and press **Share**. Grant access to the **whole family** or to **specific users**, with either permission:
    - **Can view** — the entity and its history appear in the grantee's lists, dashboards and reports
    - **Can edit** — additionally lets the grantee work with the data: add transactions to a shared account (transfers included), record payments on a shared debt
@@ -317,13 +324,13 @@ finapp/
 │   ├── routes/            # API routes
 │   ├── services/          # Business logic
 │   └── server.js
-├── frontend/
+├── web/
+│   ├── scripts/           # build helpers (CSP hashes, locale check)
 │   └── src/
-│       ├── components/    # Vue components
-│       ├── composables/   # Vue composables
-│       ├── stores/        # Pinia stores
-│       ├── views/         # Pages
-│       └── router/
+│       ├── app/           # Next.js App Router pages (a static export)
+│       ├── components/    # React components
+│       ├── lib/           # API client, session, i18n, helpers
+│       └── locales/       # i18n translations
 ├── .github/workflows/     # CI/CD
 ├── .env.example
 ├── docker-compose.yml
@@ -336,7 +343,7 @@ finapp/
  
 REST API available at `/api/v1`:
  
-`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/admin` (user management, demo data) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/import` · `/export` · `/notifications` · `/config` · `/health`
+`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/setup` (the first run) · `/invites` and `/invite/:code` (invitation links) · `/admin` (user management, demo data) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/import` · `/export` · `/notifications` · `/config` · `/health` · `/integrations` (a summary for another app of the household, and adding a transaction — authenticated by a personal API token)
  
 ---
  
@@ -347,12 +354,14 @@ REST API available at `/api/v1`:
 cd backend && npm install && npm run dev
  
 # Frontend (separate terminal)
-cd frontend && npm install && npm run dev
+cd web && npm install && npm run dev
 ```
  
 Requirements: Node.js 24+, PostgreSQL 15+
 
-Linting: `cd backend && npm run lint` / `cd frontend && npm run lint` (ESLint + Prettier configs are included).
+Linting: `cd backend && npm run lint` (ESLint + Prettier) / `cd web && npm run check` (Biome).
+
+The web app is checked with `cd web && npm run test`: TypeScript, Biome and `scripts/check-locales.mjs`, which fails when `src/locales/en.json` and `ru.json` stop carrying the same keys.
 
 > ⚠️ **`npm run migrate:down` is destructive.** Several down-migrations drop columns with user data (e.g. migration 15 removes `user_id` from core tables). Always take a `pg_dump` backup before rolling anything back.
 
