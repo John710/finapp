@@ -21,6 +21,7 @@ vi.setConfig({ testTimeout: 30000 })
 const { default: authPlugin } = await import('../plugins/auth.js')
 const { default: authRoutes, REFRESH_CONSUME_SQL, TOTP_MAX_FAILURES, TOTP_LOCK_MINUTES } = await import('../routes/auth.js')
 const { default: usersAdminRoutes } = await import('../routes/users_admin.js')
+const { default: setupRoutes } = await import('../routes/setup.js')
 
 const USER_ID = 7
 const PASSWORD = 'correct horse battery'
@@ -64,6 +65,7 @@ function buildApp(handlers = []) {
   app.register(authPlugin)
   app.register(authRoutes, { prefix: '/api/v1' })
   app.register(usersAdminRoutes, { prefix: '/api/v1' })
+  app.register(setupRoutes, { prefix: '/api/v1' })
   return { app, queries }
 }
 
@@ -218,9 +220,9 @@ describe('POST /users/logout', () => {
 describe('password length (bcrypt reads 72 bytes)', () => {
   const longPassword = 'ж'.repeat(40) // 40 characters, 80 UTF-8 bytes
 
-  it('refuses it at registration', async () => {
+  it('refuses it at setup', async () => {
     const { app, queries } = buildApp()
-    const res = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { login: 'alice', password: longPassword } })
+    const res = await app.inject({ method: 'POST', url: '/api/v1/setup', payload: { login: 'alice', password: longPassword } })
     expect(res.statusCode).toBe(400)
     expect(res.json().error).toMatch(/72 bytes/)
     expect(queries).toHaveLength(0)
@@ -228,7 +230,7 @@ describe('password length (bcrypt reads 72 bytes)', () => {
 
   it('accepts 72 bytes exactly', async () => {
     const { app } = buildApp([{ match: /SELECT 1 FROM users/, rows: [{ '?column?': 1 }] }])
-    const res = await app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { login: 'alice', password: 'ж'.repeat(36) } })
+    const res = await app.inject({ method: 'POST', url: '/api/v1/setup', payload: { login: 'alice', password: 'ж'.repeat(36) } })
     // Past the length check: refused only because the instance already has a user
     expect(res.json().error).not.toMatch(/72 bytes/)
   })
