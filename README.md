@@ -337,6 +337,7 @@ finapp/
 │       ├── components/    # React components
 │       ├── lib/           # API client, session, i18n, helpers
 │       └── locales/       # i18n translations
+├── docs/adr/              # architecture decisions, one page each
 ├── .github/workflows/     # CI/CD
 ├── .env.example
 ├── docker-compose.yml
