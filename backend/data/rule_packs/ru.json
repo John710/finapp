@@ -1,0 +1,211 @@
+{
+  "key": "ru",
+  "name": {
+    "ru": "Россия",
+    "en": "Russia"
+  },
+  "description": {
+    "ru": "Частые магазины, сервисы и банковские формулировки: продукты, транспорт, аптеки, связь, подписки, зарплата.",
+    "en": "Common Russian merchants and bank wordings: groceries, transport, pharmacies, telecoms, subscriptions, salary."
+  },
+  "version": "1.0.0",
+  "categories": [
+    { "name": "Food", "type": "expense", "color": "#f43f5e", "icon": "utensils" },
+    { "name": "Transport", "type": "expense", "color": "#f59e0b", "icon": "car" },
+    { "name": "Entertainment", "type": "expense", "color": "#8b5cf6", "icon": "gamepad2" },
+    { "name": "Utilities", "type": "expense", "color": "#3b82f6", "icon": "home" },
+    { "name": "Clothes", "type": "expense", "color": "#ec4899", "icon": "tshirt" },
+    { "name": "Health", "type": "expense", "color": "#14b8a6", "icon": "heartPulse" },
+    { "name": "Subscriptions", "type": "expense", "color": "#6366f1", "icon": "creditCard" },
+    { "name": "Salary", "type": "income", "color": "#10b981", "icon": "wallet" },
+    { "name": "Freelance", "type": "income", "color": "#059669", "icon": "briefcase" }
+  ],
+  "rules": [
+    {
+      "name": "Продукты",
+      "priority": 10,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ПЯТЁРОЧКА" },
+        { "field": "note", "op": "contains", "value": "ПЯТЕРОЧКА" },
+        { "field": "note", "op": "contains", "value": "МАГНИТ" },
+        { "field": "note", "op": "contains", "value": "ПЕРЕКРЁСТОК" },
+        { "field": "note", "op": "contains", "value": "ПЕРЕКРЕСТОК" },
+        { "field": "note", "op": "contains", "value": "ВКУСВИЛЛ" },
+        { "field": "note", "op": "contains", "value": "ЛЕНТА" },
+        { "field": "note", "op": "contains", "value": "АШАН" },
+        { "field": "note", "op": "contains", "value": "ДИКСИ" },
+        { "field": "note", "op": "contains", "value": "ОКЕЙ" },
+        { "field": "note", "op": "contains", "value": "САМОКАТ" },
+        { "field": "note", "op": "contains", "value": "КРАСНОЕ&БЕЛОЕ" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Food" }]
+    },
+    {
+      "name": "Кафе и доставка",
+      "priority": 12,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ВКУСНО И ТОЧКА" },
+        { "field": "note", "op": "contains", "value": "ШОКОЛАДНИЦА" },
+        { "field": "note", "op": "contains", "value": "КОФЕ" },
+        { "field": "note", "op": "contains", "value": "БУРГЕР" },
+        { "field": "note", "op": "contains", "value": "KFC" },
+        { "field": "note", "op": "contains", "value": "ROSTIC" },
+        { "field": "note", "op": "contains", "value": "РОСТИКС" },
+        { "field": "note", "op": "contains", "value": "ДОДО ПИЦЦА" },
+        { "field": "note", "op": "contains", "value": "ЯНДЕКС ЕДА" },
+        { "field": "note", "op": "contains", "value": "DELIVERY CLUB" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Food" }]
+    },
+    {
+      "name": "Транспорт и топливо",
+      "priority": 20,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ЯНДЕКС.ТАКСИ" },
+        { "field": "note", "op": "contains", "value": "ЯНДЕКС ТАКСИ" },
+        { "field": "note", "op": "contains", "value": "СИТИМОБИЛ" },
+        { "field": "note", "op": "contains", "value": "СИТИ МОБИЛ" },
+        { "field": "note", "op": "contains", "value": "UBER" },
+        { "field": "note", "op": "contains", "value": "ЛУКОЙЛ" },
+        { "field": "note", "op": "contains", "value": "ГАЗПРОМНЕФТЬ" },
+        { "field": "note", "op": "contains", "value": "РОСНЕФТЬ" },
+        { "field": "note", "op": "contains", "value": "ТАТНЕФТЬ" },
+        { "field": "note", "op": "contains", "value": "АЗС" },
+        { "field": "note", "op": "contains", "value": "РЖД" },
+        { "field": "note", "op": "contains", "value": "АЭРОЭКСПРЕСС" },
+        { "field": "note", "op": "contains", "value": "ПАРКОВКА" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Transport" }]
+    },
+    {
+      "name": "Связь и интернет",
+      "priority": 30,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "МТС" },
+        { "field": "note", "op": "contains", "value": "МЕГАФОН" },
+        { "field": "note", "op": "contains", "value": "БИЛАЙН" },
+        { "field": "note", "op": "contains", "value": "TELE2" },
+        { "field": "note", "op": "contains", "value": "ТЕЛЕ2" },
+        { "field": "note", "op": "contains", "value": "YOTA" },
+        { "field": "note", "op": "contains", "value": "РОСТЕЛЕКОМ" },
+        { "field": "note", "op": "contains", "value": "МГТС" },
+        { "field": "note", "op": "contains", "value": "ДОМ.РУ" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Utilities" }]
+    },
+    {
+      "name": "ЖКХ",
+      "priority": 32,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ЖКХ" },
+        { "field": "note", "op": "contains", "value": "КВАРТПЛАТА" },
+        { "field": "note", "op": "contains", "value": "МОСЭНЕРГОСБЫТ" },
+        { "field": "note", "op": "contains", "value": "ЭНЕРГОСБЫТ" },
+        { "field": "note", "op": "contains", "value": "ВОДОКАНАЛ" },
+        { "field": "note", "op": "contains", "value": "МЕЖРЕГИОНГАЗ" },
+        { "field": "note", "op": "contains", "value": "ТЕПЛОСЕТЬ" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Utilities" }]
+    },
+    {
+      "name": "Аптеки и здоровье",
+      "priority": 30,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "АПТЕКА" },
+        { "field": "note", "op": "contains", "value": "РИГЛА" },
+        { "field": "note", "op": "contains", "value": "АСНА" },
+        { "field": "note", "op": "contains", "value": "ЗДРАВСИТИ" },
+        { "field": "note", "op": "contains", "value": "ИНВИТРО" },
+        { "field": "note", "op": "contains", "value": "ГЕМОТЕСТ" },
+        { "field": "note", "op": "contains", "value": "СТОМАТОЛОГИЯ" },
+        { "field": "note", "op": "contains", "value": "МЕДСИ" },
+        { "field": "note", "op": "contains", "value": "ПОЛИКЛИНИКА" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Health" }]
+    },
+    {
+      "name": "Подписки",
+      "priority": 20,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ЯНДЕКС ПЛЮС" },
+        { "field": "note", "op": "contains", "value": "YANDEX PLUS" },
+        { "field": "note", "op": "contains", "value": "КИНОПОИСК" },
+        { "field": "note", "op": "contains", "value": "NETFLIX" },
+        { "field": "note", "op": "contains", "value": "SPOTIFY" },
+        { "field": "note", "op": "contains", "value": "APPLE.COM/BILL" },
+        { "field": "note", "op": "contains", "value": "ITUNES" },
+        { "field": "note", "op": "contains", "value": "GOOGLE ONE" },
+        { "field": "note", "op": "contains", "value": "IVI" },
+        { "field": "note", "op": "contains", "value": "OKKO" },
+        { "field": "note", "op": "contains", "value": "WINK" },
+        { "field": "note", "op": "contains", "value": "TELEGRAM PREMIUM" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Subscriptions" }]
+    },
+    {
+      "name": "Одежда и маркетплейсы",
+      "priority": 40,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "WILDBERRIES" },
+        { "field": "note", "op": "contains", "value": "ВАЙЛДБЕРРИЗ" },
+        { "field": "note", "op": "contains", "value": "OZON" },
+        { "field": "note", "op": "contains", "value": "ОЗОН" },
+        { "field": "note", "op": "contains", "value": "СПОРТМАСТЕР" },
+        { "field": "note", "op": "contains", "value": "ДЕКАРТЛОН" },
+        { "field": "note", "op": "contains", "value": "ЛАМОДА" },
+        { "field": "note", "op": "contains", "value": "ZARA" },
+        { "field": "note", "op": "contains", "value": "UNIQLO" },
+        { "field": "note", "op": "contains", "value": "ADIDAS" },
+        { "field": "note", "op": "contains", "value": "NIKE" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Clothes" }]
+    },
+    {
+      "name": "Развлечения",
+      "priority": 40,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "КИНО" },
+        { "field": "note", "op": "contains", "value": "STEAM" },
+        { "field": "note", "op": "contains", "value": "PLAYSTATION" },
+        { "field": "note", "op": "contains", "value": "NINTENDO" },
+        { "field": "note", "op": "contains", "value": "ТЕАТР" },
+        { "field": "note", "op": "contains", "value": "КОНЦЕРТ" },
+        { "field": "note", "op": "contains", "value": "МУЗЕЙ" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Entertainment" }]
+    },
+    {
+      "name": "Зарплата",
+      "priority": 10,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ЗАРПЛАТА" },
+        { "field": "note", "op": "contains", "value": "ЗАРАБОТНАЯ ПЛАТА" },
+        { "field": "note", "op": "contains", "value": "АВАНС" },
+        { "field": "note", "op": "starts_with", "value": "ЗП " }
+      ],
+      "actions": [{ "op": "set_category", "value": "Salary" }]
+    },
+    {
+      "name": "Фриланс",
+      "priority": 12,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ФРИЛАНС" },
+        { "field": "note", "op": "contains", "value": "САМОЗАНЯТ" },
+        { "field": "note", "op": "contains", "value": "ПО ДОГОВОРУ" },
+        { "field": "note", "op": "contains", "value": "ГОНОРАР" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Freelance" }]
+    }
+  ]
+}

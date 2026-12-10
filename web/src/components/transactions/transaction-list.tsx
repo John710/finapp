@@ -9,7 +9,7 @@
  * and the footer carries the count, a sum of what is loaded and the paging.
  */
 
-import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2, Wand2 } from "lucide-react";
 import { useMemo } from "react";
 import { Tooltip } from "@/components/tooltip";
 import { amountTone, formatSignedMoney, noteText } from "@/components/transactions/format";
@@ -26,6 +26,8 @@ interface TransactionListProps {
   accounts: Account[];
   onEdit: (item: Transaction) => void;
   onDelete: (item: Transaction) => void;
+  /** "Make a rule from this row": the description becomes the condition. */
+  onMakeRule: (item: Transaction) => void;
   onPage: (page: number) => void;
 }
 
@@ -62,6 +64,7 @@ export function TransactionList({
   accounts,
   onEdit,
   onDelete,
+  onMakeRule,
   onPage,
 }: TransactionListProps) {
   const { t, locale } = useI18n();
@@ -94,6 +97,8 @@ export function TransactionList({
           // A split part and a transfer's incoming leg are managed through their own row.
           const deletable = !item.parent_id && !isLeg;
           const editable = deletable && !item.is_split;
+          // A rule reads the bank's own description, so a row without one has nothing to match.
+          const ruleable = editable && Boolean(item.note?.trim());
           const note = noteText(item, accountById, t);
 
           return (
@@ -138,6 +143,18 @@ export function TransactionList({
               </span>
 
               <span className="flex shrink-0 items-center gap-0.5">
+                {ruleable && (
+                  <Tooltip label={t("transactions.make_rule")}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm btn-square"
+                      aria-label={t("transactions.make_rule")}
+                      onClick={() => onMakeRule(item)}
+                    >
+                      <Wand2 className="size-4" />
+                    </button>
+                  </Tooltip>
+                )}
                 {editable && (
                   <Tooltip label={t("common.edit")}>
                     <button

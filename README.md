@@ -58,6 +58,9 @@
 - **Debts** — track your debts and get due date reminders
 - **Recurring Transactions** — automate recurring payments and subscriptions
 - **Reports & Charts** — visualize expenses and income by category and period
+### Automation
+- **Rules** — say once that anything from a supermarket is Food: a rule files imported rows by the bank's own description, amount, date, account or type, and can rewrite the note or add a tag
+- **Rule packs** — ready-made rule sets for Russian and international banks, installed in one click; the category names of a pack are mapped onto your own categories
 ### Notifications & Integrations
 - **Web Push Notifications** — get browser notifications
 - **Shoutrrr Integration** — send notifications to Telegram, Discord, Gotify and more

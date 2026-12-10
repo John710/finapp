@@ -16,6 +16,7 @@ import healthRoutes from './routes/health.js'
 import authRoutes from './routes/auth.js'
 import configRoutes from './routes/config.js'
 import versionRoutes from './routes/version.js'
+import rulesRoutes from './routes/rules.js'
 import accountRoutes from './routes/accounts.js'
 import categoryRoutes from './routes/categories.js'
 import transactionRoutes from './routes/transactions.js'
@@ -190,6 +191,7 @@ async function start() {
   await app.register(healthRoutes, { prefix: '/api/v1' })
   await app.register(configRoutes, { prefix: '/api/v1' })
   await app.register(versionRoutes, { prefix: '/api/v1' })
+  await app.register(rulesRoutes, { prefix: '/api/v1' })
   await app.register(authRoutes, { prefix: '/api/v1' })
   await app.register(accountRoutes, { prefix: '/api/v1' })
   await app.register(categoryRoutes, { prefix: '/api/v1' })

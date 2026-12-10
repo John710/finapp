@@ -2,6 +2,7 @@ import Decimal from 'decimal.js'
 import { t, getUserLang } from '../services/i18n.js'
 import { loadRates, convertAmountDecimal } from '../services/currency.js'
 import { notify, checkDuplicateNotification } from '../services/notify.js'
+import { applyRulesToTransaction } from '../services/rule-service.js'
 import { visibleAccountIds, accountForWrite, accountForRead, canModifyTransaction } from '../services/visibility.js'
 
 // The paired income leg of a transfer and the source transfer row reference
@@ -268,23 +269,46 @@ async function transactionRoutes(fastify, opts) {
         }
       }
 
+      // Auto-categorization: the rules of the account's owner run on every new row.
+      // A transfer has no category and a split parent carries none either, so the
+      // rules are skipped there; a category the person chose is never replaced.
+      let finalCategory = category_id ?? null
+      let finalNote = note ?? null
+      let finalTags = tags
+      let originalNote = null
+      if (type !== 'transfer' && !hasSplits) {
+        const { patch } = await applyRulesToTransaction(fastify.db, userId, {
+          type,
+          amount: Number(amount),
+          date,
+          note: note ?? '',
+          account_id,
+          category_id: category_id ?? null,
+          tags: Array.isArray(tags) ? tags : []
+        })
+        if (patch.category_id !== undefined) finalCategory = patch.category_id
+        if (patch.note !== undefined) finalNote = patch.note
+        if (patch.original_note !== undefined) originalNote = patch.original_note
+        if (patch.tags !== undefined) finalTags = patch.tags
+      }
+
       const result = await client.query(
-        'INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note, transfer_to_account_id, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *',
-        [sourceOwner, account_id, category_id, amount, type, date, note, transfer_to_account_id, userId]
+        'INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note, original_note, transfer_to_account_id, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *',
+        [sourceOwner, account_id, finalCategory, amount, type, date, finalNote, originalNote, transfer_to_account_id, userId]
       )
       const transaction = result.rows[0]
 
-      if (tags && tags.length) {
-        const tagCheck = await client.query('SELECT id FROM tags WHERE id = ANY($1)', [tags])
-        if (tagCheck.rows.length !== tags.length) {
+      if (finalTags && finalTags.length) {
+        const tagCheck = await client.query('SELECT id FROM tags WHERE id = ANY($1)', [finalTags])
+        if (tagCheck.rows.length !== finalTags.length) {
           await client.query('ROLLBACK')
           reply.code(400)
           return { error: t('errors.invalid_tags', {}, lang) }
         }
-        const values = tags.map((_, i) => `($1, $${2 * i + 2}, $${2 * i + 3})`).join(',')
+        const values = finalTags.map((_, i) => `($1, $${2 * i + 2}, $${2 * i + 3})`).join(',')
         await client.query(
           `INSERT INTO transaction_tags (transaction_id, tag_id) VALUES ${values}`,
-          [transaction.id, ...tags]
+          [transaction.id, ...finalTags]
         )
       }
 

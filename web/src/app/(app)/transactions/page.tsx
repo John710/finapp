@@ -14,6 +14,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { RuleFormModal } from "@/components/rules/rule-form-modal";
+import type { RuleDraft } from "@/components/rules/types";
 import { SkeletonRows } from "@/components/skeleton";
 import { FilterBar } from "@/components/transactions/filter-bar";
 import { TransactionForm } from "@/components/transactions/transaction-form";
@@ -87,6 +89,8 @@ function TransactionsScreen() {
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [ruleDraft, setRuleDraft] = useState<RuleDraft | null>(null);
+  const [ruleOpen, setRuleOpen] = useState(false);
 
   // The search (and a bookmark) can open the form directly: /transactions?new=1
   useEffect(() => {
@@ -185,6 +189,21 @@ function TransactionsScreen() {
     setFormOpen(true);
   };
 
+  // "Make a rule from this row": the bank's own description becomes the condition and the
+  // category the row already has becomes the action, so the window opens ready to save.
+  const openRule = (item: Transaction) => {
+    const note = (item.note ?? "").trim();
+    const fallback = categories.find((category) => category.type === item.type) ?? categories[0];
+    const categoryId = item.category_id ?? fallback?.id;
+    setRuleDraft({
+      name: note.slice(0, 100),
+      conditions_op: "and",
+      conditions: [{ field: "note", op: "contains", value: note }],
+      actions: categoryId ? [{ op: "set_category", value: categoryId }] : [],
+    });
+    setRuleOpen(true);
+  };
+
   // A quiet line while the first page is on its way, the empty text when nothing matches, and the
   // rows otherwise; the filter bar above stays put through all three.
   let list = <SkeletonRows rows={8} />;
@@ -201,6 +220,7 @@ function TransactionsScreen() {
           accounts={accounts}
           onEdit={openEdit}
           onDelete={(item) => void remove(item)}
+          onMakeRule={openRule}
           onPage={goToPage}
         />
       </div>
@@ -241,6 +261,19 @@ function TransactionsScreen() {
             setFormOpen(false);
             refresh();
           }}
+        />
+      )}
+
+      {ruleOpen && (
+        <RuleFormModal
+          open
+          rule={null}
+          prefill={ruleDraft}
+          accounts={accounts}
+          categories={categories}
+          tags={tags}
+          onClose={() => setRuleOpen(false)}
+          onSaved={() => setRuleOpen(false)}
         />
       )}
     </div>

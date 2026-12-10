@@ -28,6 +28,7 @@ const NAV = [
   { href: "/reports", key: "nav.reports" },
   { href: "/tags", key: "nav.tags" },
   { href: "/categories", key: "nav.categories" },
+  { href: "/rules", key: "nav.rules" },
 ];
 
 export function SiteHeader() {

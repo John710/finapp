@@ -1,6 +1,8 @@
 import Papa from 'papaparse'
 import Decimal from 'decimal.js'
 import { t, getUserLang } from '../services/i18n.js'
+import { applyRules } from '../services/rule-engine.js'
+import { knownTargets, loadRules } from '../services/rule-service.js'
 
 // Profile mappings reference literal CSV column headers produced by the bank
 // (e.g. Tinkoff exports Russian headers) — these are data format identifiers,
@@ -321,6 +323,38 @@ async function importRoutes(fastify, opts) {
       mapping, dateFormat, accounts: accountsRes.rows, categories: categoriesRes.rows, lang
     })
 
+    // Auto-categorization: the same rules a hand-made row goes through run on the import too.
+    // They are loaded once for the whole file, so a 20k import is still one extra query.
+    if (prepared.length > 0) {
+      const rules = await loadRules(fastify.db, userId)
+      if (rules.length > 0) {
+        const known = await knownTargets(fastify.db)
+        for (const row of prepared) {
+          const { patch } = applyRules(
+            rules,
+            {
+              type: row.type,
+              amount: row.amount,
+              date: row.date,
+              note: row.note,
+              account_id: row.accountId,
+              category_id: row.categoryId,
+              tags: []
+            },
+            { known }
+          )
+          if (patch.category_id !== undefined && row.categoryId === null) {
+            row.categoryId = patch.category_id
+            // A rule named a category the CSV did not: the row is no longer uncategorized.
+            if (stats.uncategorized > 0) stats.uncategorized--
+          }
+          if (patch.note !== undefined) row.note = patch.note
+          if (patch.original_note !== undefined) row.originalNote = patch.original_note
+          if (patch.tags !== undefined) row.tags = patch.tags
+        }
+      }
+    }
+
     if (prepared.length > 0) {
       const client = await fastify.db.connect()
       try {
@@ -328,15 +362,29 @@ async function importRoutes(fastify, opts) {
         // Bulk-insert in chunks: one multi-row INSERT per 500 rows instead of
         // 2 statements per row (a 20k import used to be 40k round trips).
         const CHUNK = 500
-        for (let i = 0; i < prepared.length; i += CHUNK) {
-          const chunk = prepared.slice(i, i + CHUNK)
+        const plain = prepared.filter((r) => !r.tags || r.tags.length === 0)
+        const tagged = prepared.filter((r) => r.tags && r.tags.length > 0)
+        for (let i = 0; i < plain.length; i += CHUNK) {
+          const chunk = plain.slice(i, i + CHUNK)
           const placeholders = chunk
-            .map((_, j) => `($${j * 7 + 1}, $${j * 7 + 2}, $${j * 7 + 3}, $${j * 7 + 4}, $${j * 7 + 5}, $${j * 7 + 6}, $${j * 7 + 7})`)
+            .map((_, j) => `($${j * 8 + 1}, $${j * 8 + 2}, $${j * 8 + 3}, $${j * 8 + 4}, $${j * 8 + 5}, $${j * 8 + 6}, $${j * 8 + 7}, $${j * 8 + 8})`)
             .join(', ')
-          const params = chunk.flatMap(r => [userId, r.accountId, r.categoryId, r.amount, r.type, r.date, r.note])
+          const params = chunk.flatMap(r => [userId, r.accountId, r.categoryId, r.amount, r.type, r.date, r.note, r.originalNote ?? null])
           await client.query(
-            `INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note) VALUES ${placeholders}`,
+            `INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note, original_note) VALUES ${placeholders}`,
             params
+          )
+        }
+        // A row a rule tagged is written one by one: the id is needed to link the tags.
+        for (const row of tagged) {
+          const { rows: inserted } = await client.query(
+            'INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note, original_note) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
+            [userId, row.accountId, row.categoryId, row.amount, row.type, row.date, row.note, row.originalNote ?? null]
+          )
+          const values = row.tags.map((_, i) => `($1, $${i + 2})`).join(',')
+          await client.query(
+            `INSERT INTO transaction_tags (transaction_id, tag_id) VALUES ${values}`,
+            [inserted[0].id, ...row.tags]
           )
         }
         // One UPDATE per touched account

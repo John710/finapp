@@ -1,0 +1,211 @@
+{
+  "key": "en",
+  "name": {
+    "ru": "Международный",
+    "en": "International"
+  },
+  "description": {
+    "ru": "Частые зарубежные магазины и сервисы: продукты, транспорт, подписки, связь, аптеки, зарплата.",
+    "en": "Common international merchants and services: groceries, transport, subscriptions, telecoms, pharmacies, salary."
+  },
+  "version": "1.0.0",
+  "categories": [
+    { "name": "Food", "type": "expense", "color": "#f43f5e", "icon": "utensils" },
+    { "name": "Transport", "type": "expense", "color": "#f59e0b", "icon": "car" },
+    { "name": "Entertainment", "type": "expense", "color": "#8b5cf6", "icon": "gamepad2" },
+    { "name": "Utilities", "type": "expense", "color": "#3b82f6", "icon": "home" },
+    { "name": "Clothes", "type": "expense", "color": "#ec4899", "icon": "tshirt" },
+    { "name": "Health", "type": "expense", "color": "#14b8a6", "icon": "heartPulse" },
+    { "name": "Subscriptions", "type": "expense", "color": "#6366f1", "icon": "creditCard" },
+    { "name": "Salary", "type": "income", "color": "#10b981", "icon": "wallet" },
+    { "name": "Freelance", "type": "income", "color": "#059669", "icon": "briefcase" }
+  ],
+  "rules": [
+    {
+      "name": "Groceries",
+      "priority": 10,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "WALMART" },
+        { "field": "note", "op": "contains", "value": "TARGET" },
+        { "field": "note", "op": "contains", "value": "COSTCO" },
+        { "field": "note", "op": "contains", "value": "WHOLE FOODS" },
+        { "field": "note", "op": "contains", "value": "TRADER JOE" },
+        { "field": "note", "op": "contains", "value": "SAFEWAY" },
+        { "field": "note", "op": "contains", "value": "KROGER" },
+        { "field": "note", "op": "contains", "value": "ALDI" },
+        { "field": "note", "op": "contains", "value": "LIDL" },
+        { "field": "note", "op": "contains", "value": "TESCO" },
+        { "field": "note", "op": "contains", "value": "CARREFOUR" },
+        { "field": "note", "op": "contains", "value": "REWE" },
+        { "field": "note", "op": "contains", "value": "ALBERT HEIJN" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Food" }]
+    },
+    {
+      "name": "Restaurants and takeaway",
+      "priority": 12,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "MCDONALD" },
+        { "field": "note", "op": "contains", "value": "STARBUCKS" },
+        { "field": "note", "op": "contains", "value": "SUBWAY" },
+        { "field": "note", "op": "contains", "value": "BURGER KING" },
+        { "field": "note", "op": "contains", "value": "KFC" },
+        { "field": "note", "op": "contains", "value": "DOMINO" },
+        { "field": "note", "op": "contains", "value": "PIZZA" },
+        { "field": "note", "op": "contains", "value": "DELIVEROO" },
+        { "field": "note", "op": "contains", "value": "UBER EATS" },
+        { "field": "note", "op": "contains", "value": "JUST EAT" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Food" }]
+    },
+    {
+      "name": "Transport and fuel",
+      "priority": 20,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "UBER" },
+        { "field": "note", "op": "contains", "value": "LYFT" },
+        { "field": "note", "op": "contains", "value": "BOLT" },
+        { "field": "note", "op": "contains", "value": "SHELL" },
+        { "field": "note", "op": "contains", "value": "CHEVRON" },
+        { "field": "note", "op": "contains", "value": "EXXON" },
+        { "field": "note", "op": "contains", "value": "TOTALENERGIES" },
+        { "field": "note", "op": "contains", "value": "PARKING" },
+        { "field": "note", "op": "contains", "value": "AMTRAK" },
+        { "field": "note", "op": "contains", "value": "FLIXBUS" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Transport" }]
+    },
+    {
+      "name": "Telecom and internet",
+      "priority": 30,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "COMCAST" },
+        { "field": "note", "op": "contains", "value": "VERIZON" },
+        { "field": "note", "op": "contains", "value": "AT&T" },
+        { "field": "note", "op": "contains", "value": "T-MOBILE" },
+        { "field": "note", "op": "contains", "value": "VODAFONE" },
+        { "field": "note", "op": "contains", "value": "ORANGE" },
+        { "field": "note", "op": "contains", "value": "TELEKOM" },
+        { "field": "note", "op": "contains", "value": "INTERNET" },
+        { "field": "note", "op": "contains", "value": "BROADBAND" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Utilities" }]
+    },
+    {
+      "name": "Utilities",
+      "priority": 32,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ELECTRIC" },
+        { "field": "note", "op": "contains", "value": "ENERGY" },
+        { "field": "note", "op": "contains", "value": "WATER" },
+        { "field": "note", "op": "contains", "value": "GAS BILL" },
+        { "field": "note", "op": "contains", "value": "COUNCIL TAX" },
+        { "field": "note", "op": "contains", "value": "UTILITY" },
+        { "field": "note", "op": "contains", "value": "MUNICIPAL" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Utilities" }]
+    },
+    {
+      "name": "Pharmacy and health",
+      "priority": 30,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "PHARMACY" },
+        { "field": "note", "op": "contains", "value": "CVS" },
+        { "field": "note", "op": "contains", "value": "WALGREENS" },
+        { "field": "note", "op": "contains", "value": "BOOTS" },
+        { "field": "note", "op": "contains", "value": "DENTAL" },
+        { "field": "note", "op": "contains", "value": "CLINIC" },
+        { "field": "note", "op": "contains", "value": "HOSPITAL" },
+        { "field": "note", "op": "contains", "value": "OPTICIAN" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Health" }]
+    },
+    {
+      "name": "Subscriptions",
+      "priority": 20,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "NETFLIX" },
+        { "field": "note", "op": "contains", "value": "SPOTIFY" },
+        { "field": "note", "op": "contains", "value": "DISNEY+" },
+        { "field": "note", "op": "contains", "value": "HULU" },
+        { "field": "note", "op": "contains", "value": "HBO" },
+        { "field": "note", "op": "contains", "value": "APPLE.COM/BILL" },
+        { "field": "note", "op": "contains", "value": "ITUNES" },
+        { "field": "note", "op": "contains", "value": "GOOGLE" },
+        { "field": "note", "op": "contains", "value": "AMAZON PRIME" },
+        { "field": "note", "op": "contains", "value": "YOUTUBE PREMIUM" },
+        { "field": "note", "op": "contains", "value": "ADOBE" },
+        { "field": "note", "op": "contains", "value": "DROPBOX" },
+        { "field": "note", "op": "contains", "value": "ICLOUD" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Subscriptions" }]
+    },
+    {
+      "name": "Clothes and shops",
+      "priority": 40,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "ZARA" },
+        { "field": "note", "op": "contains", "value": "H&M" },
+        { "field": "note", "op": "contains", "value": "UNIQLO" },
+        { "field": "note", "op": "contains", "value": "NIKE" },
+        { "field": "note", "op": "contains", "value": "ADIDAS" },
+        { "field": "note", "op": "contains", "value": "PRIMARK" },
+        { "field": "note", "op": "contains", "value": "MARKS & SPENCER" },
+        { "field": "note", "op": "contains", "value": "ASOS" },
+        { "field": "note", "op": "contains", "value": "AMAZON" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Clothes" }]
+    },
+    {
+      "name": "Entertainment",
+      "priority": 40,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "CINEMA" },
+        { "field": "note", "op": "contains", "value": "CINEMARK" },
+        { "field": "note", "op": "contains", "value": "AMC" },
+        { "field": "note", "op": "contains", "value": "STEAM" },
+        { "field": "note", "op": "contains", "value": "PLAYSTATION" },
+        { "field": "note", "op": "contains", "value": "XBOX" },
+        { "field": "note", "op": "contains", "value": "NINTENDO" },
+        { "field": "note", "op": "contains", "value": "TICKETMASTER" },
+        { "field": "note", "op": "contains", "value": "MUSEUM" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Entertainment" }]
+    },
+    {
+      "name": "Salary",
+      "priority": 10,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "PAYROLL" },
+        { "field": "note", "op": "contains", "value": "SALARY" },
+        { "field": "note", "op": "contains", "value": "DIRECT DEPOSIT" },
+        { "field": "note", "op": "contains", "value": "WAGES" },
+        { "field": "note", "op": "contains", "value": "EMPLOYER" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Salary" }]
+    },
+    {
+      "name": "Freelance",
+      "priority": 12,
+      "conditions_op": "or",
+      "conditions": [
+        { "field": "note", "op": "contains", "value": "FREELANCE" },
+        { "field": "note", "op": "contains", "value": "UPWORK" },
+        { "field": "note", "op": "contains", "value": "FIVERR" },
+        { "field": "note", "op": "contains", "value": "INVOICE" },
+        { "field": "note", "op": "contains", "value": "CONTRACT PAYMENT" }
+      ],
+      "actions": [{ "op": "set_category", "value": "Freelance" }]
+    }
+  ]
+}

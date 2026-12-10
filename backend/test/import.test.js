@@ -262,7 +262,7 @@ describe('POST /import/csv', () => {
     expect(body.stats.errors).toEqual([{ row: 2, error: expect.stringContaining('EUR') }])
     expect(queries.some(q => /INSERT INTO categories/.test(q.sql))).toBe(false)
     const insert = queries.find(q => /INSERT INTO transactions/.test(q.sql))
-    expect(insert.params).toEqual([USER, 3, 10, '1234.56', 'expense', '2026-03-05', null])
+    expect(insert.params).toEqual([USER, 3, 10, '1234.56', 'expense', '2026-03-05', null, null])
     const balance = queries.find(q => /UPDATE accounts SET balance/.test(q.sql))
     expect(balance.params).toEqual(['-1234.56', 3, USER])
     expect(queries.some(q => q.sql === 'COMMIT')).toBe(true)

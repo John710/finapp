@@ -28,6 +28,7 @@ const SECTIONS = [
   { href: "/reports", key: "nav.reports" },
   { href: "/tags", key: "nav.tags" },
   { href: "/categories", key: "nav.categories" },
+  { href: "/rules", key: "nav.rules" },
   { href: "/settings", key: "nav.settings" },
 ];
 
