@@ -1,0 +1,4 @@
+# Shell scripts and the Dockerfile keep LF endings in the working tree as well as in the repository:
+# a shebang that ends in CR makes the kernel look for "/bin/sh\r" and the container refuses to start.
+*.sh text eol=lf
+Dockerfile text eol=lf

@@ -170,55 +170,6 @@ async function authRoutes(fastify, opts) {
     return { error: t('auth.totp_locked', { minutes: TOTP_LOCK_MINUTES }, lang), totp_required: true, totp_locked: true }
   }
 
-  fastify.post('/auth/register', {
-    config: { public: true, rateLimit: CREDENTIAL_RATE_LIMIT },
-    schema: {
-      body: {
-        type: 'object',
-        required: ['login', 'password'],
-        properties: {
-          login: { type: 'string', minLength: 3, maxLength: 64 },
-          password: { type: 'string', minLength: 8, maxLength: 128 },
-          language: { type: 'string', default: 'en' }
-        }
-      }
-    }
-  }, async (request, reply) => {
-    const { login, password, language } = request.body
-    if (passwordTooLong(password)) {
-      reply.code(400)
-      return { error: t('auth.password_too_long', {}, language || process.env.DEFAULT_LANG || 'en') }
-    }
-    const client = await fastify.db.connect()
-    try {
-      await client.query('BEGIN')
-      // Prevent concurrent setup requests from creating multiple users
-      await client.query('SELECT pg_advisory_xact_lock(123456)')
-      const existing = await client.query('SELECT 1 FROM users LIMIT 1')
-      if (existing.rows.length > 0) {
-        // Registration is only open until the first user exists (initial setup).
-        await client.query('ROLLBACK')
-        reply.code(400)
-        return { error: t('auth.registration_closed', {}, language || process.env.DEFAULT_LANG || 'en') }
-      }
-
-      const hash = await bcrypt.hash(password, 12)
-      // Registration is open only for the first user — they become the admin
-      // (the role column default is 'user' since migration 30)
-      await client.query(
-        'INSERT INTO users (login, password_hash, language, role) VALUES ($1, $2, $3, $4)',
-        [login, hash, language || process.env.DEFAULT_LANG || 'en', 'admin']
-      )
-      await client.query('COMMIT')
-      return { success: true }
-    } catch (err) {
-      await client.query('ROLLBACK')
-      throw err
-    } finally {
-      client.release()
-    }
-  })
-
   fastify.post('/auth/login', {
     config: { public: true, rateLimit: CREDENTIAL_RATE_LIMIT },
     schema: {

@@ -5,6 +5,7 @@ import cors from '@fastify/cors'
 import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import dbPlugin from './plugins/db.js'
@@ -32,6 +33,9 @@ import attachmentRoutes from './routes/attachments.js'
 import dashboardRoutes from './routes/dashboard.js'
 import sharesRoutes from './routes/shares.js'
 import usersAdminRoutes from './routes/users_admin.js'
+import setupRoutes from './routes/setup.js'
+import inviteRoutes from './routes/invites.js'
+import integrationRoutes from './routes/integrations.js'
 import { sendPushToAll, createNotification } from './routes/notifications.js'
 import { notify } from './services/notify.js'
 import { t, getUserLang, getReqLang } from './services/i18n.js'
@@ -76,12 +80,23 @@ async function start() {
   })
 
   // Security
+  //
+  // The interface is a static export, so every page runs a small inline script (Next's hydration
+  // payload). Those scripts are allowed by hash — the list is written by web/scripts/csp-hashes.mjs
+  // at build time — so the policy stays free of 'unsafe-inline'.
+  let scriptHashes = []
+  try {
+    scriptHashes = JSON.parse(fs.readFileSync(path.join(staticPath, 'csp-hashes.json'), 'utf8'))
+  } catch {
+    // A build without the file (an older image) simply keeps 'self'.
+  }
+
   await app.register(helmet, {
     contentSecurityPolicy: {
       useDefaults: false,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", ...scriptHashes],
         scriptSrcAttr: ["'none'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
@@ -192,6 +207,9 @@ async function start() {
   await app.register(dashboardRoutes, { prefix: '/api/v1' })
   await app.register(sharesRoutes, { prefix: '/api/v1' })
   await app.register(usersAdminRoutes, { prefix: '/api/v1' })
+  await app.register(setupRoutes, { prefix: '/api/v1' })
+  await app.register(inviteRoutes, { prefix: '/api/v1' })
+  await app.register(integrationRoutes, { prefix: '/api/v1' })
 
   // Page access logging (skip API, static assets and healthcheck)
   app.addHook('onRequest', async (request, reply) => {

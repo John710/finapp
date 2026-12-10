@@ -18,14 +18,14 @@ npm-debug.log
 dist
 **/dist
 backend/public
-frontend/.vite
+web/.next
+web/out
 
 # Tests and tooling (not needed at build or runtime).
 # backend/scripts/blackbox-test.mjs is deliberately kept: CI runs it inside the container.
 backend/test
 **/*.test.js
 backend/vitest.config.js
-frontend/vitest.config.js
 **/eslint.config.*
 **/.eslintrc*
 .prettierrc*

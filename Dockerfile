@@ -17,11 +17,11 @@ COPY backend/ ./
 
 # ─── Stage 2: Frontend (built on native build platform) ────────────────
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS frontend-builder
-WORKDIR /app/frontend
+WORKDIR /app/web
 
-COPY frontend/package*.json ./
+COPY web/package*.json ./
 RUN npm ci
-COPY frontend/ ./
+COPY web/ ./
 RUN npm run build
 
 # ─── Stage 3: Runtime (target platform) ────────────────────────────────
@@ -58,7 +58,7 @@ RUN apk add --no-cache --virtual .build-deps wget \
 # --chown for the default PUID/PGID (1000) so the runtime entrypoint usually
 # skips its recursive chown of /app (which costs ~45s on every container start)
 COPY --from=backend-builder --chown=1000:1000 /app ./
-COPY --from=frontend-builder --chown=1000:1000 /app/frontend/dist ./public
+COPY --from=frontend-builder --chown=1000:1000 /app/web/out ./public
 
 COPY docker-entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

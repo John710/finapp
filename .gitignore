@@ -11,7 +11,8 @@
 # Build
 dist
 **/dist
-frontend/.vite
+web/.next
+web/out
 backend/public
 
 # OS
