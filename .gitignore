@@ -25,3 +25,7 @@ npm-debug.log
 
 # Planning / local-only docs
 AUDIT_FIX_PLAN.md
+test_audit.mjs
+
+# A copy of a deployment file kept while a release is swapped out
+*.bak-*
