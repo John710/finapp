@@ -29,6 +29,7 @@ function runnableDb() {
     update: (table: never) => {
       set: (patch: never) => { where: (cond: never) => AnyRunnable };
     };
+    delete: (table: never) => { where: (cond: never) => AnyRunnable };
     select: (fields?: never) => {
       from: (table: never) => { where: (cond: never) => Promise<unknown[]> };
     };
@@ -67,11 +68,6 @@ export async function deleteReturning<T extends Table>(
   extraWhere?: SQL,
 ): Promise<InferSelectModel<T> | undefined> {
   const d = runnableDb();
-  const del = (
-    d as unknown as {
-      delete: (t: never) => { where: (c: never) => AnyRunnable };
-    }
-  ).delete;
   const cond = extraWhere ? and(eq(idColumn, id), extraWhere) : eq(idColumn, id);
   if (dialect === "mysql") {
     const rows = await d
@@ -79,10 +75,10 @@ export async function deleteReturning<T extends Table>(
       .from(table as never)
       .where(cond as never);
     if (rows.length === 0) return undefined;
-    await del(table as never).where(cond as never);
+    await d.delete(table as never).where(cond as never);
     return rows[0] as InferSelectModel<T>;
   }
-  const rows = await del(table as never).where(cond as never).returning!();
+  const rows = await d.delete(table as never).where(cond as never).returning!();
   return rows[0] as InferSelectModel<T> | undefined;
 }
 

@@ -23,6 +23,7 @@
     "clsx": "2.1.1",
     "decimal.js": "10.6.0",
     "drizzle-orm": "0.45.4",
+    "isomorphic-dompurify": "4.10.0",
     "lucide-react": "1.89.0",
     "mysql2": "3.26.6",
     "next": "16.5.1",

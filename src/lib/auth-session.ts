@@ -260,6 +260,25 @@ export function isApiStatus(err: unknown, status: number): boolean {
   return e.status === status || e.statusCode === status;
 }
 
+/** A timestamp in the storage format every dialect writes for string-mode columns. */
+export function storageNow(offsetMs = 0): string {
+  return new Date(Date.now() + offsetMs).toISOString().slice(0, 19).replace("T", " ");
+}
+
+/** Whether a driver error is a unique-constraint violation on any dialect. */
+export function isDuplicateError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const e = err as {
+    code?: unknown;
+    errno?: unknown;
+    cause?: { code?: unknown; message?: unknown };
+  };
+  const code = String(e.code ?? e.cause?.code ?? "");
+  if (code === "23505" || e.errno === 1062) return true;
+  const message = String(e.cause?.message ?? (err instanceof Error ? err.message : ""));
+  return /unique constraint|duplicate entry/i.test(message);
+}
+
 /** A JSON error response in the uniform envelope. */
 export function jsonError(
   key: string,
