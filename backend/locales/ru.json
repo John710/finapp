@@ -31,6 +31,8 @@
     "category_cycle": "Иерархия категорий не может содержать циклы",
     "budget_not_found": "Бюджет не найден",
     "debt_not_found": "Долг не найден",
+    "goal_not_found": "Цель не найдена",
+    "goal_link_required": "Для такой цели нужен счёт или долг",
     "tag_not_found": "Тег не найден",
     "rule_not_found": "Правило не найдено",
     "rule_name_required": "Дайте правилу название",

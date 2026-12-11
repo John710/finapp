@@ -22,6 +22,7 @@ import categoryRoutes from './routes/categories.js'
 import transactionRoutes from './routes/transactions.js'
 import budgetRoutes from './routes/budgets.js'
 import debtRoutes from './routes/debts.js'
+import goalRoutes from './routes/goals.js'
 import recurringRoutes from './routes/recurring.js'
 import currencyRoutes from './routes/currencies.js'
 import reportRoutes from './routes/reports.js'
@@ -215,6 +216,7 @@ async function start() {
   await app.register(categoryRoutes, { prefix: '/api/v1' })
   await app.register(transactionRoutes, { prefix: '/api/v1' })
   await app.register(budgetRoutes, { prefix: '/api/v1' })
+  await app.register(goalRoutes, { prefix: '/api/v1' })
   await app.register(debtRoutes, { prefix: '/api/v1' })
   await app.register(recurringRoutes, { prefix: '/api/v1' })
   await app.register(currencyRoutes, { prefix: '/api/v1' })

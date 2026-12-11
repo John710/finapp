@@ -31,6 +31,8 @@
     "category_cycle": "Category hierarchy cannot contain cycles",
     "budget_not_found": "Budget not found",
     "debt_not_found": "Debt not found",
+    "goal_not_found": "Goal not found",
+    "goal_link_required": "This kind of goal needs a linked account or debt",
     "tag_not_found": "Tag not found",
     "rule_not_found": "Rule not found",
     "rule_name_required": "Give the rule a name",
