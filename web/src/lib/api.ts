@@ -124,9 +124,11 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
       throw new ApiError(translate(locale, "errors.rate_limited"), res.status);
     }
     const message =
-      typeof payload.error === "string" && payload.error
-        ? payload.error
-        : translate(locale, "errors.http_status", { status: res.status });
+      typeof payload.message === "string" && payload.message
+        ? payload.message
+        : typeof payload.error === "string" && payload.error
+          ? payload.error
+          : translate(locale, "errors.http_status", { status: res.status });
     throw new ApiError(message, res.status, payload);
   }
 

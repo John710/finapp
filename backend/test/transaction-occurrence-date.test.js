@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import transactionRoutes from '../routes/transactions.js'
-import { buildStubServer, pgError, TEST_USER as USER } from './helpers/stub-db.js'
+import {
+  buildStubServer,
+  pgError,
+  TEST_USER as USER,
+} from './helpers/stub-db.js'
 
 // An auto-transaction keeps its recurring_rule_id, and
 // 0000000000032_recurring_occurrence_integrity.js makes (recurring_rule_id, date)
@@ -23,21 +27,35 @@ const autoTx = {
   is_split: false,
   parent_id: null,
   transfer_pair_id: null,
-  transfer_to_account_id: null
+  transfer_to_account_id: null,
 }
 
-const ownAccount = { id: 3, owner_id: USER, currency: 'USD', type: 'checking', access: 'own' }
+const ownAccount = {
+  id: 3,
+  owner_id: USER,
+  currency: 'USD',
+  type: 'checking',
+  access: 'own',
+}
 
 function buildServer(extra = []) {
   return buildStubServer(transactionRoutes, [
     { match: /SELECT language FROM users/, rows: () => [{ language: 'en' }] },
-    { match: /FROM transactions WHERE id = \$1 FOR UPDATE/, rows: () => [autoTx] },
+    {
+      match: /FROM transactions WHERE id = \$1 FOR UPDATE/,
+      rows: () => [autoTx],
+    },
     { match: /FROM accounts a WHERE a.id/, rows: () => [ownAccount] },
-    ...extra
+    ...extra,
   ])
 }
 
-const movePayload = { account_id: 3, amount: 31.5, type: 'expense', date: '2026-04-15' }
+const movePayload = {
+  account_id: 3,
+  amount: 31.5,
+  type: 'expense',
+  date: '2026-04-15',
+}
 
 function put(app, payload = movePayload) {
   return app.inject({ method: 'PUT', url: '/transactions/4', payload })
@@ -48,16 +66,16 @@ describe('PUT /transactions/:id and the occurrence index', () => {
     const { app, queries } = buildServer([
       {
         match: /UPDATE transactions SET/,
-        throws: () => pgError('23505', OCCURRENCY_UNIQ)
-      }
+        throws: () => pgError('23505', OCCURRENCY_UNIQ),
+      },
     ])
     const res = await put(app)
     expect(res.statusCode).toBe(400)
     // Fastify puts schema rejections in `validation`; this error comes from the route.
     expect(res.json().validation).toBeUndefined()
-    expect(res.json().error).toBeTruthy()
-    expect(queries.some(q => /ROLLBACK/.test(q.sql))).toBe(true)
-    expect(queries.some(q => /COMMIT/.test(q.sql))).toBe(false)
+    expect(res.json().message).toBeTruthy()
+    expect(queries.some((q) => /ROLLBACK/.test(q.sql))).toBe(true)
+    expect(queries.some((q) => /COMMIT/.test(q.sql))).toBe(false)
     await app.close()
   })
 
@@ -65,8 +83,8 @@ describe('PUT /transactions/:id and the occurrence index', () => {
     const { app } = buildServer([
       {
         match: /UPDATE transactions SET/,
-        throws: () => pgError('23505', 'transactions_pkey')
-      }
+        throws: () => pgError('23505', 'transactions_pkey'),
+      },
     ])
     const res = await put(app)
     expect(res.statusCode).toBe(500)
@@ -81,8 +99,8 @@ describe('PUT /transactions/:id and the occurrence index', () => {
           const err = new Error('value too long')
           err.code = '22001'
           return err
-        }
-      }
+        },
+      },
     ])
     const res = await put(app)
     expect(res.statusCode).toBe(500)
@@ -91,12 +109,15 @@ describe('PUT /transactions/:id and the occurrence index', () => {
 
   it('still updates the row when no constraint is hit', async () => {
     const { app, queries } = buildServer([
-      { match: /UPDATE transactions SET/, rows: () => [{ ...autoTx, date: '2026-04-15' }] }
+      {
+        match: /UPDATE transactions SET/,
+        rows: () => [{ ...autoTx, date: '2026-04-15' }],
+      },
     ])
     const res = await put(app)
     expect(res.statusCode).toBe(200)
     expect(res.json().date).toBe('2026-04-15')
-    expect(queries.some(q => /COMMIT/.test(q.sql))).toBe(true)
+    expect(queries.some((q) => /COMMIT/.test(q.sql))).toBe(true)
     await app.close()
   })
 })

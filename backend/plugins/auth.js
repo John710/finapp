@@ -1,7 +1,7 @@
 import fp from 'fastify-plugin'
 import jwt from 'jsonwebtoken'
 import crypto from 'node:crypto'
-import { t } from '../services/i18n.js'
+import { errorBody, getReqLang } from '../services/i18n.js'
 import { env } from '../services/env.js'
 
 const JWT_ACCESS_TTL = env.JWT_ACCESS_TTL
@@ -11,7 +11,8 @@ const JWT_ALGORITHMS = ['HS256']
 
 // The value shipped in .env.example. It is long enough to pass a length check,
 // so instances that copied it verbatim would accept tokens anyone can forge.
-export const JWT_SECRET_PLACEHOLDER = 'change-me-to-a-random-string-at-least-32-chars'
+export const JWT_SECRET_PLACEHOLDER =
+  'change-me-to-a-random-string-at-least-32-chars'
 const JWT_SECRET_MIN_LENGTH = 32
 // A random hex secret has 16 distinct characters, base64 far more. Kept at 8 so
 // the CI stack's fixed secret (9 distinct characters) still boots.
@@ -56,10 +57,19 @@ export function apiTokenForbidden(method, routeUrl) {
   if (url.startsWith('/api/v1/invites')) return true
   if (url.startsWith('/api/v1/invite/')) return true
   if (url.startsWith('/api/v1/users/2fa/')) return true
-  if (url === '/api/v1/users/change-password' || url === '/api/v1/users/logout-all') return true
+  if (
+    url === '/api/v1/users/change-password' ||
+    url === '/api/v1/users/logout-all'
+  )
+    return true
   if (url.startsWith('/api/v1/recurring/feed-tokens')) return true
   if (url.startsWith('/api/v1/admin/')) return true
-  if (url.startsWith('/api/v1/shares/') && method !== 'GET' && method !== 'HEAD') return true
+  if (
+    url.startsWith('/api/v1/shares/') &&
+    method !== 'GET' &&
+    method !== 'HEAD'
+  )
+    return true
   return false
 }
 
@@ -84,11 +94,17 @@ export function verifyRefreshToken(token, secret = JWT_SECRET) {
 
 async function authPlugin(fastify, opts) {
   fastify.decorate('signAccessToken', (payload) => {
-    return jwt.sign({ ...payload, type: 'access' }, JWT_SECRET, { expiresIn: JWT_ACCESS_TTL, algorithm: 'HS256' })
+    return jwt.sign({ ...payload, type: 'access' }, JWT_SECRET, {
+      expiresIn: JWT_ACCESS_TTL,
+      algorithm: 'HS256',
+    })
   })
 
   fastify.decorate('signRefreshToken', (payload) => {
-    return jwt.sign({ ...payload, type: 'refresh' }, JWT_SECRET, { expiresIn: JWT_REFRESH_TTL, algorithm: 'HS256' })
+    return jwt.sign({ ...payload, type: 'refresh' }, JWT_SECRET, {
+      expiresIn: JWT_REFRESH_TTL,
+      algorithm: 'HS256',
+    })
   })
 
   fastify.decorate('verifyToken', (token) => verifyAccessToken(token))
@@ -114,7 +130,9 @@ async function authPlugin(fastify, opts) {
     }
 
     if (!token) {
-      return reply.code(401).send({ error: 'Unauthorized' })
+      return reply
+        .code(401)
+        .send(errorBody('errors.unauthorized', {}, getReqLang(request)))
     }
 
     // Identity comes from the token; role and existence come from the database
@@ -131,12 +149,19 @@ async function authPlugin(fastify, opts) {
         `SELECT u.id, u.login, u.role, u.language
          FROM api_tokens tok JOIN users u ON u.id = tok.user_id
          WHERE tok.token_hash = $1`,
-        [tokenHash]
+        [tokenHash],
       )
       if (rows.length === 0) {
-        return reply.code(401).send({ error: 'Invalid token' })
+        return reply
+          .code(401)
+          .send(errorBody('errors.invalid_token', {}, getReqLang(request)))
       }
-      fastify.db.query('UPDATE api_tokens SET last_used_at = NOW() WHERE token_hash = $1', [tokenHash]).catch(() => {})
+      fastify.db
+        .query(
+          'UPDATE api_tokens SET last_used_at = NOW() WHERE token_hash = $1',
+          [tokenHash],
+        )
+        .catch(() => {})
       user = rows[0]
       viaApiToken = true
     } else {
@@ -144,14 +169,18 @@ async function authPlugin(fastify, opts) {
       try {
         payload = fastify.verifyToken(token)
       } catch {
-        return reply.code(401).send({ error: 'Invalid token' })
+        return reply
+          .code(401)
+          .send(errorBody('errors.invalid_token', {}, getReqLang(request)))
       }
       const { rows } = await fastify.db.query(
         'SELECT id, login, role, language FROM users WHERE id = $1',
-        [payload.userId]
+        [payload.userId],
       )
       if (rows.length === 0) {
-        return reply.code(401).send({ error: 'Invalid token' })
+        return reply
+          .code(401)
+          .send(errorBody('errors.invalid_token', {}, getReqLang(request)))
       }
       user = rows[0]
     }
@@ -162,15 +191,25 @@ async function authPlugin(fastify, opts) {
       userId: user.id,
       login: user.login,
       role: user.role === 'admin' ? 'admin' : 'user',
-      viaApiToken
+      viaApiToken,
     }
 
-    if (viaApiToken && apiTokenForbidden(request.method, request.routeOptions?.url)) {
+    if (
+      viaApiToken &&
+      apiTokenForbidden(request.method, request.routeOptions?.url)
+    ) {
       const lang = user.language || env.DEFAULT_LANG || 'en'
-      return reply.code(403).send({ error: t('errors.api_token_forbidden', {}, lang) })
+      return reply
+        .code(403)
+        .send(errorBody('errors.api_token_forbidden', {}, lang))
     }
 
-    const logData = { userId: request.user.userId, ip: request.ip, method: request.method, url: request.url }
+    const logData = {
+      userId: request.user.userId,
+      ip: request.ip,
+      method: request.method,
+      url: request.url,
+    }
     if (request.method === 'GET') {
       fastify.log.debug(logData, 'Authenticated request')
     } else {

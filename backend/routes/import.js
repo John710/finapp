@@ -20,10 +20,14 @@
 import crypto from 'node:crypto'
 import Papa from 'papaparse'
 import Decimal from 'decimal.js'
-import { t, getUserLang } from '../services/i18n.js'
+import { t, getUserLang, errorBody } from '../services/i18n.js'
 import { applyRules } from '../services/rule-engine.js'
 import { knownTargets, loadRules } from '../services/rule-service.js'
-import { detectFormat, parseStatement, STATEMENT_FORMATS } from '../services/statement-formats.js'
+import {
+  detectFormat,
+  parseStatement,
+  STATEMENT_FORMATS,
+} from '../services/statement-formats.js'
 import { parseAmount, parseDate } from '../services/statement-amounts.js'
 
 export { parseAmount, parseDate } from '../services/statement-amounts.js'
@@ -43,8 +47,8 @@ const PROFILES = {
       category: 'category',
       account: 'account',
       note: 'note',
-      currency: 'currency'
-    }
+      currency: 'currency',
+    },
   },
   tinkoff: {
     name: 'Tinkoff',
@@ -57,12 +61,17 @@ const PROFILES = {
       category: 'Категория',
       account: null,
       note: 'Описание',
-      currency: 'Валюта операции'
-    }
-  }
+      currency: 'Валюта операции',
+    },
+  },
 }
 
-export const DATE_FORMATS = ['YYYY-MM-DD', 'DD.MM.YYYY', 'DD/MM/YYYY', 'MM/DD/YYYY']
+export const DATE_FORMATS = [
+  'YYYY-MM-DD',
+  'DD.MM.YYYY',
+  'DD/MM/YYYY',
+  'MM/DD/YYYY',
+]
 
 // `prepareRows` and the other formats already produce the canonical field names,
 // so they need no per-column mapping of their own.
@@ -73,7 +82,7 @@ const CANONICAL_MAPPING = {
   category: 'category',
   account: 'account',
   note: 'note',
-  currency: 'currency'
+  currency: 'currency',
 }
 
 // Bound the size of a single import transaction (multipart caps the file at 5MB,
@@ -91,23 +100,32 @@ function cell(row, column) {
   return str === '' ? null : str
 }
 
-const shown = value => String(value).slice(0, 40)
+const shown = (value) => String(value).slice(0, 40)
 
 /**
  * Turn parsed rows into insertable transactions without touching the database:
  * every row is validated here, so a bad row is reported on its own and can never
  * abort the insert transaction.
  */
-export function prepareRows(rows, { mapping, dateFormat, accounts, categories, lang, fallbackAccountId }) {
-  const accountsByName = new Map(accounts.map(a => [a.name.toLowerCase(), a]))
-  const categoriesByKey = new Map(categories.map(c => [`${c.name.toLowerCase()}|${c.type}`, c]))
+export function prepareRows(
+  rows,
+  { mapping, dateFormat, accounts, categories, lang, fallbackAccountId },
+) {
+  const accountsByName = new Map(accounts.map((a) => [a.name.toLowerCase(), a]))
+  const categoriesByKey = new Map(
+    categories.map((c) => [`${c.name.toLowerCase()}|${c.type}`, c]),
+  )
   const stats = { created: 0, skipped: 0, uncategorized: 0, errors: [] }
   const prepared = []
 
   rows.forEach((row, index) => {
     // 1-based row number as the person sees it; a parser may number its own rows
     const rowNumber = Number.isInteger(row.row) ? row.row : index + 1
-    const fail = (key, params = {}) => stats.errors.push({ row: rowNumber, error: t(`errors.${key}`, params, lang) })
+    const fail = (key, params = {}) =>
+      stats.errors.push({
+        row: rowNumber,
+        error: t(`errors.${key}`, params, lang),
+      })
 
     const dateRaw = cell(row, mapping.date)
     const amountRaw = cell(row, mapping.amount)
@@ -117,14 +135,19 @@ export function prepareRows(rows, { mapping, dateFormat, accounts, categories, l
     }
 
     const amount = parseAmount(amountRaw)
-    if (!amount) return fail('import_row_bad_amount', { value: shown(amountRaw) })
+    if (!amount)
+      return fail('import_row_bad_amount', { value: shown(amountRaw) })
     if (amount.isZero()) {
       stats.skipped++
       return
     }
 
     const date = parseDate(dateRaw, dateFormat)
-    if (!date) return fail('import_row_bad_date', { format: dateFormat, value: shown(dateRaw) })
+    if (!date)
+      return fail('import_row_bad_date', {
+        format: dateFormat,
+        value: shown(dateRaw),
+      })
 
     let type = amount.isPositive() ? 'income' : 'expense'
     const typeRaw = cell(row, mapping.type)
@@ -142,23 +165,28 @@ export function prepareRows(rows, { mapping, dateFormat, accounts, categories, l
     if (accountRaw) {
       account = accountsByName.get(accountRaw.toLowerCase())
       // Booking a named account's row on some other account would be silent corruption.
-      if (!account) return fail('import_row_unknown_account', { name: shown(accountRaw) })
+      if (!account)
+        return fail('import_row_unknown_account', { name: shown(accountRaw) })
     } else {
       // Deterministic fallback: the chosen account, else the oldest one.
-      account = accounts.find(a => a.id === fallbackAccountId) ?? accounts[0]
+      account = accounts.find((a) => a.id === fallbackAccountId) ?? accounts[0]
     }
     if (!account) return fail('import_row_no_account')
 
     const currencyRaw = cell(row, mapping.currency)
     if (currencyRaw && currencyRaw.toUpperCase() !== account.currency) {
-      return fail('import_row_currency_mismatch', { currency: shown(currencyRaw.toUpperCase()), account_currency: account.currency })
+      return fail('import_row_currency_mismatch', {
+        currency: shown(currencyRaw.toUpperCase()),
+        account_currency: account.currency,
+      })
     }
 
     // Categories are global: an import maps onto existing ones and never creates any.
     let categoryId = null
     const categoryRaw = cell(row, mapping.category)
     if (categoryRaw) {
-      categoryId = categoriesByKey.get(`${categoryRaw.toLowerCase()}|${type}`)?.id ?? null
+      categoryId =
+        categoriesByKey.get(`${categoryRaw.toLowerCase()}|${type}`)?.id ?? null
       if (categoryId === null) stats.uncategorized++
     }
 
@@ -169,7 +197,7 @@ export function prepareRows(rows, { mapping, dateFormat, accounts, categories, l
       amount: amount.abs().toString(),
       type,
       date,
-      note: cell(row, mapping.note)
+      note: cell(row, mapping.note),
     })
   })
 
@@ -181,7 +209,10 @@ export function balanceDeltas(prepared) {
   const deltas = new Map()
   for (const r of prepared) {
     const signed = new Decimal(r.amount).times(r.type === 'income' ? 1 : -1)
-    deltas.set(r.accountId, (deltas.get(r.accountId) ?? new Decimal(0)).plus(signed))
+    deltas.set(
+      r.accountId,
+      (deltas.get(r.accountId) ?? new Decimal(0)).plus(signed),
+    )
   }
   return deltas
 }
@@ -198,7 +229,10 @@ export function contentHash({ accountId, date, amount, type, note }) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ')
-  return crypto.createHash('sha256').update([accountId, date, amount, type, normalized].join('|')).digest('hex')
+  return crypto
+    .createHash('sha256')
+    .update([accountId, date, amount, type, normalized].join('|'))
+    .digest('hex')
 }
 
 async function readUpload(request) {
@@ -223,18 +257,29 @@ async function readUpload(request) {
 
 function badRequest(reply, lang, key, params = {}) {
   reply.code(400)
-  return { error: t(`errors.${key}`, params, lang) }
+  return errorBody(`errors.${key}`, params, lang)
 }
 
 /** CSV: the columns are named by the file, so the mapping turns them into the canonical row. */
 function parseCsv(text, { mapping, delimiter }) {
-  const parsed = Papa.parse(text, { header: true, skipEmptyLines: true, delimiter })
+  const parsed = Papa.parse(text, {
+    header: true,
+    skipEmptyLines: true,
+    delimiter,
+  })
   const rows = parsed.data.map((raw, index) => {
     const row = { row: index + 1 }
-    for (const [field, column] of Object.entries(mapping)) row[field] = cell(raw, column)
+    for (const [field, column] of Object.entries(mapping))
+      row[field] = cell(raw, column)
     return row
   })
-  return { format: 'csv', rows, issues: [], headers: parsed.meta.fields ?? [], preview: parsed.data.slice(0, 5) }
+  return {
+    format: 'csv',
+    rows,
+    issues: [],
+    headers: parsed.meta.fields ?? [],
+    preview: parsed.data.slice(0, 5),
+  }
 }
 
 async function importRoutes(fastify) {
@@ -243,13 +288,13 @@ async function importRoutes(fastify) {
       key,
       name: value.name,
       delimiter: value.delimiter,
-      dateFormat: value.dateFormat
+      dateFormat: value.dateFormat,
     }))
   })
 
   // What was imported, when, and how it went — the answer to "where did these
   // four hundred rows come from".
-  fastify.get('/import/log', async request => {
+  fastify.get('/import/log', async (request) => {
     const { rows } = await fastify.db.query(
       `SELECT l.id, l.format, l.filename, l.created_at, l.rows_total, l.rows_created,
               l.rows_duplicate, l.rows_skipped, l.rows_failed, a.name AS account_name
@@ -258,7 +303,7 @@ async function importRoutes(fastify) {
        WHERE l.user_id = $1
        ORDER BY l.created_at DESC, l.id DESC
        LIMIT ${LOG_LIMIT}`,
-      [request.user.userId]
+      [request.user.userId],
     )
     return rows
   })
@@ -273,7 +318,8 @@ async function importRoutes(fastify) {
   async function handle(request, reply, forcedPreview) {
     const userId = request.user.userId
     const lang = await getUserLang(fastify.db, userId)
-    if (!request.isMultipart()) return badRequest(reply, lang, 'no_file_uploaded')
+    if (!request.isMultipart())
+      return badRequest(reply, lang, 'no_file_uploaded')
 
     const { buffer, filename, rawOptions } = await readUpload(request)
     if (!buffer) return badRequest(reply, lang, 'no_file_uploaded')
@@ -284,27 +330,47 @@ async function importRoutes(fastify) {
     } catch {
       return badRequest(reply, lang, 'invalid_options_json')
     }
-    if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+    if (
+      typeof options !== 'object' ||
+      options === null ||
+      Array.isArray(options)
+    ) {
       return badRequest(reply, lang, 'options_not_object')
     }
 
     const text = buffer.toString('utf-8')
     if (text.trim() === '') return badRequest(reply, lang, 'import_file_empty')
 
-    const format = STATEMENT_FORMATS.includes(options.format) ? options.format : detectFormat(text)
-    const profile = Object.hasOwn(PROFILES, String(options.profile)) ? PROFILES[options.profile] : PROFILES.default
+    const format = STATEMENT_FORMATS.includes(options.format)
+      ? options.format
+      : detectFormat(text)
+    const profile = Object.hasOwn(PROFILES, String(options.profile))
+      ? PROFILES[options.profile]
+      : PROFILES.default
 
     // The SPA sends every mapping key, unset ones as null: those fall back to the profile.
     const mapping = { ...profile.mapping }
     if (options.mapping && typeof options.mapping === 'object') {
       for (const [key, column] of Object.entries(options.mapping)) {
-        if (Object.hasOwn(mapping, key) && typeof column === 'string' && column !== '') mapping[key] = column
+        if (
+          Object.hasOwn(mapping, key) &&
+          typeof column === 'string' &&
+          column !== ''
+        )
+          mapping[key] = column
       }
     }
-    const delimiter = typeof options.delimiter === 'string' && options.delimiter ? options.delimiter : profile.delimiter
-    const dateFormat = options.dateFormat || (format === 'qif' ? 'MM/DD/YYYY' : profile.dateFormat)
+    const delimiter =
+      typeof options.delimiter === 'string' && options.delimiter
+        ? options.delimiter
+        : profile.delimiter
+    const dateFormat =
+      options.dateFormat ||
+      (format === 'qif' ? 'MM/DD/YYYY' : profile.dateFormat)
     if (!DATE_FORMATS.includes(dateFormat)) {
-      return badRequest(reply, lang, 'import_unsupported_date_format', { format: shown(dateFormat) })
+      return badRequest(reply, lang, 'import_unsupported_date_format', {
+        format: shown(dateFormat),
+      })
     }
 
     const parsed =
@@ -321,8 +387,13 @@ async function importRoutes(fastify) {
 
     // Deterministic order so the "account not specified" fallback always picks
     // the same (oldest) account instead of a random one.
-    const accountsRes = await fastify.db.query('SELECT id, name, currency FROM accounts WHERE user_id = $1 ORDER BY id', [userId])
-    const categoriesRes = await fastify.db.query('SELECT id, name, type FROM categories')
+    const accountsRes = await fastify.db.query(
+      'SELECT id, name, currency FROM accounts WHERE user_id = $1 ORDER BY id',
+      [userId],
+    )
+    const categoriesRes = await fastify.db.query(
+      'SELECT id, name, type FROM categories',
+    )
     const accounts = [...accountsRes.rows]
     const categories = categoriesRes.rows
 
@@ -332,24 +403,37 @@ async function importRoutes(fastify) {
     let targetAccount = null
     let createAccount = null
     if (Number.isInteger(options.accountId) && options.accountId > 0) {
-      const chosen = accounts.find(a => a.id === options.accountId)
+      const chosen = accounts.find((a) => a.id === options.accountId)
       if (!chosen) return badRequest(reply, lang, 'import_account_not_found')
       if (format === 'csv') fallbackAccountId = chosen.id
       else targetAccount = chosen
     }
     if (format !== 'csv' && !targetAccount) {
       const fileAccount = parsed.account
-      targetAccount = fileAccount ? accounts.find(a => a.name.toLowerCase() === fileAccount.name.toLowerCase()) ?? null : null
+      targetAccount = fileAccount
+        ? (accounts.find(
+            (a) => a.name.toLowerCase() === fileAccount.name.toLowerCase(),
+          ) ?? null)
+        : null
       if (!targetAccount) {
         if (fileAccount && options.createAccount !== false) {
           // The currency is the statement's own; without one we cannot create an account.
-          createAccount = { name: fileAccount.name, currency: fileAccount.currency ?? accounts[0]?.currency ?? null }
-          if (!createAccount.currency) return badRequest(reply, lang, 'import_account_required', { name: shown(fileAccount.name) })
+          createAccount = {
+            name: fileAccount.name,
+            currency: fileAccount.currency ?? accounts[0]?.currency ?? null,
+          }
+          if (!createAccount.currency)
+            return badRequest(reply, lang, 'import_account_required', {
+              name: shown(fileAccount.name),
+            })
         } else if (fileAccount) {
-          return badRequest(reply, lang, 'import_account_required', { name: shown(fileAccount.name) })
+          return badRequest(reply, lang, 'import_account_required', {
+            name: shown(fileAccount.name),
+          })
         } else {
           targetAccount = accounts[0] ?? null
-          if (!targetAccount) return badRequest(reply, lang, 'import_row_no_account')
+          if (!targetAccount)
+            return badRequest(reply, lang, 'import_row_no_account')
         }
       }
     }
@@ -361,41 +445,48 @@ async function importRoutes(fastify) {
     // The preview validates against the account that would be created, without
     // creating it: id -1 can never match a row in the ledger.
     const workingAccounts = createAccount
-      ? [...accounts, { id: -1, name: createAccount.name, currency: createAccount.currency }]
+      ? [
+          ...accounts,
+          {
+            id: -1,
+            name: createAccount.name,
+            currency: createAccount.currency,
+          },
+        ]
       : accounts
 
-    const rowsForPrepare = parsed.rows.map(row => ({
+    const rowsForPrepare = parsed.rows.map((row) => ({
       ...row,
-      account: format === 'csv' ? row.account : accountName
+      account: format === 'csv' ? row.account : accountName,
     }))
 
-    const analyze = currentAccounts => {
+    const analyze = (currentAccounts) => {
       const { prepared, stats } = prepareRows(rowsForPrepare, {
         mapping: CANONICAL_MAPPING,
         dateFormat,
         accounts: currentAccounts,
         categories,
         lang,
-        fallbackAccountId
+        fallbackAccountId,
       })
       for (const row of prepared) row.hash = contentHash(row)
       return { prepared, stats }
     }
 
-    const categoryNames = new Map(categories.map(c => [c.id, c.name]))
-    const accountNames = new Map(workingAccounts.map(a => [a.id, a.name]))
+    const categoryNames = new Map(categories.map((c) => [c.id, c.name]))
+    const accountNames = new Map(workingAccounts.map((a) => [a.id, a.name]))
     const total = rowsForPrepare.length + parsed.issues.length
 
     if (previewOnly) {
       const { prepared, stats } = analyze(workingAccounts)
 
       // Duplicates already in the ledger, plus the repeats inside this very file.
-      const hashes = prepared.map(r => r.hash)
+      const hashes = prepared.map((r) => r.hash)
       const existing = new Set()
       if (hashes.length > 0) {
         const { rows } = await fastify.db.query(
           'SELECT dedup_hash FROM transactions WHERE user_id = $1 AND dedup_hash = ANY($2::text[])',
-          [userId, hashes]
+          [userId, hashes],
         )
         for (const row of rows) existing.add(row.dedup_hash)
       }
@@ -407,13 +498,22 @@ async function importRoutes(fastify) {
       }
 
       const warnings = [
-        ...parsed.issues.map(issue => ({ row: issue.row, error: t(`errors.${issue.code}`, issue.params, lang) })),
-        ...stats.errors
+        ...parsed.issues.map((issue) => ({
+          row: issue.row,
+          error: t(`errors.${issue.code}`, issue.params, lang),
+        })),
+        ...stats.errors,
       ].sort((a, b) => a.row - b.row)
 
       return {
         format,
-        headers: parsed.headers ?? ['date', 'amount', 'type', 'note', 'category'],
+        headers: parsed.headers ?? [
+          'date',
+          'amount',
+          'type',
+          'note',
+          'category',
+        ],
         preview: parsed.preview ?? undefined,
         account: parsed.account ?? null,
         accountId: targetAccount?.id ?? null,
@@ -422,17 +522,19 @@ async function importRoutes(fastify) {
         valid: prepared.length,
         duplicates,
         truncated: parsed.truncated === true,
-        rows: prepared.slice(0, PREVIEW_ROWS).map(row => ({
+        rows: prepared.slice(0, PREVIEW_ROWS).map((row) => ({
           row: row.row,
           date: row.date,
           amount: row.amount,
           type: row.type,
           note: row.note,
-          category: row.categoryId ? (categoryNames.get(row.categoryId) ?? null) : null,
-          account: accountNames.get(row.accountId) ?? null
+          category: row.categoryId
+            ? (categoryNames.get(row.categoryId) ?? null)
+            : null,
+          account: accountNames.get(row.accountId) ?? null,
         })),
         warnings: warnings.slice(0, MAX_SHOWN_WARNINGS),
-        warningsTotal: warnings.length
+        warningsTotal: warnings.length,
       }
     }
 
@@ -445,7 +547,7 @@ async function importRoutes(fastify) {
       if (createAccount) {
         const { rows: createdAccounts } = await client.query(
           "INSERT INTO accounts (user_id, name, type, currency, balance) VALUES ($1, $2, 'other', $3, 0) RETURNING id, name, currency",
-          [userId, createAccount.name, createAccount.currency]
+          [userId, createAccount.name, createAccount.currency],
         )
         accounts.push(createdAccounts[0])
         targetAccount = createdAccounts[0]
@@ -456,8 +558,11 @@ async function importRoutes(fastify) {
       // result the person sees, and part of the log.
       if (parsed.issues.length > 0) {
         stats.errors = [
-          ...parsed.issues.map(issue => ({ row: issue.row, error: t(`errors.${issue.code}`, issue.params, lang) })),
-          ...stats.errors
+          ...parsed.issues.map((issue) => ({
+            row: issue.row,
+            error: t(`errors.${issue.code}`, issue.params, lang),
+          })),
+          ...stats.errors,
         ].sort((a, b) => a.row - b.row)
       }
 
@@ -478,9 +583,9 @@ async function importRoutes(fastify) {
                 note: row.note,
                 account_id: row.accountId,
                 category_id: row.categoryId,
-                tags: []
+                tags: [],
               },
-              { known }
+              { known },
             )
             if (patch.category_id !== undefined && row.categoryId === null) {
               row.categoryId = patch.category_id
@@ -488,7 +593,8 @@ async function importRoutes(fastify) {
               if (stats.uncategorized > 0) stats.uncategorized--
             }
             if (patch.note !== undefined) row.note = patch.note
-            if (patch.original_note !== undefined) row.originalNote = patch.original_note
+            if (patch.original_note !== undefined)
+              row.originalNote = patch.original_note
             if (patch.tags !== undefined) row.tags = patch.tags
           }
         }
@@ -504,8 +610,8 @@ async function importRoutes(fastify) {
         // write nothing; `RETURNING dedup_hash` says which rows were new, so the
         // balances move exactly once.
         const CHUNK = 500
-        const plain = prepared.filter(r => !r.tags || r.tags.length === 0)
-        const tagged = prepared.filter(r => r.tags && r.tags.length > 0)
+        const plain = prepared.filter((r) => !r.tags || r.tags.length === 0)
+        const tagged = prepared.filter((r) => r.tags && r.tags.length > 0)
 
         for (let i = 0; i < plain.length; i += CHUNK) {
           const chunk = plain.slice(i, i + CHUNK)
@@ -515,13 +621,23 @@ async function importRoutes(fastify) {
               return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9})`
             })
             .join(', ')
-          const params = chunk.flatMap(r => [userId, r.accountId, r.categoryId, r.amount, r.type, r.date, r.note, r.originalNote ?? null, r.hash])
+          const params = chunk.flatMap((r) => [
+            userId,
+            r.accountId,
+            r.categoryId,
+            r.amount,
+            r.type,
+            r.date,
+            r.note,
+            r.originalNote ?? null,
+            r.hash,
+          ])
           const { rows: inserted } = await client.query(
             `INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note, original_note, dedup_hash)
              VALUES ${placeholders}
              ON CONFLICT (user_id, dedup_hash) DO NOTHING
              RETURNING dedup_hash`,
-            params
+            params,
           )
           for (const row of inserted) insertedHashes.add(row.dedup_hash)
           created += inserted.length
@@ -533,17 +649,35 @@ async function importRoutes(fastify) {
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              ON CONFLICT (user_id, dedup_hash) DO NOTHING
              RETURNING id, dedup_hash`,
-            [userId, row.accountId, row.categoryId, row.amount, row.type, row.date, row.note, row.originalNote ?? null, row.hash]
+            [
+              userId,
+              row.accountId,
+              row.categoryId,
+              row.amount,
+              row.type,
+              row.date,
+              row.note,
+              row.originalNote ?? null,
+              row.hash,
+            ],
           )
           if (inserted.length === 0) continue
           insertedHashes.add(inserted[0].dedup_hash)
           created++
           const values = row.tags.map((_, j) => `($1, $${j + 2})`).join(',')
-          await client.query(`INSERT INTO transaction_tags (transaction_id, tag_id) VALUES ${values}`, [inserted[0].id, ...row.tags])
+          await client.query(
+            `INSERT INTO transaction_tags (transaction_id, tag_id) VALUES ${values}`,
+            [inserted[0].id, ...row.tags],
+          )
         }
         // One UPDATE per touched account, and only for rows that were really inserted.
-        for (const [accountId, delta] of balanceDeltas(prepared.filter(r => insertedHashes.has(r.hash)))) {
-          await client.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2 AND user_id = $3', [delta.toString(), accountId, userId])
+        for (const [accountId, delta] of balanceDeltas(
+          prepared.filter((r) => insertedHashes.has(r.hash)),
+        )) {
+          await client.query(
+            'UPDATE accounts SET balance = balance + $1 WHERE id = $2 AND user_id = $3',
+            [delta.toString(), accountId, userId],
+          )
         }
       }
       stats.created = created
@@ -553,7 +687,17 @@ async function importRoutes(fastify) {
         `INSERT INTO import_log (user_id, format, filename, account_id, rows_total, rows_created, rows_duplicate, rows_skipped, rows_failed)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING id`,
-        [userId, format, filename, targetAccount?.id ?? fallbackAccountId ?? null, total, created, stats.duplicates, stats.skipped, stats.errors.length]
+        [
+          userId,
+          format,
+          filename,
+          targetAccount?.id ?? fallbackAccountId ?? null,
+          total,
+          created,
+          stats.duplicates,
+          stats.skipped,
+          stats.errors.length,
+        ],
       )
 
       await client.query('COMMIT')
@@ -566,8 +710,12 @@ async function importRoutes(fastify) {
     }
   }
 
-  fastify.post('/import/preview', (request, reply) => handle(request, reply, true))
-  fastify.post('/import/commit', (request, reply) => handle(request, reply, false))
+  fastify.post('/import/preview', (request, reply) =>
+    handle(request, reply, true),
+  )
+  fastify.post('/import/commit', (request, reply) =>
+    handle(request, reply, false),
+  )
   // Kept for clients from before the review step: honour `previewOnly`.
   fastify.post('/import/csv', (request, reply) => handle(request, reply, null))
 }

@@ -40,7 +40,7 @@ import inviteRoutes from './routes/invites.js'
 import integrationRoutes from './routes/integrations.js'
 import { sendPushToAll, createNotification } from './routes/notifications.js'
 import { notify } from './services/notify.js'
-import { t, getUserLang, getReqLang } from './services/i18n.js'
+import { getUserLang, getReqLang, errorBody } from './services/i18n.js'
 import multipart from '@fastify/multipart'
 import { validateEncryptionKey } from './services/crypto.js'
 import { env } from './services/env.js'
@@ -54,16 +54,16 @@ const NODE_ENV = env.NODE_ENV
 const isProduction = NODE_ENV === 'production'
 
 const trustedProxies = env.TRUSTED_PROXIES
-  ? env.TRUSTED_PROXIES.split(',').map(s => s.trim())
+  ? env.TRUSTED_PROXIES.split(',').map((s) => s.trim())
   : false
 
 async function start() {
   const app = Fastify({
     logger: {
-      level: env.LOG_LEVEL || (isProduction ? 'info' : 'debug')
+      level: env.LOG_LEVEL || (isProduction ? 'info' : 'debug'),
     },
     trustProxy: trustedProxies,
-    disableRequestLogging: true
+    disableRequestLogging: true,
   })
 
   // Static files (production build) — register BEFORE rate-limit so assets are not throttled
@@ -79,7 +79,7 @@ async function start() {
         reply.header('Pragma', 'no-cache')
         reply.header('Expires', '0')
       }
-    }
+    },
   })
 
   // Security
@@ -89,7 +89,9 @@ async function start() {
   // at build time — so the policy stays free of 'unsafe-inline'.
   let scriptHashes = []
   try {
-    scriptHashes = JSON.parse(fs.readFileSync(path.join(staticPath, 'csp-hashes.json'), 'utf8'))
+    scriptHashes = JSON.parse(
+      fs.readFileSync(path.join(staticPath, 'csp-hashes.json'), 'utf8'),
+    )
   } catch {
     // A build without the file (an older image) simply keeps 'self'.
   }
@@ -103,13 +105,18 @@ async function start() {
         scriptSrcAttr: ["'none'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'", 'https://api.coingecko.com', 'https://cdn.jsdelivr.net', 'https://api.github.com'],
+        connectSrc: [
+          "'self'",
+          'https://api.coingecko.com',
+          'https://cdn.jsdelivr.net',
+          'https://api.github.com',
+        ],
         fontSrc: ["'self'", 'https:'],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"]
-      }
+        formAction: ["'self'"],
+      },
     },
     // These isolation headers require a secure context (HTTPS/localhost).
     // Disable them so the app works over plain HTTP on a private IP.
@@ -119,7 +126,7 @@ async function start() {
     originAgentCluster: false,
     // HSTS is intentionally disabled here. For HTTPS deployments it should be
     // configured in the reverse proxy (Traefik/Nginx/Caddy).
-    strictTransportSecurity: false
+    strictTransportSecurity: false,
   })
 
   // Rate limit
@@ -147,9 +154,13 @@ async function start() {
       // exactly when sessions break, and rate-limiting those locks the user
       // out. Brute-force protection stays on /auth/login (route-level 10/min).
       const url = req.routeOptions?.url
-      if (url.startsWith('/api/v1/auth/refresh') || url.startsWith('/api/v1/auth/setup-required')) return true
+      if (
+        url.startsWith('/api/v1/auth/refresh') ||
+        url.startsWith('/api/v1/auth/setup-required')
+      )
+        return true
       return false
-    }
+    },
   })
 
   // Cookies
@@ -159,8 +170,8 @@ async function start() {
   const allowedOrigins = env.ALLOWED_ORIGINS
   if (allowedOrigins) {
     await app.register(cors, {
-      origin: allowedOrigins.split(',').map(s => s.trim()),
-      credentials: true
+      origin: allowedOrigins.split(',').map((s) => s.trim()),
+      credentials: true,
     })
   }
 
@@ -171,9 +182,15 @@ async function start() {
   await app.register(authPlugin)
 
   // Decorators used by cron/handlers must be available before they are registered
-  app.decorate('notify', async (userId, payload) => notify(app, userId, payload))
-  app.decorate('sendPushToAll', async (userId, payload) => sendPushToAll(app, userId, payload))
-  app.decorate('createNotification', async (payload) => createNotification(app, payload))
+  app.decorate('notify', async (userId, payload) =>
+    notify(app, userId, payload),
+  )
+  app.decorate('sendPushToAll', async (userId, payload) =>
+    sendPushToAll(app, userId, payload),
+  )
+  app.decorate('createNotification', async (payload) =>
+    createNotification(app, payload),
+  )
 
   // Cron (recurring transactions)
   await app.register(cronPlugin)
@@ -219,16 +236,24 @@ async function start() {
   // Page access logging (skip API, static assets and healthcheck)
   app.addHook('onRequest', async (request, reply) => {
     const url = request.url
-    const isStatic = /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|json|map)(\?.*)?$/.test(url)
+    const isStatic =
+      /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|json|map)(\?.*)?$/.test(
+        url,
+      )
     if (url !== '/health' && !url.startsWith('/api/') && !isStatic) {
-      app.log.info({ method: request.method, url, ip: request.ip }, 'Page request')
+      app.log.info(
+        { method: request.method, url, ip: request.ip },
+        'Page request',
+      )
     }
   })
 
   // SPA fallback and API 404
   app.setNotFoundHandler(async (request, reply) => {
     if (request.url.startsWith('/api/')) {
-      return reply.code(404).send({ error: 'Not found' })
+      return reply
+        .code(404)
+        .send(errorBody('errors.not_found', {}, getReqLang(request)))
     }
     return reply.sendFile('index.html', staticPath)
   })
@@ -246,25 +271,25 @@ async function start() {
       return reply.code(status).send({
         statusCode: status,
         error: err.name || 'Error',
-        message: err.message
+        message: err.message,
       })
     }
     if (typeof err.code === 'string') {
       if (err.code === '23505') {
         request.log.warn({ err }, 'Unique constraint violation')
-        return reply.code(409).send({ error: t('errors.duplicate', {}, lang) })
+        return reply.code(409).send(errorBody('errors.duplicate', {}, lang))
       }
       if (err.code.startsWith('23')) {
         request.log.warn({ err }, 'Constraint violation')
-        return reply.code(409).send({ error: t('errors.conflict', {}, lang) })
+        return reply.code(409).send(errorBody('errors.conflict', {}, lang))
       }
       if (err.code.startsWith('22')) {
         request.log.warn({ err }, 'Invalid data rejected by database')
-        return reply.code(400).send({ error: t('errors.bad_request', {}, lang) })
+        return reply.code(400).send(errorBody('errors.bad_request', {}, lang))
       }
     }
     request.log.error({ err }, 'Unhandled error')
-    return reply.code(500).send({ error: t('errors.internal', {}, lang) })
+    return reply.code(500).send(errorBody('errors.internal', {}, lang))
   })
 
   // Graceful shutdown: `docker stop` sends SIGTERM. app.close() stops accepting

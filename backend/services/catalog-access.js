@@ -1,4 +1,4 @@
-import { t, getUserLang } from './i18n.js'
+import { getUserLang, errorBody } from './i18n.js'
 
 /**
  * Route-level preHandler for the global catalog (categories, tags). Every user
@@ -9,6 +9,6 @@ import { t, getUserLang } from './i18n.js'
 export async function catalogAdminOnly(request, reply) {
   if (request.user?.role === 'admin') return
   const lang = await getUserLang(this.db, request.user?.userId)
-  reply.code(403).send({ error: t('errors.catalog_admin_only', {}, lang) })
+  reply.code(403).send(errorBody('errors.catalog_admin_only', {}, lang))
   return reply
 }

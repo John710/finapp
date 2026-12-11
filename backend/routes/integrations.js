@@ -1,10 +1,26 @@
 import Decimal from 'decimal.js'
-import { loadRates, convertAmountDecimal, toDisplayNumber } from '../services/currency.js'
-import { loadInstallmentOccurrences, paidInDebtCurrency, remainingOnDebt } from '../services/debt-payments.js'
+import {
+  loadRates,
+  convertAmountDecimal,
+  toDisplayNumber,
+} from '../services/currency.js'
+import {
+  loadInstallmentOccurrences,
+  paidInDebtCurrency,
+  remainingOnDebt,
+} from '../services/debt-payments.js'
 import { FLOW_TYPE_SQL } from '../services/flows.js'
-import { loadOccurrenceFlags, loadVisibleRules } from '../services/recurring-rules.js'
-import { mergeOccurrences, projectOccurrences, shiftDays } from '../services/recurring-schedule.js'
+import {
+  loadOccurrenceFlags,
+  loadVisibleRules,
+} from '../services/recurring-rules.js'
+import {
+  mergeOccurrences,
+  projectOccurrences,
+  shiftDays,
+} from '../services/recurring-schedule.js'
 import { visibleAccountIds } from '../services/visibility.js'
+import { errorBody, getUserLang } from '../services/i18n.js'
 
 // What another app of the household (HomeHub) needs to draw a finance widget, and the one write it
 // may make: adding a transaction. The caller is a personal API token, so the data is exactly what
@@ -28,11 +44,21 @@ async function integrationRoutes(fastify) {
           type: 'object',
           properties: {
             base_currency: { type: 'string', pattern: '^[A-Z]{3}$' },
-            upcoming_limit: { type: 'integer', minimum: 1, maximum: MAX_ROWS, default: 6 },
-            categories_limit: { type: 'integer', minimum: 1, maximum: MAX_ROWS, default: 6 }
-          }
-        }
-      }
+            upcoming_limit: {
+              type: 'integer',
+              minimum: 1,
+              maximum: MAX_ROWS,
+              default: 6,
+            },
+            categories_limit: {
+              type: 'integer',
+              minimum: 1,
+              maximum: MAX_ROWS,
+              default: 6,
+            },
+          },
+        },
+      },
     },
     async (request) => {
       const userId = request.user.userId
@@ -41,37 +67,44 @@ async function integrationRoutes(fastify) {
       const [rates, visible, meRes, todayRes] = await Promise.all([
         loadRates(fastify.db),
         visibleAccountIds(fastify.db, userId),
-        fastify.db.query('SELECT base_currency FROM users WHERE id = $1', [userId]),
-        fastify.db.query('SELECT CURRENT_DATE::text AS today')
+        fastify.db.query('SELECT base_currency FROM users WHERE id = $1', [
+          userId,
+        ]),
+        fastify.db.query('SELECT CURRENT_DATE::text AS today'),
       ])
-      const base_currency = request.query.base_currency || meRes.rows[0]?.base_currency || 'USD'
+      const base_currency =
+        request.query.base_currency || meRes.rows[0]?.base_currency || 'USD'
       const serverToday = todayRes.rows[0].today
       const monthStart = `${serverToday.slice(0, 7)}-01`
 
       const toBase = (amount, currency) => {
         if (!currency || currency === base_currency) return new Decimal(amount)
-        return convertAmountDecimal(amount, currency, base_currency, rates) ?? new Decimal(amount)
+        return (
+          convertAmountDecimal(amount, currency, base_currency, rates) ??
+          new Decimal(amount)
+        )
       }
       const display = (value) => toDisplayNumber(value, base_currency)
 
-      const [monthTotals, accountsRes, categoriesRes, budgetsRes, debtsRes] = await Promise.all([
-        // The current month, split children excluded: the parent carries the flow.
-        fastify.db.query(
-          `SELECT ${FLOW_TYPE_SQL} as type, a.currency, COALESCE(SUM(t.amount), 0) as sum
+      const [monthTotals, accountsRes, categoriesRes, budgetsRes, debtsRes] =
+        await Promise.all([
+          // The current month, split children excluded: the parent carries the flow.
+          fastify.db.query(
+            `SELECT ${FLOW_TYPE_SQL} as type, a.currency, COALESCE(SUM(t.amount), 0) as sum
            FROM transactions t
            JOIN accounts a ON a.id = t.account_id
            WHERE t.account_id = ANY($1) AND t.parent_id IS NULL AND t.date >= $2 AND t.date <= $3
            GROUP BY 1, 2`,
-          [visible, monthStart, serverToday]
-        ),
-        fastify.db.query(
-          `SELECT a.id, a.name, a.type, a.currency, a.balance, a.color, a.icon
+            [visible, monthStart, serverToday],
+          ),
+          fastify.db.query(
+            `SELECT a.id, a.name, a.type, a.currency, a.balance, a.color, a.icon
            FROM accounts a WHERE a.id = ANY($1) AND a.is_archived = false
            ORDER BY a.sort_order NULLS LAST, a.name`,
-          [visible]
-        ),
-        fastify.db.query(
-          `SELECT c.id, c.name, c.color, a.currency, COALESCE(SUM(t.amount), 0) as sum
+            [visible],
+          ),
+          fastify.db.query(
+            `SELECT c.id, c.name, c.color, a.currency, COALESCE(SUM(t.amount), 0) as sum
            FROM transactions t
            JOIN accounts a ON a.id = t.account_id
            JOIN categories c ON c.id = t.category_id
@@ -79,21 +112,21 @@ async function integrationRoutes(fastify) {
              AND ${FLOW_TYPE_SQL} = 'expense'
            GROUP BY c.id, c.name, c.color, a.currency
            ORDER BY SUM(t.amount) DESC`,
-          [visible, monthStart, serverToday]
-        ),
-        fastify.db.query(
-          `SELECT b.id, b.amount as limit_amount, b.period, c.name as category_name, c.color as category_color
+            [visible, monthStart, serverToday],
+          ),
+          fastify.db.query(
+            `SELECT b.id, b.amount as limit_amount, b.period, c.name as category_name, c.color as category_color
            FROM budgets b LEFT JOIN categories c ON c.id = b.category_id
            WHERE b.user_id = $1`,
-          [userId]
-        ),
-        fastify.db.query(
-          `SELECT d.id, d.name, d.type, d.amount, d.currency, d.status, d.due_date
+            [userId],
+          ),
+          fastify.db.query(
+            `SELECT d.id, d.name, d.type, d.amount, d.currency, d.status, d.due_date
            FROM debts d WHERE d.user_id = $1 AND d.status <> 'paid'
            ORDER BY d.due_date NULLS LAST`,
-          [userId]
-        )
-      ])
+            [userId],
+          ),
+        ])
 
       let income = new Decimal(0)
       let expense = new Decimal(0)
@@ -116,7 +149,7 @@ async function integrationRoutes(fastify) {
           balance: display(balance),
           native_currency: account.currency,
           color: account.color,
-          icon: account.icon
+          icon: account.icon,
         }
       })
 
@@ -126,7 +159,7 @@ async function integrationRoutes(fastify) {
           id: row.id,
           name: row.name,
           color: row.color,
-          amount: new Decimal(0)
+          amount: new Decimal(0),
         }
         current.amount = current.amount.plus(toBase(row.sum, row.currency))
         categoryTotals.set(row.id, current)
@@ -138,7 +171,7 @@ async function integrationRoutes(fastify) {
           id: category.id,
           name: category.name,
           color: category.color,
-          amount: display(category.amount)
+          amount: display(category.amount),
         }))
 
       // Budgets: what was spent in the current month against each limit.
@@ -151,12 +184,15 @@ async function integrationRoutes(fastify) {
            WHERE t.account_id = ANY($1) AND t.parent_id IS NULL AND t.date >= $2 AND t.date <= $3
              AND t.category_id IS NOT NULL AND ${FLOW_TYPE_SQL} = 'expense'
            GROUP BY t.category_id, a.currency`,
-          [visible, monthStart, serverToday]
+          [visible, monthStart, serverToday],
         )
         const spentByCategory = new Map()
         for (const row of spentRes.rows) {
           const current = spentByCategory.get(row.category_id) ?? new Decimal(0)
-          spentByCategory.set(row.category_id, current.plus(toBase(row.sum, row.currency)))
+          spentByCategory.set(
+            row.category_id,
+            current.plus(toBase(row.sum, row.currency)),
+          )
         }
         for (const budget of budgetsRes.rows) {
           const limit = toBase(budget.limit_amount, base_currency)
@@ -167,7 +203,9 @@ async function integrationRoutes(fastify) {
             color: budget.category_color,
             limit: display(limit),
             spent: display(spent),
-            percent: limit.gt(0) ? Math.round(spent.div(limit).toNumber() * 100) : 0
+            percent: limit.gt(0)
+              ? Math.round(spent.div(limit).toNumber() * 100)
+              : 0,
           })
         }
       }
@@ -176,19 +214,24 @@ async function integrationRoutes(fastify) {
       const paymentsRes = debtsRes.rows.length
         ? await fastify.db.query(
             'SELECT debt_id, amount, currency FROM debt_payments WHERE debt_id = ANY($1)',
-            [debtsRes.rows.map((debt) => debt.id)]
+            [debtsRes.rows.map((debt) => debt.id)],
           )
         : { rows: [] }
       const paymentsByDebt = new Map()
       for (const payment of paymentsRes.rows) {
-        if (!paymentsByDebt.has(payment.debt_id)) paymentsByDebt.set(payment.debt_id, [])
+        if (!paymentsByDebt.has(payment.debt_id))
+          paymentsByDebt.set(payment.debt_id, [])
         paymentsByDebt.get(payment.debt_id).push(payment)
       }
       let owed = new Decimal(0)
       let lent = new Decimal(0)
       for (const debt of debtsRes.rows) {
         const currency = debt.currency || base_currency
-        const paid = paidInDebtCurrency(paymentsByDebt.get(debt.id) || [], currency, rates)
+        const paid = paidInDebtCurrency(
+          paymentsByDebt.get(debt.id) || [],
+          currency,
+          rates,
+        )
         const value = toBase(remainingOnDebt(debt.amount, paid), currency)
         if (debt.type === 'borrow') owed = owed.plus(value)
         else lent = lent.plus(value)
@@ -201,12 +244,17 @@ async function integrationRoutes(fastify) {
       const activeRules = rules.filter((rule) => rule.is_active)
       const flags = await loadOccurrenceFlags(
         fastify.db,
-        activeRules.map((rule) => rule.id)
+        activeRules.map((rule) => rule.id),
       )
-      const installments = await loadInstallmentOccurrences(fastify.db, userId, serverToday, horizon)
+      const installments = await loadInstallmentOccurrences(
+        fastify.db,
+        userId,
+        serverToday,
+        horizon,
+      )
       const upcoming = mergeOccurrences(
         projectOccurrences(activeRules, flags, serverToday, horizon),
-        installments
+        installments,
       )
         .filter((occurrence) => !occurrence.paid && !occurrence.skipped)
         .slice(0, upcoming_limit)
@@ -214,8 +262,10 @@ async function integrationRoutes(fastify) {
           id: occurrence.id,
           name: occurrence.name ?? occurrence.category_name ?? '',
           date: occurrence.date,
-          amount: display(toBase(occurrence.amount, occurrence.currency || base_currency)),
-          type: occurrence.type ?? 'expense'
+          amount: display(
+            toBase(occurrence.amount, occurrence.currency || base_currency),
+          ),
+          type: occurrence.type ?? 'expense',
         }))
 
       return {
@@ -224,7 +274,7 @@ async function integrationRoutes(fastify) {
         month: {
           income: display(income),
           expense: display(expense),
-          net: display(income.minus(expense))
+          net: display(income.minus(expense)),
         },
         accounts,
         top_categories: topCategories,
@@ -241,12 +291,14 @@ async function integrationRoutes(fastify) {
               name: debt.name,
               type: debt.type,
               date: debt.due_date,
-              amount: display(toBase(debt.amount, debt.currency || base_currency))
-            }))
+              amount: display(
+                toBase(debt.amount, debt.currency || base_currency),
+              ),
+            })),
         },
-        upcoming
+        upcoming,
       }
-    }
+    },
   )
 
   // The one write another app may make: an ordinary transaction. Everything else (transfers, splits,
@@ -264,29 +316,36 @@ async function integrationRoutes(fastify) {
             amount: { type: 'number', exclusiveMinimum: 0 },
             type: { type: 'string', enum: ['income', 'expense'] },
             date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
-            note: { type: 'string', maxLength: 500 }
-          }
-        }
-      }
+            note: { type: 'string', maxLength: 500 },
+          },
+        },
+      },
     },
     async (request, reply) => {
       const userId = request.user.userId
-      const { account_id, category_id = null, amount, type, note } = request.body
+      const lang = await getUserLang(fastify.db, userId)
+      const {
+        account_id,
+        category_id = null,
+        amount,
+        type,
+        note,
+      } = request.body
 
       // The account must be one this token's owner may see, and a category must belong to them.
       const visible = await visibleAccountIds(fastify.db, userId)
       if (!visible.includes(account_id)) {
         reply.code(404)
-        return { error: 'Account not found' }
+        return errorBody('errors.account_not_found', {}, lang)
       }
       if (category_id !== null) {
         const owned = await fastify.db.query(
           'SELECT 1 FROM categories WHERE id = $1 AND (user_id = $2 OR user_id IS NULL)',
-          [category_id, userId]
+          [category_id, userId],
         )
         if (owned.rows.length === 0) {
           reply.code(404)
-          return { error: 'Category not found' }
+          return errorBody('errors.category_not_found', {}, lang)
         }
       }
 
@@ -294,12 +353,20 @@ async function integrationRoutes(fastify) {
         `INSERT INTO transactions (user_id, account_id, category_id, amount, type, date, note)
          VALUES ($1, $2, $3, $4, $5, COALESCE($6::date, CURRENT_DATE), $7)
          RETURNING id, account_id, category_id, amount, type, date::text AS date, note`,
-        [userId, account_id, category_id, amount, type, request.body.date ?? null, note ?? null]
+        [
+          userId,
+          account_id,
+          category_id,
+          amount,
+          type,
+          request.body.date ?? null,
+          note ?? null,
+        ],
       )
 
       reply.code(201)
       return { transaction: rows[0] }
-    }
+    },
   )
 }
 

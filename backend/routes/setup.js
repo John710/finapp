@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import { t } from '../services/i18n.js'
+import { errorBody } from '../services/i18n.js'
 import { passwordTooLong } from '../services/credentials.js'
 import { env } from '../services/env.js'
 
@@ -20,17 +20,17 @@ async function setupRoutes(fastify) {
           properties: {
             login: { type: 'string', minLength: 3, maxLength: 64 },
             password: { type: 'string', minLength: 8, maxLength: 128 },
-            language: { type: 'string', default: 'en' }
-          }
-        }
-      }
+            language: { type: 'string', default: 'en' },
+          },
+        },
+      },
     },
     async (request, reply) => {
       const { login, password, language } = request.body
       const lang = language || env.DEFAULT_LANG || 'en'
       if (passwordTooLong(password)) {
         reply.code(400)
-        return { error: t('auth.password_too_long', {}, lang) }
+        return errorBody('auth.password_too_long', {}, lang)
       }
 
       const client = await fastify.db.connect()
@@ -41,14 +41,14 @@ async function setupRoutes(fastify) {
         if (existing.rows.length > 0) {
           await client.query('ROLLBACK')
           reply.code(409)
-          return { error: t('auth.setup_done', {}, lang) }
+          return errorBody('auth.setup_done', {}, lang)
         }
 
         const hash = await bcrypt.hash(password, 12)
         // The first account is the administrator.
         await client.query(
           'INSERT INTO users (login, password_hash, language, role) VALUES ($1, $2, $3, $4)',
-          [login, hash, lang, 'admin']
+          [login, hash, lang, 'admin'],
         )
         await client.query('COMMIT')
         return { success: true }
@@ -58,7 +58,7 @@ async function setupRoutes(fastify) {
       } finally {
         client.release()
       }
-    }
+    },
   )
 }
 

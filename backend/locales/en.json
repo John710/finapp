@@ -124,6 +124,8 @@
     "token_not_found": "API token not found",
     "invalid_feed_token": "This calendar feed link is invalid or was revoked",
     "not_found": "Not found",
+    "unauthorized": "Unauthorized",
+    "invalid_token": "Invalid token",
     "not_allowed": "You do not have permission to modify this item",
     "invite_invalid": "The invitation is invalid or has expired",
     "invite_used": "This invitation has already been used",

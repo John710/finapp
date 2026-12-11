@@ -1,10 +1,10 @@
-import { getUserLang, t } from '../services/i18n.js'
+import { getUserLang, errorBody } from '../services/i18n.js'
 import {
   RULE_ACTIONS,
   RULE_FIELDS,
   RULE_OPS,
   applyRules,
-  compilePattern
+  compilePattern,
 } from '../services/rule-engine.js'
 import { RULE_COLUMNS, knownTargets } from '../services/rule-service.js'
 import { getPack, listPacks, packRules } from '../services/rule-packs.js'
@@ -24,7 +24,13 @@ const MAX_RULES = 200
 const MAX_CONDITIONS = 12
 const MAX_ACTIONS = 12
 const NUMERIC_FIELDS = ['amount', 'account_id', 'category_id']
-const TEXT_ONLY_OPS = ['contains', 'not_contains', 'starts_with', 'ends_with', 'regex']
+const TEXT_ONLY_OPS = [
+  'contains',
+  'not_contains',
+  'starts_with',
+  'ends_with',
+  'regex',
+]
 const NOTE_OPS = ['set_note', 'append_note']
 const ID_OPS = ['set_category', 'add_tag']
 const MAX_NOTE = 1000
@@ -40,104 +46,117 @@ function asInt(value) {
  * `partial` is for PATCH: only the fields that arrived are checked. A preview sends a rule that
  * has no name yet, so `name` is optional there too.
  */
-function validateRule(body, lang, { partial = false, requireName = true } = {}) {
-  if (!body || typeof body !== 'object') return { error: t('errors.bad_request', {}, lang) }
+function validateRule(
+  body,
+  lang,
+  { partial = false, requireName = true } = {},
+) {
+  if (!body || typeof body !== 'object')
+    return errorBody('errors.bad_request', {}, lang)
   const out = {}
 
   if (body.name !== undefined || (!partial && requireName)) {
     const name = String(body.name ?? '').trim()
-    if (!name) return { error: t('errors.rule_name_required', {}, lang) }
-    if (name.length > 120) return { error: t('errors.rule_name_required', {}, lang) }
+    if (!name) return errorBody('errors.rule_name_required', {}, lang)
+    if (name.length > 120)
+      return errorBody('errors.rule_name_required', {}, lang)
     out.name = name
   }
 
   if (body.conditions_op !== undefined) {
     if (body.conditions_op !== 'and' && body.conditions_op !== 'or') {
-      return { error: t('errors.rule_invalid_condition', {}, lang) }
+      return errorBody('errors.rule_invalid_condition', {}, lang)
     }
     out.conditions_op = body.conditions_op
   }
 
   if (body.conditions !== undefined) {
     const conditions = Array.isArray(body.conditions) ? body.conditions : null
-    if (!conditions || conditions.length === 0 || conditions.length > MAX_CONDITIONS) {
-      return { error: t('errors.rule_conditions_required', {}, lang) }
+    if (
+      !conditions ||
+      conditions.length === 0 ||
+      conditions.length > MAX_CONDITIONS
+    ) {
+      return errorBody('errors.rule_conditions_required', {}, lang)
     }
     const checked = []
     for (const condition of conditions) {
       const field = String(condition?.field ?? '')
       const op = String(condition?.op ?? '')
       if (!RULE_FIELDS.includes(field) || !RULE_OPS.includes(op)) {
-        return { error: t('errors.rule_invalid_condition', {}, lang) }
+        return errorBody('errors.rule_invalid_condition', {}, lang)
       }
       if (NUMERIC_FIELDS.includes(field) && TEXT_ONLY_OPS.includes(op)) {
-        return { error: t('errors.rule_invalid_condition', {}, lang) }
+        return errorBody('errors.rule_invalid_condition', {}, lang)
       }
       let value = condition?.value
       if (NUMERIC_FIELDS.includes(field) && field !== 'date') {
         const number = typeof value === 'string' ? Number(value) : value
         if (typeof number !== 'number' || !Number.isFinite(number)) {
-          return { error: t('errors.rule_invalid_condition', {}, lang) }
+          return errorBody('errors.rule_invalid_condition', {}, lang)
         }
         value = number
       } else {
         value = String(value ?? '').trim()
-        if (!value) return { error: t('errors.rule_invalid_condition', {}, lang) }
+        if (!value) return errorBody('errors.rule_invalid_condition', {}, lang)
       }
       if (op === 'regex') {
         try {
           compilePattern(value)
         } catch {
-          return { error: t('errors.rule_pattern_invalid', {}, lang) }
+          return errorBody('errors.rule_pattern_invalid', {}, lang)
         }
       }
       checked.push({ field, op, value })
     }
     out.conditions = checked
   } else if (!partial && requireName) {
-    return { error: t('errors.rule_conditions_required', {}, lang) }
+    return errorBody('errors.rule_conditions_required', {}, lang)
   }
 
   if (body.actions !== undefined) {
     const actions = Array.isArray(body.actions) ? body.actions : null
     if (!actions || actions.length === 0 || actions.length > MAX_ACTIONS) {
-      return { error: t('errors.rule_actions_required', {}, lang) }
+      return errorBody('errors.rule_actions_required', {}, lang)
     }
     const checked = []
     for (const action of actions) {
       const op = String(action?.op ?? '')
-      if (!RULE_ACTIONS.includes(op)) return { error: t('errors.rule_invalid_action', {}, lang) }
+      if (!RULE_ACTIONS.includes(op))
+        return errorBody('errors.rule_invalid_action', {}, lang)
       if (ID_OPS.includes(op)) {
         const id = asInt(action?.value)
-        if (id === null || id <= 0) return { error: t('errors.rule_invalid_action', {}, lang) }
+        if (id === null || id <= 0)
+          return errorBody('errors.rule_invalid_action', {}, lang)
         checked.push({ op, value: id })
         continue
       }
       if (NOTE_OPS.includes(op)) {
         const text = String(action?.value ?? '').trim()
         if (!text || text.length > MAX_NOTE) {
-          return { error: t('errors.rule_invalid_action', {}, lang) }
+          return errorBody('errors.rule_invalid_action', {}, lang)
         }
         checked.push({ op, value: text })
         continue
       }
-      return { error: t('errors.rule_invalid_action', {}, lang) }
+      return errorBody('errors.rule_invalid_action', {}, lang)
     }
     out.actions = checked
   } else if (!partial && requireName) {
-    return { error: t('errors.rule_actions_required', {}, lang) }
+    return errorBody('errors.rule_actions_required', {}, lang)
   }
 
   if (body.priority !== undefined) {
     const priority = asInt(body.priority)
     if (priority === null || priority < 0 || priority > 9999) {
-      return { error: t('errors.bad_request', {}, lang) }
+      return errorBody('errors.bad_request', {}, lang)
     }
     out.priority = priority
   }
 
   if (body.is_active !== undefined) {
-    if (typeof body.is_active !== 'boolean') return { error: t('errors.bad_request', {}, lang) }
+    if (typeof body.is_active !== 'boolean')
+      return errorBody('errors.bad_request', {}, lang)
     out.is_active = body.is_active
   }
 
@@ -148,7 +167,7 @@ async function rulesRoutes(fastify) {
   fastify.get('/rules', async (request) => {
     const { rows } = await fastify.db.query(
       `SELECT ${RULE_COLUMNS} FROM rules WHERE user_id = $1 ORDER BY priority, id`,
-      [request.user.userId]
+      [request.user.userId],
     )
     return rows
   })
@@ -164,11 +183,11 @@ async function rulesRoutes(fastify) {
 
     const { rows: countRows } = await fastify.db.query(
       'SELECT COUNT(*)::int AS count FROM rules WHERE user_id = $1',
-      [userId]
+      [userId],
     )
     if (countRows[0].count >= MAX_RULES) {
       reply.code(400)
-      return { error: t('errors.rule_limit', { max: MAX_RULES }, lang) }
+      return errorBody('errors.rule_limit', { max: MAX_RULES }, lang)
     }
 
     const { rows } = await fastify.db.query(
@@ -182,8 +201,8 @@ async function rulesRoutes(fastify) {
         JSON.stringify(rule.conditions),
         JSON.stringify(rule.actions),
         rule.priority ?? 100,
-        rule.is_active ?? true
-      ]
+        rule.is_active ?? true,
+      ],
     )
     reply.code(201)
     return rows[0]
@@ -193,7 +212,10 @@ async function rulesRoutes(fastify) {
     const userId = request.user.userId
     const id = Number(request.params.id)
     const lang = await getUserLang(fastify.db, userId)
-    const { rule, error } = validateRule(request.body, lang, { partial: true, requireName: false })
+    const { rule, error } = validateRule(request.body, lang, {
+      partial: true,
+      requireName: false,
+    })
     if (error) {
       reply.code(400)
       return { error }
@@ -206,15 +228,17 @@ async function rulesRoutes(fastify) {
       fields.push(`${column} = $${values.length}`)
     }
     if (rule.name !== undefined) put('name', rule.name)
-    if (rule.conditions_op !== undefined) put('conditions_op', rule.conditions_op)
-    if (rule.conditions !== undefined) put('conditions', JSON.stringify(rule.conditions))
+    if (rule.conditions_op !== undefined)
+      put('conditions_op', rule.conditions_op)
+    if (rule.conditions !== undefined)
+      put('conditions', JSON.stringify(rule.conditions))
     if (rule.actions !== undefined) put('actions', JSON.stringify(rule.actions))
     if (rule.priority !== undefined) put('priority', rule.priority)
     if (rule.is_active !== undefined) put('is_active', rule.is_active)
 
     if (fields.length === 0) {
       reply.code(400)
-      return { error: t('errors.no_fields_to_update', {}, lang) }
+      return errorBody('errors.no_fields_to_update', {}, lang)
     }
 
     values.push(id, userId)
@@ -222,11 +246,11 @@ async function rulesRoutes(fastify) {
       `UPDATE rules SET ${fields.join(', ')}, updated_at = now()
        WHERE id = $${values.length - 1} AND user_id = $${values.length}
        RETURNING ${RULE_COLUMNS}`,
-      values
+      values,
     )
     if (rows.length === 0) {
       reply.code(404)
-      return { error: t('errors.rule_not_found', {}, lang) }
+      return errorBody('errors.rule_not_found', {}, lang)
     }
     return rows[0]
   })
@@ -234,14 +258,14 @@ async function rulesRoutes(fastify) {
   fastify.delete('/rules/:id', async (request, reply) => {
     const userId = request.user.userId
     const id = Number(request.params.id)
-    const { rowCount } = await fastify.db.query('DELETE FROM rules WHERE id = $1 AND user_id = $2', [
-      id,
-      userId
-    ])
+    const { rowCount } = await fastify.db.query(
+      'DELETE FROM rules WHERE id = $1 AND user_id = $2',
+      [id, userId],
+    )
     if (rowCount === 0) {
       const lang = await getUserLang(fastify.db, userId)
       reply.code(404)
-      return { error: t('errors.rule_not_found', {}, lang) }
+      return errorBody('errors.rule_not_found', {}, lang)
     }
     return { success: true }
   })
@@ -251,7 +275,10 @@ async function rulesRoutes(fastify) {
     const userId = request.user.userId
     const lang = await getUserLang(fastify.db, userId)
     const body = request.body ?? {}
-    const { rule, error } = validateRule(body.rule, lang, { partial: false, requireName: false })
+    const { rule, error } = validateRule(body.rule, lang, {
+      partial: false,
+      requireName: false,
+    })
     if (error) {
       reply.code(400)
       return { error }
@@ -259,7 +286,7 @@ async function rulesRoutes(fastify) {
     const transaction = body.transaction
     if (!transaction || typeof transaction !== 'object') {
       reply.code(400)
-      return { error: t('errors.bad_request', {}, lang) }
+      return errorBody('errors.bad_request', {}, lang)
     }
 
     const known = await knownTargets(fastify.db, userId)
@@ -270,8 +297,8 @@ async function rulesRoutes(fastify) {
           priority: rule.priority ?? 100,
           conditions_op: rule.conditions_op ?? 'and',
           conditions: rule.conditions ?? [],
-          actions: rule.actions ?? []
-        }
+          actions: rule.actions ?? [],
+        },
       ],
       {
         type: transaction.type ?? 'expense',
@@ -280,9 +307,9 @@ async function rulesRoutes(fastify) {
         note: transaction.note ?? '',
         account_id: asInt(transaction.account_id),
         category_id: asInt(transaction.category_id),
-        tags: []
+        tags: [],
       },
-      { known }
+      { known },
     )
 
     return {
@@ -290,8 +317,8 @@ async function rulesRoutes(fastify) {
       result: {
         category_id: patch.category_id ?? null,
         note: patch.note ?? String(transaction.note ?? ''),
-        tags: patch.tags ?? []
-      }
+        tags: patch.tags ?? [],
+      },
     }
   })
 
@@ -300,10 +327,13 @@ async function rulesRoutes(fastify) {
     const lang = await getUserLang(fastify.db, userId)
     const { rows } = await fastify.db.query(
       'SELECT DISTINCT pack_key FROM rules WHERE user_id = $1 AND pack_key IS NOT NULL',
-      [userId]
+      [userId],
     )
     const installed = new Set(rows.map((row) => row.pack_key))
-    return listPacks(lang).map((pack) => ({ ...pack, installed: installed.has(pack.key) }))
+    return listPacks(lang).map((pack) => ({
+      ...pack,
+      installed: installed.has(pack.key),
+    }))
   })
 
   fastify.get('/rules/packs/:key', async (request, reply) => {
@@ -311,7 +341,7 @@ async function rulesRoutes(fastify) {
     const rules = packRules(request.params.key)
     if (!rules) {
       reply.code(404)
-      return { error: t('errors.rule_pack_not_found', {}, lang) }
+      return errorBody('errors.rule_pack_not_found', {}, lang)
     }
     return rules
   })
@@ -322,7 +352,7 @@ async function rulesRoutes(fastify) {
     const pack = getPack(request.params.key)
     if (!pack) {
       reply.code(404)
-      return { error: t('errors.rule_pack_not_found', {}, lang) }
+      return errorBody('errors.rule_pack_not_found', {}, lang)
     }
 
     const client = await fastify.db.connect()
@@ -331,18 +361,25 @@ async function rulesRoutes(fastify) {
 
       // Categories are global and only an administrator may create one; everybody
       // else maps the pack onto what already exists and is told what is missing.
-      const { rows: userRows } = await client.query('SELECT role FROM users WHERE id = $1', [userId])
+      const { rows: userRows } = await client.query(
+        'SELECT role FROM users WHERE id = $1',
+        [userId],
+      )
       const isAdmin = userRows[0]?.role === 'admin'
 
       const byName = new Map()
-      const { rows: categoryRows } = await client.query('SELECT id, name FROM categories')
+      const { rows: categoryRows } = await client.query(
+        'SELECT id, name FROM categories',
+      )
       for (const row of categoryRows) byName.set(row.name.toLowerCase(), row.id)
 
       const missing = new Set()
       const resolve = async (name) => {
         const key = String(name).toLowerCase()
         if (byName.has(key)) return byName.get(key)
-        const meta = pack.categories.find((entry) => String(entry.name).toLowerCase() === key)
+        const meta = pack.categories.find(
+          (entry) => String(entry.name).toLowerCase() === key,
+        )
         if (!isAdmin || !meta) {
           missing.add(String(name))
           return null
@@ -350,7 +387,12 @@ async function rulesRoutes(fastify) {
         const { rows } = await client.query(
           `INSERT INTO categories (name, type, color, icon)
            VALUES ($1, $2, $3, $4) RETURNING id`,
-          [meta.name, meta.type === 'income' ? 'income' : 'expense', meta.color ?? null, meta.icon ?? null]
+          [
+            meta.name,
+            meta.type === 'income' ? 'income' : 'expense',
+            meta.color ?? null,
+            meta.icon ?? null,
+          ],
         )
         byName.set(key, rows[0].id)
         return rows[0].id
@@ -381,11 +423,13 @@ async function rulesRoutes(fastify) {
             userId,
             String(rule.name ?? pack.key).slice(0, 120),
             rule.conditions_op === 'or' ? 'or' : 'and',
-            JSON.stringify(Array.isArray(rule.conditions) ? rule.conditions : []),
+            JSON.stringify(
+              Array.isArray(rule.conditions) ? rule.conditions : [],
+            ),
             JSON.stringify(actions),
             Number.isInteger(rule.priority) ? rule.priority : 100,
-            pack.key
-          ]
+            pack.key,
+          ],
         )
         created += 1
       }

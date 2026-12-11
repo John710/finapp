@@ -34,7 +34,7 @@ function baseRule(overrides = {}) {
     category_name: 'Housing',
     owner_login: null,
     is_shared: false,
-    ...overrides
+    ...overrides,
   }
 }
 
@@ -42,7 +42,10 @@ function buildServer(handlers = []) {
   return buildStubServer(recurringRoutes, handlers)
 }
 
-const CURRENT_DATE = { match: /CURRENT_DATE/, rows: () => [{ today: '2026-03-05' }] }
+const CURRENT_DATE = {
+  match: /CURRENT_DATE/,
+  rows: () => [{ today: '2026-03-05' }],
+}
 
 describe('GET /recurring', () => {
   it('exposes the owed occurrence the row buttons and run-now act on', async () => {
@@ -50,9 +53,15 @@ describe('GET /recurring', () => {
       CURRENT_DATE,
       // next_date is in the past and already paid: the owed date is the first
       // unpaid one from that cursor forwards, not the one after today.
-      { match: /FROM recurring_rules/, rows: () => [baseRule({ next_date: '2026-02-28' })] },
-      { match: /FROM transactions/, rows: () => [{ rule_id: 1, date: '2026-02-28' }] },
-      { match: /FROM recurring_exceptions/, rows: () => [] }
+      {
+        match: /FROM recurring_rules/,
+        rows: () => [baseRule({ next_date: '2026-02-28' })],
+      },
+      {
+        match: /FROM transactions/,
+        rows: () => [{ rule_id: 1, date: '2026-02-28' }],
+      },
+      { match: /FROM recurring_exceptions/, rows: () => [] },
     ])
     const res = await app.inject({ method: 'GET', url: '/recurring' })
     expect(res.statusCode).toBe(200)
@@ -68,7 +77,7 @@ describe('GET /recurring', () => {
       CURRENT_DATE,
       { match: /FROM recurring_rules/, rows: () => [baseRule()] },
       { match: /FROM transactions/, rows: () => [] },
-      { match: /FROM recurring_exceptions/, rows: () => [] }
+      { match: /FROM recurring_exceptions/, rows: () => [] },
     ])
     const res = await app.inject({ method: 'GET', url: '/recurring' })
     expect(res.statusCode).toBe(200)
@@ -85,9 +94,18 @@ describe('GET /recurring', () => {
   it('marks an unpaid past occurrence overdue and a skipped one settled', async () => {
     const { app } = buildServer([
       CURRENT_DATE,
-      { match: /FROM recurring_rules/, rows: () => [baseRule({ next_date: '2026-03-01', billing_anchor_day: 1, start_date: '2026-01-01' })] },
+      {
+        match: /FROM recurring_rules/,
+        rows: () => [
+          baseRule({
+            next_date: '2026-03-01',
+            billing_anchor_day: 1,
+            start_date: '2026-01-01',
+          }),
+        ],
+      },
       { match: /FROM transactions/, rows: () => [] },
-      { match: /FROM recurring_exceptions/, rows: () => [] }
+      { match: /FROM recurring_exceptions/, rows: () => [] },
     ])
     const res = await app.inject({ method: 'GET', url: '/recurring' })
     expect(res.json()[0].status).toBe('overdue')
@@ -101,12 +119,30 @@ describe('GET /recurring', () => {
         match: /FROM recurring_rules/,
         rows: () => [
           // 0.0001 BTC a week: 0.000434821… a month — '0.00' when cut to cents
-          baseRule({ id: 1, currency: 'BTC', amount: '0.000100000000', interval_unit: 'week', frequency: 'weekly', billing_anchor_day: null, start_date: '2026-03-02', next_date: '2026-03-09' }),
-          baseRule({ id: 2, currency: 'JPY', amount: '1000.000000000000', interval_unit: 'week', frequency: 'weekly', billing_anchor_day: null, start_date: '2026-03-02', next_date: '2026-03-09' })
-        ]
+          baseRule({
+            id: 1,
+            currency: 'BTC',
+            amount: '0.000100000000',
+            interval_unit: 'week',
+            frequency: 'weekly',
+            billing_anchor_day: null,
+            start_date: '2026-03-02',
+            next_date: '2026-03-09',
+          }),
+          baseRule({
+            id: 2,
+            currency: 'JPY',
+            amount: '1000.000000000000',
+            interval_unit: 'week',
+            frequency: 'weekly',
+            billing_anchor_day: null,
+            start_date: '2026-03-02',
+            next_date: '2026-03-09',
+          }),
+        ],
       },
       { match: /FROM transactions/, rows: () => [] },
-      { match: /FROM recurring_exceptions/, rows: () => [] }
+      { match: /FROM recurring_exceptions/, rows: () => [] },
     ])
     const res = await app.inject({ method: 'GET', url: '/recurring' })
     const [btc, jpy] = res.json()
@@ -122,15 +158,17 @@ describe('shared rule visibility', () => {
   it('reads the list and a single rule through EXISTS, never a share join', async () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
-      { match: /FROM recurring_rules/, rows: () => [] }
+      { match: /FROM recurring_rules/, rows: () => [] },
     ])
     await app.inject({ method: 'GET', url: '/recurring' })
     await app.inject({ method: 'GET', url: '/recurring/5/history' })
-    const reads = queries.filter(q => /FROM recurring_rules r/.test(q.sql))
+    const reads = queries.filter((q) => /FROM recurring_rules r/.test(q.sql))
     expect(reads).toHaveLength(2)
     for (const { sql } of reads) {
       expect(sql).not.toMatch(/JOIN entity_shares/)
-      expect(sql).toContain("r.user_id = $1 OR EXISTS (SELECT 1 FROM entity_shares es WHERE es.entity_type = 'recurring' AND es.entity_id = r.id AND es.owner_id = r.user_id AND (es.shared_with = $1 OR es.shared_with IS NULL))")
+      expect(sql).toContain(
+        "r.user_id = $1 OR EXISTS (SELECT 1 FROM entity_shares es WHERE es.entity_type = 'recurring' AND es.entity_id = r.id AND es.owner_id = r.user_id AND (es.shared_with = $1 OR es.shared_with IS NULL))",
+      )
     }
     expect(reads[1].params).toEqual([USER, 5])
     await app.close()
@@ -141,13 +179,15 @@ describe('shared rule account names', () => {
   it('names the account only for a user who can see the account itself', async () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
-      { match: /FROM recurring_rules/, rows: () => [] }
+      { match: /FROM recurring_rules/, rows: () => [] },
     ])
     await app.inject({ method: 'GET', url: '/recurring' })
-    const sql = queries.find(q => /FROM recurring_rules/.test(q.sql)).sql
+    const sql = queries.find((q) => /FROM recurring_rules/.test(q.sql)).sql
     // A bare a.name would leak the owner's account name to everyone the rule is shared with.
     expect(sql).not.toMatch(/(^|[\s,])a\.name AS account_name/)
-    expect(sql).toMatch(/CASE WHEN a\.user_id = \$1 OR EXISTS \(SELECT 1 FROM entity_shares es2 WHERE es2\.entity_type = 'account' AND es2\.entity_id = a\.id AND es2\.owner_id = a\.user_id AND \(es2\.shared_with = \$1 OR es2\.shared_with IS NULL\)\) THEN a\.name END AS account_name/)
+    expect(sql).toMatch(
+      /CASE WHEN a\.user_id = \$1 OR EXISTS \(SELECT 1 FROM entity_shares es2 WHERE es2\.entity_type = 'account' AND es2\.entity_id = a\.id AND es2\.owner_id = a\.user_id AND \(es2\.shared_with = \$1 OR es2\.shared_with IS NULL\)\) THEN a\.name END AS account_name/,
+    )
     await app.close()
   })
 })
@@ -157,17 +197,28 @@ describe('GET /recurring/occurrences', () => {
     const { app } = buildServer([
       CURRENT_DATE,
       { match: /FROM recurring_rules/, rows: () => [baseRule()] },
-      { match: /FROM transactions/, rows: () => [{ rule_id: 1, date: '2026-01-31' }] },
-      { match: /FROM recurring_exceptions/, rows: () => [{ rule_id: 1, date: '2026-02-28' }] }
+      {
+        match: /FROM transactions/,
+        rows: () => [{ rule_id: 1, date: '2026-01-31' }],
+      },
+      {
+        match: /FROM recurring_exceptions/,
+        rows: () => [{ rule_id: 1, date: '2026-02-28' }],
+      },
     ])
     const res = await app.inject({
       method: 'GET',
-      url: '/recurring/occurrences?from=2026-01-01&to=2026-04-30'
+      url: '/recurring/occurrences?from=2026-01-01&to=2026-04-30',
     })
     expect(res.statusCode).toBe(200)
     const body = res.json()
     expect(body.from).toBe('2026-01-01')
-    expect(body.occurrences.map(o => o.date)).toEqual(['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'])
+    expect(body.occurrences.map((o) => o.date)).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+    ])
     expect(body.occurrences[0].paid).toBe(true)
     expect(body.occurrences[1].skipped).toBe(true)
     expect(body.occurrences[2].paid).toBe(false)
@@ -179,16 +230,19 @@ describe('GET /recurring/occurrences', () => {
     const { app } = buildServer([CURRENT_DATE])
     const res = await app.inject({
       method: 'GET',
-      url: '/recurring/occurrences?from=2026-01-01&to=2027-12-31'
+      url: '/recurring/occurrences?from=2026-01-01&to=2027-12-31',
     })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toBeTruthy()
+    expect(res.json().message).toBeTruthy()
     await app.close()
   })
 
   it('refuses bounds that are not dates', async () => {
     const { app } = buildServer([CURRENT_DATE])
-    const res = await app.inject({ method: 'GET', url: '/recurring/occurrences?from=2026-02-30&to=2026-03-30' })
+    const res = await app.inject({
+      method: 'GET',
+      url: '/recurring/occurrences?from=2026-02-30&to=2026-03-30',
+    })
     expect(res.statusCode).toBe(400)
     await app.close()
   })
@@ -199,15 +253,23 @@ describe('POST /recurring', () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
       { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
-      { match: /INSERT INTO recurring_rules/, rows: () => [baseRule()] }
+      { match: /INSERT INTO recurring_rules/, rows: () => [baseRule()] },
     ])
     const res = await app.inject({
       method: 'POST',
       url: '/recurring',
-      payload: { account_id: 3, amount: 31.5, type: 'expense', frequency: 'monthly', next_date: '2026-03-31' }
+      payload: {
+        account_id: 3,
+        amount: 31.5,
+        type: 'expense',
+        frequency: 'monthly',
+        next_date: '2026-03-31',
+      },
     })
     expect(res.statusCode).toBe(201)
-    const insert = queries.find(q => /INSERT INTO recurring_rules/.test(q.sql))
+    const insert = queries.find((q) =>
+      /INSERT INTO recurring_rules/.test(q.sql),
+    )
     expect(insert.params).toContain('month')
     expect(insert.params).toContain(1)
     expect(insert.params).toContain('2026-03-31')
@@ -221,7 +283,7 @@ describe('POST /recurring', () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
       { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
-      { match: /INSERT INTO recurring_rules/, rows: () => [baseRule()] }
+      { match: /INSERT INTO recurring_rules/, rows: () => [baseRule()] },
     ])
     const res = await app.inject({
       method: 'POST',
@@ -233,14 +295,18 @@ describe('POST /recurring', () => {
         interval_unit: 'month',
         interval_value: 3,
         billing_anchor_day: 31,
-        start_date: '2026-01-31'
-      }
+        start_date: '2026-01-31',
+      },
     })
     expect(res.statusCode).toBe(201)
-    const insert = queries.find(q => /INSERT INTO recurring_rules/.test(q.sql))
+    const insert = queries.find((q) =>
+      /INSERT INTO recurring_rules/.test(q.sql),
+    )
     expect(insert.params).toContain('monthly')
     expect(insert.params).toContain(3)
-    const history = queries.find(q => /INSERT INTO recurring_history/.test(q.sql))
+    const history = queries.find((q) =>
+      /INSERT INTO recurring_history/.test(q.sql),
+    )
     expect(history.params).toContain('created')
     await app.close()
   })
@@ -248,12 +314,18 @@ describe('POST /recurring', () => {
   it('rejects a date the calendar does not have', async () => {
     const { app } = buildServer([
       CURRENT_DATE,
-      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] }
+      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
     ])
     const res = await app.inject({
       method: 'POST',
       url: '/recurring',
-      payload: { account_id: 3, amount: 10, type: 'expense', frequency: 'monthly', start_date: '2026-02-31' }
+      payload: {
+        account_id: 3,
+        amount: 10,
+        type: 'expense',
+        frequency: 'monthly',
+        start_date: '2026-02-31',
+      },
     })
     expect(res.statusCode).toBe(400)
     await app.close()
@@ -262,7 +334,7 @@ describe('POST /recurring', () => {
   it('rejects a schedule that has nothing left to pay', async () => {
     const { app } = buildServer([
       CURRENT_DATE,
-      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] }
+      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
     ])
     const res = await app.inject({
       method: 'POST',
@@ -273,8 +345,8 @@ describe('POST /recurring', () => {
         type: 'expense',
         interval_unit: 'month',
         start_date: '2026-01-31',
-        end_date: '2026-02-01'
-      }
+        end_date: '2026-02-01',
+      },
     })
     expect(res.statusCode).toBe(400)
     // Fastify puts schema rejections in `validation`; a 400 without it can only
@@ -289,21 +361,29 @@ describe('PATCH /recurring/:id', () => {
     CURRENT_DATE,
     { match: /FROM recurring_rules/, rows: () => [rule] },
     { match: /UPDATE recurring_rules/, rows: () => [rule] },
-    { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] }
+    { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
   ]
 
   it('answers an empty patch instead of writing nothing', async () => {
     const { app } = buildServer(patchHandlers())
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: {} })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: {},
+    })
     expect(res.statusCode).toBe(400)
     await app.close()
   })
 
   it('only binds the columns that were sent — currency survives an amount edit', async () => {
     const { app, queries } = buildServer(patchHandlers())
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { amount: 42 } })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { amount: 42 },
+    })
     expect(res.statusCode).toBe(200)
-    const update = queries.find(q => /UPDATE recurring_rules/.test(q.sql))
+    const update = queries.find((q) => /UPDATE recurring_rules/.test(q.sql))
     expect(update.sql).toMatch('SET amount = $1')
     expect(update.sql).not.toMatch(/currency =/)
     expect(update.sql).toMatch('updated_at = now()')
@@ -317,41 +397,61 @@ describe('PATCH /recurring/:id', () => {
     const res = await app.inject({
       method: 'PATCH',
       url: '/recurring/1',
-      payload: { interval_unit: 'year', interval_value: 1 }
+      payload: { interval_unit: 'year', interval_value: 1 },
     })
     expect(res.statusCode).toBe(200)
-    const update = queries.find(q => /UPDATE recurring_rules/.test(q.sql))
+    const update = queries.find((q) => /UPDATE recurring_rules/.test(q.sql))
     expect(update.params).toContain('yearly')
     // anchor 31, yearly, today 2026-03-05 → next occurrence 2027-01-31?
     // start_date is 2026-01-31, so the next yearly step is 2027-01-31
     expect(update.params).toContain('2027-01-31')
-    const history = queries.find(q => /INSERT INTO recurring_history/.test(q.sql))
+    const history = queries.find((q) =>
+      /INSERT INTO recurring_history/.test(q.sql),
+    )
     expect(history.params).toContain('schedule_changed')
     await app.close()
   })
 
   it('records pause and resume in history', async () => {
     const { app, queries } = buildServer(patchHandlers())
-    await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { is_active: false } })
-    const history = queries.find(q => /INSERT INTO recurring_history/.test(q.sql))
+    await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { is_active: false },
+    })
+    const history = queries.find((q) =>
+      /INSERT INTO recurring_history/.test(q.sql),
+    )
     expect(history.params).toContain('paused')
     await app.close()
   })
 
   it('records a price change with the old and new amount', async () => {
     const { app, queries } = buildServer(patchHandlers())
-    await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { amount: 40 } })
-    const history = queries.find(q => /INSERT INTO recurring_history/.test(q.sql))
+    await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { amount: 40 },
+    })
+    const history = queries.find((q) =>
+      /INSERT INTO recurring_history/.test(q.sql),
+    )
     expect(history.params).toContain('price_changed')
     expect(JSON.parse(history.params[3]).amount).toBe('31.500000000000')
     await app.close()
   })
 
   it('leaves next_date alone rather than inventing a cursor', async () => {
-    const { app, queries } = buildServer(patchHandlers(baseRule({ end_date: '2026-02-01' })))
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { note: 'changed' } })
+    const { app, queries } = buildServer(
+      patchHandlers(baseRule({ end_date: '2026-02-01' })),
+    )
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { note: 'changed' },
+    })
     expect(res.statusCode).toBe(200)
-    const update = queries.find(q => /UPDATE recurring_rules/.test(q.sql))
+    const update = queries.find((q) => /UPDATE recurring_rules/.test(q.sql))
     expect(update.sql).not.toMatch(/next_date =/)
     await app.close()
   })
@@ -363,16 +463,22 @@ describe('PUT /recurring/:id', () => {
       CURRENT_DATE,
       { match: /FROM recurring_rules/, rows: () => [baseRule()] },
       { match: /UPDATE recurring_rules/, rows: () => [baseRule()] },
-      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] }
+      { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
     ])
     const res = await app.inject({
       method: 'PUT',
       url: '/recurring/1',
-      payload: { account_id: 3, amount: 40, type: 'expense', frequency: 'monthly', next_date: '2026-04-30' }
+      payload: {
+        account_id: 3,
+        amount: 40,
+        type: 'expense',
+        frequency: 'monthly',
+        next_date: '2026-04-30',
+      },
     })
     expect(res.statusCode).toBe(200)
     expect(res.headers.deprecation).toBe('true')
-    const update = queries.find(q => /UPDATE recurring_rules/.test(q.sql))
+    const update = queries.find((q) => /UPDATE recurring_rules/.test(q.sql))
     expect(update.params).not.toContain(undefined)
     expect(update.sql).not.toMatch(/currency =/)
     await app.close()
@@ -387,7 +493,7 @@ describe('occurrence payments', () => {
     { match: /INSERT INTO recurring_exceptions/, rows: () => [{ id: 11 }] },
     { match: /FROM transactions/, rows: () => paid },
     { match: /FROM recurring_exceptions/, rows: () => [] },
-    { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] }
+    { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'USD' }] },
   ]
 
   it('refuses to pay a date the schedule never generates', async () => {
@@ -395,19 +501,23 @@ describe('occurrence payments', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-15' }
+      payload: { rule_id: 1, date: '2026-03-15' },
     })
     expect(res.statusCode).toBe(400)
-    expect(queries.some(q => /INSERT INTO transactions/.test(q.sql))).toBe(false)
+    expect(queries.some((q) => /INSERT INTO transactions/.test(q.sql))).toBe(
+      false,
+    )
     await app.close()
   })
 
   it('refuses a date that is already paid', async () => {
-    const { app } = buildServer(paidHandlers([{ rule_id: 1, date: '2026-03-31', id: 9 }]))
+    const { app } = buildServer(
+      paidHandlers([{ rule_id: 1, date: '2026-03-31', id: 9 }]),
+    )
     const res = await app.inject({
       method: 'POST',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(400)
     await app.close()
@@ -418,32 +528,56 @@ describe('occurrence payments', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(201)
-    expect(queries.some(q => /INSERT INTO transactions/.test(q.sql))).toBe(true)
-    const balance = queries.find(q => /UPDATE accounts SET balance/.test(q.sql))
+    expect(queries.some((q) => /INSERT INTO transactions/.test(q.sql))).toBe(
+      true,
+    )
+    const balance = queries.find((q) =>
+      /UPDATE accounts SET balance/.test(q.sql),
+    )
     // expense 31.5 → the balance moves by the exact decimal, never a float
     expect(balance.params[0]).toBe('-31.5')
-    expect(queries.some(q => /occurrences_paid = occurrences_paid \+ 1/.test(q.sql))).toBe(true)
-    expect(queries.some(q => /COMMIT/.test(q.sql))).toBe(true)
-    expect(queries.some(q => /ROLLBACK/.test(q.sql))).toBe(false)
-    const history = queries.find(q => /INSERT INTO recurring_history/.test(q.sql))
+    expect(
+      queries.some((q) =>
+        /occurrences_paid = occurrences_paid \+ 1/.test(q.sql),
+      ),
+    ).toBe(true)
+    expect(queries.some((q) => /COMMIT/.test(q.sql))).toBe(true)
+    expect(queries.some((q) => /ROLLBACK/.test(q.sql))).toBe(false)
+    const history = queries.find((q) =>
+      /INSERT INTO recurring_history/.test(q.sql),
+    )
     expect(history.params).toContain('paid')
     await app.close()
   })
 
   it('reverts the balance by the stored amount when the payment is undone', async () => {
-    const { app, queries } = buildServer(paidHandlers([{ rule_id: 1, date: '2026-03-31', id: 9, amount: '31.500000000000', type: 'expense' }]))
+    const { app, queries } = buildServer(
+      paidHandlers([
+        {
+          rule_id: 1,
+          date: '2026-03-31',
+          id: 9,
+          amount: '31.500000000000',
+          type: 'expense',
+        },
+      ]),
+    )
     const res = await app.inject({
       method: 'DELETE',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(200)
-    const balance = queries.find(q => /UPDATE accounts SET balance/.test(q.sql))
+    const balance = queries.find((q) =>
+      /UPDATE accounts SET balance/.test(q.sql),
+    )
     expect(balance.params[0]).toBe('31.5')
-    expect(queries.some(q => /DELETE FROM transactions/.test(q.sql))).toBe(true)
+    expect(queries.some((q) => /DELETE FROM transactions/.test(q.sql))).toBe(
+      true,
+    )
     await app.close()
   })
 
@@ -452,55 +586,80 @@ describe('occurrence payments', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/recurring/occurrences/skip',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(201)
-    expect(queries.some(q => /INSERT INTO recurring_exceptions/.test(q.sql))).toBe(true)
-    expect(queries.some(q => /INSERT INTO transactions/.test(q.sql))).toBe(false)
+    expect(
+      queries.some((q) => /INSERT INTO recurring_exceptions/.test(q.sql)),
+    ).toBe(true)
+    expect(queries.some((q) => /INSERT INTO transactions/.test(q.sql))).toBe(
+      false,
+    )
     await app.close()
   })
 
   it('creates the due occurrence on demand and stays idempotent', async () => {
     const { app, queries } = buildServer(paidHandlers())
-    const res = await app.inject({ method: 'POST', url: '/recurring/1/run-now' })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/recurring/1/run-now',
+    })
     expect(res.statusCode).toBe(200)
     expect(res.json().occurrence).toBe('2026-03-31')
-    const insert = queries.find(q => /INSERT INTO transactions/.test(q.sql))
-    expect(insert.sql).toMatch('ON CONFLICT (recurring_rule_id, date) WHERE recurring_rule_id IS NOT NULL')
+    const insert = queries.find((q) => /INSERT INTO transactions/.test(q.sql))
+    expect(insert.sql).toMatch(
+      'ON CONFLICT (recurring_rule_id, date) WHERE recurring_rule_id IS NOT NULL',
+    )
     await app.close()
   })
 
-  it('refuses to let a shared viewer pay on someone else\'s rule', async () => {
+  it("refuses to let a shared viewer pay on someone else's rule", async () => {
     const owned = buildServer([
       CURRENT_DATE,
-      { match: /FROM recurring_rules/, rows: () => [baseRule({ user_id: 99, owner_login: 'mum' })] },
+      {
+        match: /FROM recurring_rules/,
+        rows: () => [baseRule({ user_id: 99, owner_login: 'mum' })],
+      },
       { match: /FROM transactions/, rows: () => [] },
-      { match: /FROM recurring_exceptions/, rows: () => [] }
+      { match: /FROM recurring_exceptions/, rows: () => [] },
     ])
     const deny = await owned.app.inject({
       method: 'POST',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(deny.statusCode).toBe(403)
-    expect(owned.queries.some(q => /INSERT INTO transactions/.test(q.sql))).toBe(false)
+    expect(
+      owned.queries.some((q) => /INSERT INTO transactions/.test(q.sql)),
+    ).toBe(false)
     await owned.app.close()
   })
 })
 
 describe('rule currency follows its account', () => {
-  const RUB_ACCOUNT = { match: /FROM accounts/, rows: () => [{ id: 3, currency: 'RUB' }] }
+  const RUB_ACCOUNT = {
+    match: /FROM accounts/,
+    rows: () => [{ id: 3, currency: 'RUB' }],
+  }
 
   it('refuses a rule whose currency is not its account currency', async () => {
     const { app, queries } = buildServer([CURRENT_DATE, RUB_ACCOUNT])
     const res = await app.inject({
       method: 'POST',
       url: '/recurring',
-      payload: { account_id: 3, amount: 10, currency: 'USD', type: 'expense', frequency: 'monthly' }
+      payload: {
+        account_id: 3,
+        amount: 10,
+        currency: 'USD',
+        type: 'expense',
+        frequency: 'monthly',
+      },
     })
     expect(res.statusCode).toBe(400)
-    expect(res.json().error).toMatch('RUB')
-    expect(queries.some(q => /INSERT INTO recurring_rules/.test(q.sql))).toBe(false)
+    expect(res.json().message).toMatch('RUB')
+    expect(queries.some((q) => /INSERT INTO recurring_rules/.test(q.sql))).toBe(
+      false,
+    )
     await app.close()
   })
 
@@ -508,46 +667,73 @@ describe('rule currency follows its account', () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
       RUB_ACCOUNT,
-      { match: /INSERT INTO recurring_rules/, rows: () => [baseRule({ currency: 'RUB' })] }
+      {
+        match: /INSERT INTO recurring_rules/,
+        rows: () => [baseRule({ currency: 'RUB' })],
+      },
     ])
     const res = await app.inject({
       method: 'POST',
       url: '/recurring',
-      payload: { account_id: 3, amount: 10, type: 'expense', frequency: 'monthly' }
+      payload: {
+        account_id: 3,
+        amount: 10,
+        type: 'expense',
+        frequency: 'monthly',
+      },
     })
     expect(res.statusCode).toBe(201)
-    const insert = queries.find(q => /INSERT INTO recurring_rules/.test(q.sql))
+    const insert = queries.find((q) =>
+      /INSERT INTO recurring_rules/.test(q.sql),
+    )
     expect(insert.params[4]).toBe('RUB')
     expect(insert.params).not.toContain('USD')
     await app.close()
   })
 
-  const patchServer = (rule = baseRule()) => buildServer([
-    CURRENT_DATE,
-    { match: /FROM recurring_rules/, rows: () => [rule] },
-    { match: /UPDATE recurring_rules/, rows: () => [rule] },
-    RUB_ACCOUNT
-  ])
+  const patchServer = (rule = baseRule()) =>
+    buildServer([
+      CURRENT_DATE,
+      { match: /FROM recurring_rules/, rows: () => [rule] },
+      { match: /UPDATE recurring_rules/, rows: () => [rule] },
+      RUB_ACCOUNT,
+    ])
 
   it('refuses moving a USD rule onto a RUB account', async () => {
     const { app, queries } = patchServer()
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { account_id: 3 } })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { account_id: 3 },
+    })
     expect(res.statusCode).toBe(400)
-    expect(queries.some(q => /UPDATE recurring_rules/.test(q.sql))).toBe(false)
+    expect(queries.some((q) => /UPDATE recurring_rules/.test(q.sql))).toBe(
+      false,
+    )
     await app.close()
   })
 
   it('accepts relabelling a legacy rule with its account currency', async () => {
     const { app, queries } = patchServer()
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { currency: 'RUB' } })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { currency: 'RUB' },
+    })
     expect(res.statusCode).toBe(200)
-    expect(queries.find(q => /UPDATE recurring_rules/.test(q.sql)).params).toContain('RUB')
+    expect(
+      queries.find((q) => /UPDATE recurring_rules/.test(q.sql)).params,
+    ).toContain('RUB')
     await app.close()
   })
 
   it('still lets the owner pause a legacy rule whose currency differs', async () => {
     const { app } = patchServer()
-    const res = await app.inject({ method: 'PATCH', url: '/recurring/1', payload: { is_active: false } })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/recurring/1',
+      payload: { is_active: false },
+    })
     expect(res.statusCode).toBe(200)
     await app.close()
   })
@@ -555,21 +741,29 @@ describe('rule currency follows its account', () => {
 
 describe('DELETE /recurring/:id', () => {
   it('leaves every share alone when the caller does not own the rule', async () => {
-    const { app, queries } = buildServer([{ match: /DELETE FROM recurring_rules/, rows: () => [] }])
+    const { app, queries } = buildServer([
+      { match: /DELETE FROM recurring_rules/, rows: () => [] },
+    ])
     const res = await app.inject({ method: 'DELETE', url: '/recurring/1' })
     expect(res.statusCode).toBe(404)
-    expect(queries.some(q => /entity_shares/.test(q.sql))).toBe(false)
-    expect(queries.some(q => q.sql === 'ROLLBACK')).toBe(true)
+    expect(queries.some((q) => /entity_shares/.test(q.sql))).toBe(false)
+    expect(queries.some((q) => q.sql === 'ROLLBACK')).toBe(true)
     await app.close()
   })
 
-  it('drops only the owner\'s shares, after the owned delete, in one transaction', async () => {
-    const { app, queries } = buildServer([{ match: /DELETE FROM recurring_rules/, rows: () => [{ id: 1 }] }])
+  it("drops only the owner's shares, after the owned delete, in one transaction", async () => {
+    const { app, queries } = buildServer([
+      { match: /DELETE FROM recurring_rules/, rows: () => [{ id: 1 }] },
+    ])
     const res = await app.inject({ method: 'DELETE', url: '/recurring/1' })
     expect(res.statusCode).toBe(204)
-    const sqls = queries.map(q => q.sql)
-    const ruleAt = sqls.findIndex(sql => /DELETE FROM recurring_rules WHERE id = \$1 AND user_id = \$2/.test(sql))
-    const sharesAt = sqls.findIndex(sql => /DELETE FROM entity_shares/.test(sql))
+    const sqls = queries.map((q) => q.sql)
+    const ruleAt = sqls.findIndex((sql) =>
+      /DELETE FROM recurring_rules WHERE id = \$1 AND user_id = \$2/.test(sql),
+    )
+    const sharesAt = sqls.findIndex((sql) =>
+      /DELETE FROM entity_shares/.test(sql),
+    )
     expect(sqls.indexOf('BEGIN')).toBeLessThan(ruleAt)
     expect(ruleAt).toBeLessThan(sharesAt)
     expect(sharesAt).toBeLessThan(sqls.indexOf('COMMIT'))
@@ -580,40 +774,53 @@ describe('DELETE /recurring/:id', () => {
 })
 
 describe('undoing a payment', () => {
-  const undoServer = deleted => buildServer([
-    CURRENT_DATE,
-    { match: /FROM recurring_rules/, rows: () => [baseRule()] },
-    { match: /DELETE FROM transactions/, rows: () => deleted },
-    { match: /FROM recurring_exceptions/, rows: () => [] }
-  ])
+  const undoServer = (deleted) =>
+    buildServer([
+      CURRENT_DATE,
+      { match: /FROM recurring_rules/, rows: () => [baseRule()] },
+      { match: /DELETE FROM transactions/, rows: () => deleted },
+      { match: /FROM recurring_exceptions/, rows: () => [] },
+    ])
 
   it('reverts the balance only for the undo whose DELETE got the row', async () => {
     const { app, queries } = undoServer([])
     const res = await app.inject({
       method: 'DELETE',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(400)
-    expect(queries.some(q => /UPDATE accounts/.test(q.sql))).toBe(false)
-    expect(queries.some(q => /occurrences_paid - 1/.test(q.sql))).toBe(false)
+    expect(queries.some((q) => /UPDATE accounts/.test(q.sql))).toBe(false)
+    expect(queries.some((q) => /occurrences_paid - 1/.test(q.sql))).toBe(false)
     await app.close()
   })
 
   it('deletes inside the transaction and reverts by the returned row', async () => {
-    const { app, queries } = undoServer([{ id: 9, account_id: 4, amount: '31.500000000000', type: 'expense' }])
+    const { app, queries } = undoServer([
+      { id: 9, account_id: 4, amount: '31.500000000000', type: 'expense' },
+    ])
     const res = await app.inject({
       method: 'DELETE',
       url: '/recurring/occurrences/pay',
-      payload: { rule_id: 1, date: '2026-03-31' }
+      payload: { rule_id: 1, date: '2026-03-31' },
     })
     expect(res.statusCode).toBe(200)
-    const sqls = queries.map(q => q.sql)
-    const deleteAt = sqls.findIndex(sql => /DELETE FROM transactions .*RETURNING/.test(sql))
+    const sqls = queries.map((q) => q.sql)
+    const deleteAt = sqls.findIndex((sql) =>
+      /DELETE FROM transactions .*RETURNING/.test(sql),
+    )
     expect(sqls.indexOf('BEGIN')).toBeLessThan(deleteAt)
     // no separate read of the transaction before the transaction opens
-    expect(sqls.some(sql => /SELECT .* FROM transactions WHERE recurring_rule_id = \$1 AND date = \$2/.test(sql))).toBe(false)
-    const balance = queries.find(q => /UPDATE accounts SET balance/.test(q.sql))
+    expect(
+      sqls.some((sql) =>
+        /SELECT .* FROM transactions WHERE recurring_rule_id = \$1 AND date = \$2/.test(
+          sql,
+        ),
+      ),
+    ).toBe(false)
+    const balance = queries.find((q) =>
+      /UPDATE accounts SET balance/.test(q.sql),
+    )
     expect(balance.params).toEqual(['31.5', 4, USER])
     await app.close()
   })
@@ -624,7 +831,13 @@ describe('GET /recurring/:id/history', () => {
     const { app } = buildServer([
       CURRENT_DATE,
       { match: /FROM recurring_rules/, rows: () => [baseRule()] },
-      { match: /FROM recurring_history/, rows: () => [{ id: 2, event_type: 'paused' }, { id: 1, event_type: 'created' }] }
+      {
+        match: /FROM recurring_history/,
+        rows: () => [
+          { id: 2, event_type: 'paused' },
+          { id: 1, event_type: 'created' },
+        ],
+      },
     ])
     const res = await app.inject({ method: 'GET', url: '/recurring/1/history' })
     expect(res.statusCode).toBe(200)
@@ -636,14 +849,21 @@ describe('GET /recurring/:id/history', () => {
     const { app, queries } = buildServer([
       CURRENT_DATE,
       { match: /FROM recurring_rules/, rows: () => [baseRule()] },
-      { match: /FROM recurring_history/, rows: () => [] }
+      { match: /FROM recurring_history/, rows: () => [] },
     ])
     await app.inject({ method: 'GET', url: '/recurring/1/history' })
-    const sql = queries.find(q => /FROM recurring_history/.test(q.sql)).sql
+    const sql = queries.find((q) => /FROM recurring_history/.test(q.sql)).sql
     // id and created_at exist on recurring_history AND on the joined users row;
     // unqualified, PostgreSQL fails with "column reference ... is ambiguous"
     // and the endpoint answers 500.
-    for (const column of ['id', 'event_type', 'old_value', 'new_value', 'effective_date', 'created_at']) {
+    for (const column of [
+      'id',
+      'event_type',
+      'old_value',
+      'new_value',
+      'effective_date',
+      'created_at',
+    ]) {
       expect(sql, column).toMatch(new RegExp(`h\\.${column}\\b`))
     }
     expect(sql).toMatch(/\bu\.login\b/)
@@ -659,14 +879,18 @@ describe('backend locales', () => {
     'occurrence_not_paid',
     'schedule_never_occurs',
     'rule_not_editable',
-    'occurrence_date_taken'
+    'occurrence_date_taken',
   ]
 
   it('defines every recurring error key in both languages', () => {
     for (const file of ['en.json', 'ru.json']) {
-      const catalog = JSON.parse(readFileSync(new URL(`../locales/${file}`, import.meta.url), 'utf-8'))
+      const catalog = JSON.parse(
+        readFileSync(new URL(`../locales/${file}`, import.meta.url), 'utf-8'),
+      )
       for (const key of newKeys) {
-        expect(catalog.errors[key], `${file} errors.${key}`).toBeTypeOf('string')
+        expect(catalog.errors[key], `${file} errors.${key}`).toBeTypeOf(
+          'string',
+        )
       }
     }
   })
@@ -680,7 +904,7 @@ describe('backend locales', () => {
     'recurring_overdue',
     'recurring_overdue_body',
     'recurring_finished',
-    'recurring_finished_body'
+    'recurring_finished_body',
   ]
 
   function placeholders(text) {
@@ -690,14 +914,21 @@ describe('backend locales', () => {
   it('defines every recurring notification key with the same placeholders in both languages', () => {
     const catalogs = {}
     for (const file of ['en.json', 'ru.json']) {
-      catalogs[file] = JSON.parse(readFileSync(new URL(`../locales/${file}`, import.meta.url), 'utf-8'))
+      catalogs[file] = JSON.parse(
+        readFileSync(new URL(`../locales/${file}`, import.meta.url), 'utf-8'),
+      )
     }
     for (const key of notificationKeys) {
       for (const file of ['en.json', 'ru.json']) {
-        expect(catalogs[file].notifications[key], `${file} notifications.${key}`).toBeTypeOf('string')
+        expect(
+          catalogs[file].notifications[key],
+          `${file} notifications.${key}`,
+        ).toBeTypeOf('string')
       }
-      expect(placeholders(catalogs['ru.json'].notifications[key]), `placeholders of notifications.${key}`)
-        .toEqual(placeholders(catalogs['en.json'].notifications[key]))
+      expect(
+        placeholders(catalogs['ru.json'].notifications[key]),
+        `placeholders of notifications.${key}`,
+      ).toEqual(placeholders(catalogs['en.json'].notifications[key]))
     }
   })
 })
