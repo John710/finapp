@@ -133,7 +133,7 @@ CREATE TABLE `budgets` (
 	`amount` decimal(24,12) NOT NULL,
 	`currency` varchar(10) NOT NULL DEFAULT 'USD',
 	`period` varchar(10) NOT NULL DEFAULT 'month',
-	`start_date` date NOT NULL DEFAULT CURRENT_DATE,
+	`start_date` date NOT NULL DEFAULT (CURRENT_DATE),
 	`is_active` boolean NOT NULL DEFAULT true,
 	`created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	`user_id` int NOT NULL,
@@ -243,7 +243,7 @@ CREATE TABLE `transactions` (
 	`category_id` int,
 	`amount` decimal(24,12) NOT NULL,
 	`type` varchar(10) NOT NULL,
-	`date` date NOT NULL DEFAULT CURRENT_DATE,
+	`date` date NOT NULL DEFAULT (CURRENT_DATE),
 	`note` text,
 	`transfer_to_account_id` int,
 	`recurring_rule_id` int,
@@ -347,7 +347,7 @@ CREATE TABLE `notifications` (
 --> statement-breakpoint
 CREATE TABLE `push_subscriptions` (
 	`id` int AUTO_INCREMENT NOT NULL,
-	`endpoint` varchar(768) NOT NULL,
+	`endpoint` varchar(191) NOT NULL,
 	`p256Dh` text NOT NULL,
 	`auth` text NOT NULL,
 	`created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,

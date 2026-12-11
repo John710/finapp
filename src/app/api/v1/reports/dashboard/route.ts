@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
       db
         .select({
           account: schema.accounts,
-          ownerLogin: schema.users.login,
+          ownerDisplayUsername: schema.users.displayUsername,
           ownerUsername: schema.users.username,
         })
         .from(schema.accounts)
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
           categoryName: schema.categories.name,
           categoryColor: schema.categories.color,
           categoryIcon: schema.categories.icon,
-          ownerLogin: schema.users.login,
+          ownerDisplayUsername: schema.users.displayUsername,
         })
         .from(schema.transactions)
         .leftJoin(schema.accounts, eq(schema.accounts.id, schema.transactions.accountId))
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
       db
         .select({
           debt: schema.debts,
-          ownerLogin: schema.users.login,
+          ownerDisplayUsername: schema.users.displayUsername,
           ownerUsername: schema.users.username,
         })
         .from(schema.debts)
@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
     if (existing && existing.access === "edit" && access !== "edit") continue;
     accountsById.set(acc.id, {
       ...(toSnakeKeys(acc) as Record<string, unknown>),
-      owner_login: acc.userId === userId ? null : (row.ownerUsername ?? row.ownerLogin),
+      owner_login: acc.userId === userId ? null : (row.ownerUsername ?? row.ownerDisplayUsername),
       is_shared: acc.userId === userId ? shares.some((s) => s.entityId === acc.id) : false,
       access,
     });
@@ -300,7 +300,7 @@ export async function GET(request: NextRequest) {
       category_name: r.categoryName,
       category_color: r.categoryColor,
       category_icon: r.categoryIcon,
-      owner_login: (r.tx.userId as number) === userId ? null : r.ownerLogin,
+      owner_login: (r.tx.userId as number) === userId ? null : r.ownerDisplayUsername,
     })),
     recurring: {
       monthly_commitments: display(commitments),

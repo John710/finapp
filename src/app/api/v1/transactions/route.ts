@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
         categoryName: schema.categories.name,
         categoryIcon: schema.categories.icon,
         categoryColor: schema.categories.color,
-        ownerLogin: schema.users.login,
+        ownerDisplayUsername: schema.users.displayUsername,
         ownerUsername: schema.users.username,
       })
       .from(schema.transactions)
@@ -194,7 +194,7 @@ export async function GET(request: NextRequest) {
       category_name: r.categoryName,
       category_icon: r.categoryIcon,
       category_color: r.categoryColor,
-      owner_login: r.ownerUsername ?? r.ownerLogin,
+      owner_login: r.ownerUsername ?? r.ownerDisplayUsername,
       tags: tagsMap.get(r.tx.id) ?? [],
     })),
     total: Number(countRows[0]?.value ?? 0),

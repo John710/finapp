@@ -80,8 +80,6 @@ describe("migrated legacy accounts (migration 0001 shape)", () => {
     const user = await insertReturning(
       schema.users,
       {
-        login: "LegacyBob",
-        passwordHash: hash,
         language: "en",
         baseCurrency: "USD",
         name: "LegacyBob",

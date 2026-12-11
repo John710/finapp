@@ -51,7 +51,9 @@ export const pushSubscriptions = mysqlTable(
   "push_subscriptions",
   {
     id: int().autoincrement().primaryKey(),
-    endpoint: varchar({ length: 768 }).notNull(),
+    // 191, not the sqlite/pg 768: under utf8mb4 the indexed column must fit
+    // MySQL's 3072-byte key limit together with user_id.
+    endpoint: varchar({ length: 191 }).notNull(),
     p256Dh: text().notNull(),
     auth: text().notNull(),
     createdAt: datetime("created_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),

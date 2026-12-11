@@ -19,15 +19,13 @@ export const users = pgTable(
   "users",
   {
     id: serial().primaryKey().notNull(),
-    login: varchar({ length: 50 }).default("").notNull(),
-    passwordHash: varchar("password_hash", { length: 255 }).default("").notNull(),
     language: varchar({ length: 10 }).default("ru").notNull(),
     baseCurrency: varchar("base_currency", { length: 10 }).default("USD").notNull(),
     coingeckoApiKey: varchar("coingecko_api_key", { length: 255 }),
-    // better-auth user fields (username plugin + twoFactor): name/email are
-    // backfilled from login by migration 0001; the login column itself stays
-    // until the legacy drop (stage B6). createdAt/updatedAt are Date-mode
-    // timestamps because the better-auth adapter writes Date objects.
+    // better-auth user fields (username plugin + twoFactor). The legacy
+    // login/password_hash/totp_* columns were dropped by migration 0002.
+    // createdAt/updatedAt are Date-mode timestamps because the better-auth
+    // adapter writes Date objects.
     name: text().default("").notNull(),
     email: varchar({ length: 191 }).default("").notNull(),
     emailVerified: boolean("email_verified").default(false).notNull(),
@@ -42,40 +40,11 @@ export const users = pgTable(
     vapidSubject: varchar("vapid_subject", { length: 255 }),
     shoutrrrUrl: text("shoutrrr_url"),
     avatar: text(),
-    totpSecret: text("totp_secret"),
-    totpEnabled: boolean("totp_enabled").default(false).notNull(),
     role: varchar({ length: 10 }).default("user").notNull(),
-    totpFailedAttempts: integer("totp_failed_attempts").default(0).notNull(),
-    totpLockedUntil: timestamp("totp_locked_until", { mode: "string" }),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    totpLastStep: bigint("totp_last_step", { mode: "number" }),
   },
   (table) => [
-    unique("users_login_key").on(table.login),
     uniqueIndex("users_email_unique").on(table.email),
     uniqueIndex("users_username_unique").on(table.username),
-  ],
-);
-
-export const refreshTokens = pgTable(
-  "refresh_tokens",
-  {
-    id: serial().primaryKey().notNull(),
-    userId: integer("user_id").notNull(),
-    tokenHash: varchar("token_hash", { length: 255 }).notNull(),
-    expiresAt: timestamp("expires_at", { mode: "string" }).notNull(),
-    createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
-    consumedAt: timestamp("consumed_at", { mode: "string" }),
-  },
-  (table) => [
-    index("refresh_tokens_expires_at_idx").on(table.expiresAt),
-    index("refresh_tokens_user_id_idx").on(table.userId),
-    uniqueIndex("refresh_tokens_user_id_token_hash_unique_index").on(table.userId, table.tokenHash),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: "refresh_tokens_user_id_fkey",
-    }).onDelete("cascade"),
   ],
 );
 

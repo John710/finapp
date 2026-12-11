@@ -33,7 +33,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       effectiveDate: schema.recurringHistory.effectiveDate,
       createdAt: schema.recurringHistory.createdAt,
       actorId: schema.recurringHistory.userId,
-      actorLogin: schema.users.login,
+      actorDisplayUsername: schema.users.displayUsername,
       actorUsername: schema.users.username,
     })
     .from(schema.recurringHistory)
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   return NextResponse.json(
     rows.map((r) => ({
       ...(toSnakeKeys(r) as Record<string, unknown>),
-      actor_login: r.actorUsername ?? r.actorLogin,
+      actor_login: r.actorUsername ?? r.actorDisplayUsername,
     })),
   );
 }

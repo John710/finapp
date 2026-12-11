@@ -15,6 +15,13 @@
       "when": 1796969058510,
       "tag": "0001_first_magdalene",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796970000000,
+      "tag": "0002_drop_legacy_auth_columns",
+      "breakpoints": true
     }
   ]
 }

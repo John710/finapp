@@ -50,7 +50,6 @@ export async function GET(
     .select({
       sharedWith: schema.entityShares.sharedWith,
       permission: schema.entityShares.permission,
-      login: schema.users.login,
       username: schema.users.username,
       displayUsername: schema.users.displayUsername,
     })
@@ -70,7 +69,7 @@ export async function GET(
       .filter((r) => r.sharedWith !== null)
       .map((r) => ({
         id: r.sharedWith as number,
-        login: r.displayUsername ?? r.username ?? r.login,
+        login: r.displayUsername ?? r.username,
         permission: r.permission,
       })),
   });

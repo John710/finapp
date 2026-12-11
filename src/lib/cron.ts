@@ -266,13 +266,6 @@ export function scheduleJobs(): void {
     }
   });
 
-  // Daily cleanup of expired refresh tokens (legacy table; sessions are
-  // better-auth's now — the delete stays harmless until the legacy drop).
-  schedule("0 3 * * *", async () => {
-    console.info("Cleaning up expired refresh tokens");
-    await db.delete(schema.refreshTokens).where(lt(schema.refreshTokens.expiresAt, storageNow()));
-  });
-
   // Daily cleanup of old exchange rates (keep last 30 days).
   schedule("30 3 * * *", async () => {
     console.info("Cleaning up old exchange rates");

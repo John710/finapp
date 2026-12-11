@@ -947,7 +947,7 @@
         },
         "secret": {
           "name": "secret",
-          "type": "text",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -1413,7 +1413,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_DATE"
+          "default": "(CURRENT_DATE)"
         },
         "is_active": {
           "name": "is_active",
@@ -2340,7 +2340,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_DATE"
+          "default": "(CURRENT_DATE)"
         },
         "note": {
           "name": "note",
@@ -3220,7 +3220,7 @@
         },
         "endpoint": {
           "name": "endpoint",
-          "type": "varchar(768)",
+          "type": "varchar(191)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

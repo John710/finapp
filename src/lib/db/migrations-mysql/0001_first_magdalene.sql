@@ -30,7 +30,7 @@ CREATE TABLE `session` (
 --> statement-breakpoint
 CREATE TABLE `two_factor` (
 	`id` int AUTO_INCREMENT NOT NULL,
-	`secret` text NOT NULL,
+	`secret` varchar(255) NOT NULL,
 	`backup_codes` text NOT NULL,
 	`user_id` int NOT NULL,
 	`verified` boolean DEFAULT true,

@@ -99,7 +99,6 @@ export async function loadVisibleRules(
       ? await db
           .select({
             id: schema.users.id,
-            login: schema.users.login,
             username: schema.users.username,
             displayUsername: schema.users.displayUsername,
           })
@@ -119,9 +118,7 @@ export async function loadVisibleRules(
       account_name: account && visible.has(account.id) ? account.name : null,
       category_name: row.categoryId ? (categoriesById.get(row.categoryId)?.name ?? null) : null,
       owner_login:
-        row.userId === userId
-          ? null
-          : (owner?.displayUsername ?? owner?.username ?? owner?.login ?? null),
+        row.userId === userId ? null : (owner?.displayUsername ?? owner?.username ?? null),
       is_owner: row.userId === userId,
       is_shared: row.userId === userId ? sharedAnywhere.has(row.id) : false,
     };

@@ -66,16 +66,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   let passwordHash: string | null = null;
   if (password) {
     passwordHash = await bcrypt.hash(password, 12);
-    patch.passwordHash = passwordHash;
   }
   if (role) patch.role = role;
   if (reset2fa) {
-    patch.totpEnabled = false;
     patch.twoFactorEnabled = false;
-    patch.totpSecret = null;
-    patch.totpFailedAttempts = 0;
-    patch.totpLockedUntil = null;
-    patch.totpLastStep = null;
   }
   if (Object.keys(patch).length <= 1 && !password && !role && !reset2fa) {
     return NextResponse.json(errorBody("errors.no_fields_to_update", {}, lang), { status: 400 });
@@ -102,9 +96,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   return NextResponse.json({
     id: row.id,
-    login: row.displayUsername ?? row.username ?? row.login,
+    login: row.displayUsername ?? row.username,
     role: row.role,
-    totp_enabled: Boolean(row.totpEnabled),
+    totp_enabled: Boolean(row.twoFactorEnabled),
   });
 }
 

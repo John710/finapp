@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
   const own = await db
     .select({
       account: schema.accounts,
-      ownerLogin: schema.users.login,
+      ownerDisplayUsername: schema.users.displayUsername,
       ownerUsername: schema.users.username,
     })
     .from(schema.accounts)
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
   const shares = await db
     .select({
       account: schema.accounts,
-      ownerLogin: schema.users.login,
+      ownerDisplayUsername: schema.users.displayUsername,
       ownerUsername: schema.users.username,
       permission: schema.entityShares.permission,
     })
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
     }
     byId.set(row.account.id, {
       ...row.account,
-      owner_login: row.ownerUsername ?? row.ownerLogin,
+      owner_login: row.ownerUsername ?? row.ownerDisplayUsername,
       is_shared: false,
       access,
     });

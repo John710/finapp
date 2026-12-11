@@ -12,14 +12,11 @@ export async function GET(request: NextRequest) {
   const rows = await db
     .select({
       id: schema.users.id,
-      login: schema.users.login,
       username: schema.users.username,
       displayUsername: schema.users.displayUsername,
     })
     .from(schema.users)
     .where(ne(schema.users.id, resolved.user.userId))
-    .orderBy(asc(schema.users.login));
-  return NextResponse.json(
-    rows.map((r) => ({ id: r.id, login: r.displayUsername ?? r.username ?? r.login })),
-  );
+    .orderBy(asc(schema.users.username));
+  return NextResponse.json(rows.map((r) => ({ id: r.id, login: r.displayUsername ?? r.username })));
 }

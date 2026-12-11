@@ -18,7 +18,6 @@ export async function GET(request: NextRequest) {
   const rows = await db
     .select({
       id: schema.users.id,
-      login: schema.users.login,
       username: schema.users.username,
       displayUsername: schema.users.displayUsername,
       role: schema.users.role,
@@ -30,7 +29,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     rows.map((r) => ({
       id: r.id,
-      login: r.displayUsername ?? r.username ?? r.login,
+      login: r.displayUsername ?? r.username,
       role: r.role,
       created_at: r.createdAt,
       totp_enabled: Boolean(r.twoFactorEnabled),
@@ -68,7 +67,6 @@ export async function POST(request: NextRequest) {
     const rows = await db
       .select({
         id: schema.users.id,
-        login: schema.users.login,
         username: schema.users.username,
         displayUsername: schema.users.displayUsername,
         role: schema.users.role,
@@ -81,7 +79,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         id: row.id,
-        login: row.displayUsername ?? row.username ?? row.login,
+        login: row.displayUsername ?? row.username,
         role: row.role,
         created_at: row.createdAt,
       },

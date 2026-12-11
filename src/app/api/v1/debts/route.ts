@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     .select({
       debt: schema.debts,
       accountName: schema.accounts.name,
-      ownerLogin: schema.users.login,
+      ownerDisplayUsername: schema.users.displayUsername,
       ownerUsername: schema.users.username,
     })
     .from(schema.debts)
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     .select({
       debt: schema.debts,
       accountName: schema.accounts.name,
-      ownerLogin: schema.users.login,
+      ownerDisplayUsername: schema.users.displayUsername,
       ownerUsername: schema.users.username,
     })
     .from(schema.entityShares)
@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
     byId.set(row.debt.id, {
       ...row.debt,
       account_name: visible.includes(row.debt.accountId ?? -1) ? row.accountName : null,
-      owner_login: row.ownerUsername ?? row.ownerLogin,
+      owner_login: row.ownerUsername ?? row.ownerDisplayUsername,
       is_shared: false,
     });
   }

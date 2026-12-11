@@ -25,10 +25,10 @@ import { dialectSchema, schema } from "./db/schema.ts";
 import { env } from "./env.ts";
 
 export function createAuth() {
-  const secret = env.BETTER_AUTH_SECRET ?? env.JWT_SECRET;
+  const secret = env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) {
     throw new Error(
-      "BETTER_AUTH_SECRET (or the transitional JWT_SECRET) is not set or shorter than 32 characters; generate one (e.g. openssl rand -hex 32)",
+      "BETTER_AUTH_SECRET is not set or shorter than 32 characters; generate one (e.g. openssl rand -hex 32)",
     );
   }
   return betterAuth({
@@ -76,9 +76,8 @@ export type Auth = ReturnType<typeof createAuth>;
  * Creates an account the way the legacy INSERT INTO users did, but through
  * better-auth so the credential lands in `account` (and the username in
  * `users.username`): a random synthetic email (never displayed, never used
- * for mail), the login mirrored into the legacy `login` column for the
- * routes not yet converted, plus language/role when given. Returns the
- * numeric user id. Throws better-auth's APIError on a duplicate username.
+ * for mail), plus language/role when given. Returns the numeric user id.
+ * Throws better-auth's APIError on a duplicate username.
  */
 export async function createUserAccount(input: {
   login: string;
@@ -98,7 +97,6 @@ export async function createUserAccount(input: {
   await db
     .update(schema.users)
     .set({
-      login: input.login,
       ...(input.language ? { language: input.language } : {}),
       ...(input.role ? { role: input.role } : {}),
     })

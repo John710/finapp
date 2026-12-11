@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
         budget: schema.budgets,
         categoryName: schema.categories.name,
         categoryColor: schema.categories.color,
-        ownerLogin: schema.users.login,
+        ownerDisplayUsername: schema.users.displayUsername,
         ownerUsername: schema.users.username,
       })
       .from(schema.budgets)
@@ -162,7 +162,8 @@ export async function GET(request: NextRequest) {
           ...r.budget,
           category_name: r.categoryName,
           category_color: r.categoryColor,
-          owner_login: r.budget.userId === userId ? null : (r.ownerUsername ?? r.ownerLogin),
+          owner_login:
+            r.budget.userId === userId ? null : (r.ownerUsername ?? r.ownerDisplayUsername),
           is_shared: r.budget.userId === userId ? sharedOwnIds.has(r.budget.id) : false,
           tags: tagsByBudget.get(r.budget.id) ?? [],
           spent: spent.toNumber(),

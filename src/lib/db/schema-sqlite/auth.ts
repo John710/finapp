@@ -15,15 +15,13 @@ export const users = sqliteTable(
   "users",
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    login: text().default("").notNull(),
-    passwordHash: text("password_hash").default("").notNull(),
     language: text().default("ru").notNull(),
     baseCurrency: text("base_currency").default("USD").notNull(),
     coingeckoApiKey: text("coingecko_api_key"),
-    // better-auth user fields (username plugin + twoFactor): name/email are
-    // backfilled from login by migration 0001; the login column itself stays
-    // until the legacy drop (stage B6). createdAt/updatedAt are epoch-second
-    // timestamps because the better-auth adapter writes Date objects.
+    // better-auth user fields (username plugin + twoFactor). The legacy
+    // login/password_hash/totp_* columns were dropped by migration 0002.
+    // createdAt/updatedAt are epoch-second timestamps because the
+    // better-auth adapter writes Date objects.
     name: text().default("").notNull(),
     email: text().default("").notNull(),
     emailVerified: integer("email_verified", { mode: "boolean" }).default(false).notNull(),
@@ -38,40 +36,11 @@ export const users = sqliteTable(
     vapidSubject: text("vapid_subject"),
     shoutrrrUrl: text("shoutrrr_url"),
     avatar: text(),
-    totpSecret: text("totp_secret"),
-    totpEnabled: integer("totp_enabled", { mode: "boolean" }).default(false).notNull(),
     role: text().default("user").notNull(),
-    totpFailedAttempts: integer("totp_failed_attempts").default(0).notNull(),
-    totpLockedUntil: text("totp_locked_until"),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    totpLastStep: integer("totp_last_step", { mode: "number" }),
   },
   (table) => [
-    unique("users_login_key").on(table.login),
     uniqueIndex("users_email_unique").on(table.email),
     uniqueIndex("users_username_unique").on(table.username),
-  ],
-);
-
-export const refreshTokens = sqliteTable(
-  "refresh_tokens",
-  {
-    id: integer().primaryKey({ autoIncrement: true }),
-    userId: integer("user_id").notNull(),
-    tokenHash: text("token_hash").notNull(),
-    expiresAt: text("expires_at").notNull(),
-    createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-    consumedAt: text("consumed_at"),
-  },
-  (table) => [
-    index("refresh_tokens_expires_at_idx").on(table.expiresAt),
-    index("refresh_tokens_user_id_idx").on(table.userId),
-    uniqueIndex("refresh_tokens_user_id_token_hash_unique_index").on(table.userId, table.tokenHash),
-    foreignKey({
-      columns: [table.userId],
-      foreignColumns: [users.id],
-      name: "refresh_tokens_user_id_fkey",
-    }).onDelete("cascade"),
   ],
 );
 
