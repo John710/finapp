@@ -7,6 +7,7 @@ import {
   jsonError,
   resolveUser,
   storageNow,
+  toSnakeKeys,
 } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
@@ -113,7 +114,7 @@ export async function GET(request: NextRequest) {
     if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
     return String(b.createdAt).localeCompare(String(a.createdAt));
   });
-  return NextResponse.json(accounts);
+  return NextResponse.json(toSnakeKeys(accounts));
 }
 
 interface CreateBody {
@@ -166,7 +167,7 @@ export async function POST(request: NextRequest) {
         schema.accounts.id,
       );
     });
-    return NextResponse.json(created, { status: 201 });
+    return NextResponse.json(toSnakeKeys(created), { status: 201 });
   } catch (err) {
     if (isDuplicateError(err)) {
       return NextResponse.json(errorBody("errors.duplicate", {}, lang), { status: 409 });

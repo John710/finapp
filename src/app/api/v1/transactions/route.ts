@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { and, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -164,7 +164,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     items: rows.map((r) => ({
-      ...r.tx,
+      ...(toSnakeKeys(r.tx) as Record<string, unknown>),
       account_name: r.accountName,
       account_currency: r.accountCurrency,
       account_type: r.accountType,
@@ -430,7 +430,7 @@ export async function POST(request: NextRequest) {
     console.warn(err, "Post-transaction checks failed");
   }
 
-  return NextResponse.json(transaction, { status: 201 });
+  return NextResponse.json(toSnakeKeys(transaction), { status: 201 });
 }
 
 async function checkBudgetNotifications(categoryId: number, ownerId: number): Promise<void> {

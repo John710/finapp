@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, isDuplicateError, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -27,7 +27,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (!updated) {
       return jsonError("errors.tag_not_found", lang, 404);
     }
-    return NextResponse.json(updated);
+    return NextResponse.json(toSnakeKeys(updated));
   } catch (err) {
     if (isDuplicateError(err)) {
       return NextResponse.json(errorBody("errors.duplicate", {}, lang), { status: 409 });

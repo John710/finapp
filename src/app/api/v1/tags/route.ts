@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, isDuplicateError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   const rows = tags
     .map((t) => ({ ...t, transaction_count: counts.get(t.id) ?? 0 }))
     .sort((a, b) => b.transaction_count - a.transaction_count || a.name.localeCompare(b.name));
-  return NextResponse.json(rows);
+  return NextResponse.json(toSnakeKeys(rows));
 }
 
 /** POST /api/v1/tags — creates a global tag (any user may). */
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       { name: body.name as string, color: body.color || null },
       schema.tags.id,
     );
-    return NextResponse.json(created, { status: 201 });
+    return NextResponse.json(toSnakeKeys(created), { status: 201 });
   } catch (err) {
     if (isDuplicateError(err)) {
       return NextResponse.json(

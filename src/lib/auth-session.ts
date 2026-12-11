@@ -279,6 +279,28 @@ export function isDuplicateError(err: unknown): boolean {
   return /unique constraint|duplicate entry/i.test(message);
 }
 
+/**
+ * Converts camelCase row keys to the snake_case the API has always spoken
+ * (the web types mirror the old PostgreSQL column names). Applied at every
+ * response boundary that returns table rows.
+ */
+export function toSnakeKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(toSnakeKeys);
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    !(value instanceof Date) &&
+    !Buffer.isBuffer(value)
+  ) {
+    const out: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      out[key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()] = toSnakeKeys(entry);
+    }
+    return out;
+  }
+  return value;
+}
+
 /** A JSON error response in the uniform envelope. */
 export function jsonError(
   key: string,

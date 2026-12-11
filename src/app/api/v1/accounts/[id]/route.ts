@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { and, desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
 import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -55,7 +55,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!updated) {
     return jsonError("errors.account_not_found", lang, 404);
   }
-  return NextResponse.json(updated);
+  return NextResponse.json(toSnakeKeys(updated));
 }
 
 /**

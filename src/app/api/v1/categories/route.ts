@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, isDuplicateError, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     .select()
     .from(schema.categories)
     .orderBy(asc(schema.categories.type), asc(schema.categories.name));
-  return NextResponse.json(rows);
+  return NextResponse.json(toSnakeKeys(rows));
 }
 
 interface CategoryBody {
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       },
       schema.categories.id,
     );
-    return NextResponse.json(created, { status: 201 });
+    return NextResponse.json(toSnakeKeys(created), { status: 201 });
   } catch (err) {
     if (isDuplicateError(err)) {
       return NextResponse.json(errorBody("errors.duplicate", {}, lang), { status: 409 });

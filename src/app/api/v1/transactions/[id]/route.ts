@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, isDuplicateError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
 import { insertReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -197,7 +197,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     transaction.transferPairId = leg.id;
   }
 
-  return NextResponse.json(transaction);
+  return NextResponse.json(toSnakeKeys(transaction));
 }
 
 /** DELETE /api/v1/transactions/:id — reverts balance effects and the paired leg. */
