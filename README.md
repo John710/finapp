@@ -18,30 +18,26 @@
 ---
  ## 📸 Screenshots
 
-<p align="center">
-  <img src="docs/images/dashboard.png" width="45%" />
-  <img src="docs/images/transactions.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="docs/images/accounts.png" width="45%" />
-  <img src="docs/images/budgets.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="docs/images/debts.png" width="45%" />
-  <img src="docs/images/recurring.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="docs/images/dashboard_light.png" width="45%" />
-  <img src="docs/images/transactions_light.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="docs/images/mobile_dashboard.png" width="45%" />
-  <img src="docs/images/mobile_transactions.png" width="45%" />
-</p>
+<table>
+  <tr>
+    <td><img src="docs/images/dashboard.png" alt="Dashboard" width="300"></td>
+    <td><img src="docs/images/transactions.png" alt="Transactions" width="300"></td>
+    <td><img src="docs/images/accounts.png" alt="Accounts" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/budgets.png" alt="Budgets" width="300"></td>
+    <td><img src="docs/images/debts.png" alt="Debts" width="300"></td>
+    <td><img src="docs/images/recurring.png" alt="Recurring" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dashboard_light.png" alt="Dashboard (light)" width="300"></td>
+    <td><img src="docs/images/transactions_light.png" alt="Transactions (light)" width="300"></td>
+    <td><img src="docs/images/mobile_dashboard.png" alt="Dashboard (mobile)" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/mobile_transactions.png" alt="Transactions (mobile)" width="300"></td>
+  </tr>
+</table>
 ---
 
 ## ✨ Features

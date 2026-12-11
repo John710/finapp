@@ -18,30 +18,26 @@
 ---
  ## 📸 Скриншоты
 
-<p align="center">
-  <img src="/docs/images/dashboard.png" width="45%" />
-  <img src="/docs/images/transactions.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="/docs/images/accounts.png" width="45%" />
-  <img src="/docs/images/budgets.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="/docs/images/debts.png" width="45%" />
-  <img src="/docs/images/recurring.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="/docs/images/dashboard_light.png" width="45%" />
-  <img src="/docs/images/transactions_light.png" width="45%" />
-</p>
-
-<p align="center">
-  <img src="/docs/images/mobile_dashboard.png" width="45%" />
-  <img src="/docs/images/mobile_transactions.png" width="45%" />
-</p>
+<table>
+  <tr>
+    <td><img src="docs/images/dashboard.png" alt="Панель" width="300"></td>
+    <td><img src="docs/images/transactions.png" alt="Транзакции" width="300"></td>
+    <td><img src="docs/images/accounts.png" alt="Счета" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/budgets.png" alt="Бюджеты" width="300"></td>
+    <td><img src="docs/images/debts.png" alt="Долги" width="300"></td>
+    <td><img src="docs/images/recurring.png" alt="Регулярные" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dashboard_light.png" alt="Панель (светлая тема)" width="300"></td>
+    <td><img src="docs/images/transactions_light.png" alt="Транзакции (светлая тема)" width="300"></td>
+    <td><img src="docs/images/mobile_dashboard.png" alt="Панель (мобильная)" width="300"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/mobile_transactions.png" alt="Транзакции (мобильная)" width="300"></td>
+  </tr>
+</table>
 ---
  
 ## ✨ Возможности
