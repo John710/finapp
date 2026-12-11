@@ -1,7 +1,5 @@
-import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
+import { checkHealth } from "@/lib/server/health";
 
 /**
  * FinApp — the public liveness probe (the suite contract: `GET /api/health`
@@ -9,10 +7,6 @@ import { schema } from "@/lib/db/schema";
  * 503). It reports only whether the database answers.
  */
 export async function GET() {
-  try {
-    await db.select({ one: sql`1` }).from(schema.currencies).limit(1);
-    return NextResponse.json({ status: "ok" });
-  } catch {
-    return NextResponse.json({ status: "error" }, { status: 503 });
-  }
+  const status = await checkHealth();
+  return NextResponse.json({ status }, { status: status === "ok" ? 200 : 503 });
 }
