@@ -556,6 +556,19 @@
     "placeholder": "Search commands...",
     "new_transaction": "New transaction"
   },
+  "search": {
+    "hint": "Type to search everything",
+    "groupAccounts": "Accounts",
+    "groupCategories": "Categories",
+    "groupTags": "Tags",
+    "groupTransactions": "Transactions",
+    "groupBudgets": "Budgets",
+    "groupDebts": "Debts",
+    "groupGoals": "Goals",
+    "groupRecurring": "Recurring",
+    "groupCommands": "Actions",
+    "groupRecents": "Recent"
+  },
   "help": {
     "title": "Keyboard Shortcuts",
     "navigation": "Navigation",
@@ -727,6 +740,8 @@
   },
   "common": {
     "save": "Save",
+    "create": "Create",
+    "restore": "Restore",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
@@ -861,6 +876,8 @@
   },
   "errors": {
     "rate_limited": "Too many requests — please wait a moment and try again",
+    "too_many_requests": "Too many requests — please wait a moment and try again",
+    "invalid_request": "Invalid request",
     "session_expired": "Session expired. Please sign in again",
     "http_status": "Request failed (HTTP {status})",
     "unexpected": "Something went wrong. Please try again",

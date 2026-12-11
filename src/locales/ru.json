@@ -556,6 +556,19 @@
     "placeholder": "Поиск команд...",
     "new_transaction": "Новая транзакция"
   },
+  "search": {
+    "hint": "Введите, чтобы найти всё",
+    "groupAccounts": "Счета",
+    "groupCategories": "Категории",
+    "groupTags": "Теги",
+    "groupTransactions": "Транзакции",
+    "groupBudgets": "Бюджеты",
+    "groupDebts": "Долги",
+    "groupGoals": "Цели",
+    "groupRecurring": "Регулярные",
+    "groupCommands": "Действия",
+    "groupRecents": "Недавнее"
+  },
   "help": {
     "title": "Горячие клавиши",
     "navigation": "Навигация",
@@ -727,6 +740,8 @@
   },
   "common": {
     "save": "Сохранить",
+    "create": "Создать",
+    "restore": "Восстановить",
     "cancel": "Отмена",
     "delete": "Удалить",
     "edit": "Редактировать",
@@ -861,6 +876,8 @@
   },
   "errors": {
     "rate_limited": "Слишком много запросов — подождите немного и попробуйте снова",
+    "too_many_requests": "Слишком много запросов — подождите немного и попробуйте снова",
+    "invalid_request": "Некорректный запрос",
     "session_expired": "Сессия истекла. Войдите снова",
     "http_status": "Запрос не удался (HTTP {status})",
     "unexpected": "Что-то пошло не так. Попробуйте ещё раз",

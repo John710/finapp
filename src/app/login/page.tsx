@@ -111,7 +111,7 @@ function LoginForm() {
 
           {needsTotp && (
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-base-content/60">{t("settings.totp_code")}</span>
+              <span className="text-base-content/60">{t("auth.totp_code")}</span>
               <input
                 className="input w-full"
                 value={totpCode}
