@@ -66,6 +66,7 @@
 - **Shoutrrr Integration** — send notifications to Telegram, Discord, Gotify and more
 - **Smart Reminders** — automatic notifications about upcoming due dates, budget limits exceeded, etc.
 - **Calendar Feed (iCal)** — subscribe to your upcoming subscription payments in any calendar app
+- **HomeHub widget** — the [HomeHub](https://github.com/John710/homehub) dashboard draws its finance widget from `/integrations/summary` with a personal API token, and can add a transaction the same way
 ### Import & Export
 - **Statement Import** — import a bank statement in CSV, OFX, QIF or CAMT.053; the format is recognized from the contents, you review the rows and the duplicates before anything is written, and every import is kept in a log
 - **CSV Export** — save your data for backup purposes
