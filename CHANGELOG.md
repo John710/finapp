@@ -1,10 +1,23 @@
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
+### Added
+- Server-backed palette search across the ledger (accounts, categories, tags, transactions,
+  budgets, debts, goals, recurring) with ranked matching and recent picks by @John710
+- Per-type notification switches in the profile, gated in `notify()` for every channel by @John710
+- OIDC sign-in (genericOAuth) with an invite-only registration choke point and a separate
+  profile page: password change, TOTP two-factor with backup codes, linked provider account,
+  sessions and push/shoutrrr settings by @John710
+
 ### Changed
 - FinApp is now a single Next.js application: the Fastify backend is removed, the API lives in
   route handlers, the database layer is Drizzle over SQLite/PostgreSQL/MySQL (selected by
   `DATABASE_URL`), sessions are better-auth cookies, and the image is the standalone build
   with migrations applied by `scripts/entrypoint.mjs` on start by @John710
+- Partial updates answer to PATCH (PUT kept one release on the replace-all endpoints) by @John710
+- The SSRF guard follows the suite model: loopback and link-local stay blocked,
+  `ALLOW_PRIVATE_NETWORKS` and `ALLOWED_HOSTS` gate private ranges by @John710
 
 ## [1.3.1-beta.4] - 2026-10-24
 
