@@ -26,15 +26,8 @@ export interface SessionUser {
 
 type UserRow = typeof schema.users.$inferSelect;
 
-/**
- * Parses a route `:id` segment: a decimal integer >= 1, or null. Handlers
- * answer 400 on null — a malformed id is a client error, never a 404/500.
- */
-export function parseIdParam(raw: string): number | null {
-  if (!/^\d+$/.test(raw)) return null;
-  const value = Number(raw);
-  return Number.isSafeInteger(value) && value >= 1 ? value : null;
-}
+/** Re-exported so handlers keep one auth-session import (see id-param.ts). */
+export { parseIdParam } from "./id-param.ts";
 
 // Personal API tokens are 64 hex chars; anything else in a Bearer header is
 // not a credential this helper understands.

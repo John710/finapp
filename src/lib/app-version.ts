@@ -6,7 +6,7 @@
  * the other apps of the household: a tag nobody can read is never an update.
  */
 
-import pkg from "../../package.json";
+import pkg from "../../package.json" with { type: "json" };
 
 export const REPOSITORY = "John710/finapp";
 

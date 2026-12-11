@@ -33,6 +33,7 @@
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
+    "tests/**/*.ts",
     "instrumentation.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

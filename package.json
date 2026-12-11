@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "format": "biome check --write .",
     "check": "biome check .",
-    "test": "npm run typecheck && npm run check && npm run test:i18n",
+    "test": "npm run typecheck && npm run check && npm run test:unit && npm run test:i18n",
+    "test:unit": "node --import ./tests/loader.mjs --test \"tests/*.test.ts\"",
     "test:i18n": "node scripts/check-locales.mjs",
     "db:generate": "drizzle-kit generate"
   },

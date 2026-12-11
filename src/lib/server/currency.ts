@@ -9,7 +9,7 @@ import Decimal from "decimal.js";
 import { desc } from "drizzle-orm";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
-import fiatCurrencies from "./fiatCurrencies.json";
+import fiatCurrencies from "./fiatCurrencies.json" with { type: "json" };
 
 const FIAT_CODES = new Set(fiatCurrencies.map((c: { code: string }) => c.code));
 

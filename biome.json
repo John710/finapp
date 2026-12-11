@@ -10,6 +10,7 @@
     "includes": [
       "src/**",
       "scripts/**",
+      "tests/**",
       "next.config.ts",
       "instrumentation.ts",
       "package.json",
