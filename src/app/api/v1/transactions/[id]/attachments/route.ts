@@ -1,7 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -15,7 +15,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const transactionId = Number((await params).id);
+  const transactionId = parseIdParam((await params).id);
+  if (transactionId === null) return jsonError("errors.invalid_request", lang, 400);
 
   const txRows = await db
     .select({ id: schema.transactions.id })
@@ -68,7 +69,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
-  const transactionId = Number((await params).id);
+  const transactionId = parseIdParam((await params).id);
+  if (transactionId === null) {
+    return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
+  }
   const rows = await db
     .select({
       id: schema.attachments.id,

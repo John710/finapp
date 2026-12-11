@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 
@@ -36,7 +36,10 @@ export async function GET(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const { entityType } = await params;
-  const entityId = Number((await params).entityId);
+  const entityId = parseIdParam((await params).entityId);
+  if (entityId === null) {
+    return jsonError("errors.invalid_request", await getUserLang(userId), 400);
+  }
 
   const own = await ownEntity(entityType, entityId, userId);
   if (!own) {
@@ -93,7 +96,8 @@ export async function PUT(
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
   const { entityType } = await params;
-  const entityId = Number((await params).entityId);
+  const entityId = parseIdParam((await params).entityId);
+  if (entityId === null) return jsonError("errors.invalid_request", lang, 400);
 
   const own = await ownEntity(entityType, entityId, userId);
   if (!own) return jsonError("errors.not_found", lang, 404);

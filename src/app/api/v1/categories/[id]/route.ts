@@ -5,6 +5,7 @@ import {
   getUserLang,
   isDuplicateError,
   jsonError,
+  parseIdParam,
   resolveUser,
   toSnakeKeys,
 } from "@/lib/auth-session";
@@ -33,7 +34,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as CategoryBody;
 
   if (body.parent_id) {
@@ -85,7 +87,8 @@ export async function DELETE(
   if (forbidden) return forbidden;
 
   const lang = await getUserLang(resolved.user.userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const deleted = await deleteReturning(schema.categories, schema.categories.id, id);
   if (!deleted) {
     return jsonError("errors.category_not_found", lang, 404);

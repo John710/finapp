@@ -1,7 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { catalogAdminResponse } from "@/lib/server/catalog";
@@ -20,7 +20,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (forbidden) return forbidden;
 
   const lang = await getUserLang(resolved.user.userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as { target_id?: number };
   const targetId = body.target_id ?? 0;
 

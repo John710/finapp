@@ -2,7 +2,14 @@ import Decimal from "decimal.js";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  jsonError,
+  parseIdParam,
+  resolveUser,
+  storageNow,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -56,7 +63,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return NextResponse.json(abortBody("invalid_request", lang), { status: 400 });
   const body = (await request.json().catch(() => ({}))) as DebtBody;
   const { name, counterparty, amount, type, due_date, description, status } = body;
 
@@ -221,7 +229,8 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return NextResponse.json(abortBody("invalid_request", lang), { status: 400 });
 
   const debtRows = await db
     .select()

@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -22,7 +22,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const debtId = Number((await params).id);
+  const debtId = parseIdParam((await params).id);
+  if (debtId === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as PaymentBody;
 
   const access = await getDebtWithAccess(userId, debtId);
@@ -54,7 +55,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
-  const debtId = Number((await params).id);
+  const debtId = parseIdParam((await params).id);
+  if (debtId === null) {
+    return jsonError("errors.invalid_request", await getUserLang(userId), 400);
+  }
 
   const access = await getDebtWithAccess(userId, debtId);
   if (!access || access.access === "none") {

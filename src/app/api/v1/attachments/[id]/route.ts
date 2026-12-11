@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { deleteReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -11,7 +11,10 @@ import { schema } from "@/lib/db/schema";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) {
+    return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
+  }
   const rows = await db
     .select()
     .from(schema.attachments)
@@ -41,7 +44,10 @@ export async function DELETE(
 ) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) {
+    return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
+  }
   const deleted = await deleteReturning(
     schema.attachments,
     schema.attachments.id,

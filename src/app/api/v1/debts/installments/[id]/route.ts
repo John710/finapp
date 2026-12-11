@@ -2,7 +2,13 @@ import Decimal from "decimal.js";
 import { and, eq, ne } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, resolveUser, storageNow } from "@/lib/auth-session";
+import {
+  getUserLang,
+  isDuplicateError,
+  parseIdParam,
+  resolveUser,
+  storageNow,
+} from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -34,7 +40,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return NextResponse.json(abortBody("invalid_request", lang), { status: 400 });
   const body = (await request.json().catch(() => ({}))) as PatchBody;
 
   const locked = await lockInstallment(userId, id);

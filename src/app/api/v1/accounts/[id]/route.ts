@@ -2,7 +2,14 @@ import Decimal from "decimal.js";
 import { and, desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  jsonError,
+  parseIdParam,
+  resolveUser,
+  storageNow,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -28,7 +35,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const { id } = await params;
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as UpdateBody;
 
   const patch: Partial<typeof schema.accounts.$inferInsert> = {};
@@ -48,7 +56,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const updated = await updateReturning(
     schema.accounts,
     schema.accounts.id,
-    Number(id),
+    id,
     patch,
     eq(schema.accounts.userId, userId),
   );
@@ -71,7 +79,8 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const accountId = Number((await params).id);
+  const accountId = parseIdParam((await params).id);
+  if (accountId === null) return jsonError("errors.invalid_request", lang, 400);
 
   const account = await db
     .select({ id: schema.accounts.id })

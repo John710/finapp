@@ -1,7 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  parseIdParam,
+  resolveUser,
+  storageNow,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -34,7 +40,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const installmentId = Number((await params).id);
+  const installmentId = parseIdParam((await params).id);
+  if (installmentId === null)
+    return NextResponse.json(abortBody("invalid_request", lang), { status: 400 });
   const body = (await request.json().catch(() => ({}))) as PayBody;
 
   const locked = await lockInstallment(userId, installmentId);
@@ -109,7 +117,9 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const installmentId = Number((await params).id);
+  const installmentId = parseIdParam((await params).id);
+  if (installmentId === null)
+    return NextResponse.json(abortBody("invalid_request", lang), { status: 400 });
 
   const locked = await lockInstallment(userId, installmentId);
   if ("key" in locked && locked.key) {

@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/rate-limit";
@@ -16,7 +16,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return jsonError("errors.too_many_requests", await getUserLang(userId), 429);
   }
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const rule = await loadRule(userId, id);
   if (!rule) return jsonError("errors.rule_not_found", lang, 404);
 

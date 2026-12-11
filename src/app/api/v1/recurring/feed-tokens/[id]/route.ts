@@ -1,7 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { updateReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 
@@ -15,7 +15,10 @@ export async function DELETE(
 ) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) {
+    return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
+  }
   const updated = await updateReturning(
     schema.recurringFeedTokens,
     schema.recurringFeedTokens.id,

@@ -5,6 +5,7 @@ import {
   getUserLang,
   isDuplicateError,
   jsonError,
+  parseIdParam,
   resolveUser,
   toSnakeKeys,
 } from "@/lib/auth-session";
@@ -53,7 +54,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as BudgetBody;
 
   const invalid = await validateTargets(body, lang);
@@ -102,7 +104,8 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
 
   const deleted = await deleteReturning(
     schema.budgets,

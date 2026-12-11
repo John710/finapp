@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { deleteReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 
@@ -15,7 +15,8 @@ export async function DELETE(
   if (resolved.user.role !== "admin") {
     return jsonError("errors.not_allowed", lang, 403);
   }
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const removed = await deleteReturning(schema.invites, schema.invites.id, id);
   if (!removed) return jsonError("errors.invite_not_found", lang, 404);
   return new NextResponse(null, { status: 204 });

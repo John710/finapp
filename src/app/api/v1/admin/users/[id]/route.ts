@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { and, count, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { passwordTooLong } from "@/lib/credentials";
 import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
@@ -34,7 +34,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return jsonError("errors.admin_only", lang, 403);
   }
   const userId = resolved.user.userId;
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as PatchUserBody;
   const { password, role, reset_2fa: reset2fa } = body;
 
@@ -119,7 +120,8 @@ export async function DELETE(
     return jsonError("errors.admin_only", lang, 403);
   }
   const userId = resolved.user.userId;
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   if (id === userId) return jsonError("errors.admin_self_delete", lang, 400);
 
   const target = await db

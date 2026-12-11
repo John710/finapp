@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import {
@@ -31,7 +31,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as InstallmentsBody;
 
   const access = await getDebtWithAccess(userId, id);

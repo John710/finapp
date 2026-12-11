@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -26,7 +26,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as GoalBody;
 
   const existingRows = await db
@@ -85,7 +86,8 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const stamp = storageNow();
   const updated = await updateReturning(
     schema.goals,

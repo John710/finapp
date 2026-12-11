@@ -2,7 +2,14 @@ import Decimal from "decimal.js";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  jsonError,
+  parseIdParam,
+  resolveUser,
+  storageNow,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -59,13 +66,14 @@ interface UpdateBody {
 
 async function applyRuleUpdate(
   request: NextRequest,
-  id: number,
+  id: number | null,
   opts: { deprecated?: boolean } = {},
 ): Promise<NextResponse> {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
   const body = (await request.json().catch(() => ({}))) as UpdateBody & Record<string, unknown>;
 
   const rule = await loadRule(userId, id);
@@ -232,12 +240,12 @@ async function applyRuleUpdate(
 
 /** PATCH /api/v1/recurring/:id — partial update (only sent columns bind). */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  return applyRuleUpdate(request, Number((await params).id));
+  return applyRuleUpdate(request, parseIdParam((await params).id));
 }
 
 /** PUT /api/v1/recurring/:id — kept for one release (the SPA still PUTs the whole row). */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  return applyRuleUpdate(request, Number((await params).id), { deprecated: true });
+  return applyRuleUpdate(request, parseIdParam((await params).id), { deprecated: true });
 }
 
 /** DELETE /api/v1/recurring/:id — owner only; the owner's shares go with it. */
@@ -249,7 +257,8 @@ export async function DELETE(
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
 
   const deleted = await deleteReturning(
     schema.recurringRules,

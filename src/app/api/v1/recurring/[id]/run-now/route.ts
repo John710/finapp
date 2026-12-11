@@ -2,7 +2,7 @@ import Decimal from "decimal.js";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
@@ -19,7 +19,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
-  const id = Number((await params).id);
+  const id = parseIdParam((await params).id);
+  if (id === null) return jsonError("errors.invalid_request", lang, 400);
 
   const owned = await ownedRuleOrResponse(userId, id, lang);
   if ("response" in owned) return owned.response;
