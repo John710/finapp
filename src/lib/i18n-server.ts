@@ -1,9 +1,6 @@
 /**
- * FinApp — server-side messages for API error bodies (the backend catalogue).
- *
- * Transitional location: until the messages unification (stage 5) the
- * catalogues still live in backend/locales; this reader looks there first,
- * then in ./messages (their future home at the repo root layout). The lookup
+ * FinApp — server-side messages for API error bodies (the server catalogue
+ * in ./messages at the repository root, copied into the image). The lookup
  * and fallback rules are the former backend service's, unchanged.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -11,10 +8,7 @@ import path from "node:path";
 import { env } from "./env.ts";
 
 function localesDir(): string {
-  const candidates = [
-    path.join(process.cwd(), "backend", "locales"),
-    path.join(process.cwd(), "messages"),
-  ];
+  const candidates = [path.join(process.cwd(), "messages")];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
@@ -47,8 +41,8 @@ function fallbackForKey(key: string): string {
   return last.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-/** The catalogue missing keys fall back to, as in the web app and the other projects. */
-const BASE_LANG = "en";
+/** The catalogue missing keys fall back to: Russian is the suite base language. */
+const BASE_LANG = "ru";
 
 function lookupString(locale: Catalogue, key: string): string | undefined {
   let value: unknown = locale;

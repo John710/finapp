@@ -42,6 +42,14 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Document pages must never be served from a shared cache with an
+      // immutable lifetime (Next's default for prerendered pages): a cached
+      // shell would pin every visitor to the previous release. API routes
+      // and hashed static assets keep their own caching.
+      {
+        source: "/((?!api/|_next/|favicon.ico).*)",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
     ];
   },
 };

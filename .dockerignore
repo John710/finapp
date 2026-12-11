@@ -1,46 +1,29 @@
-# Dependencies
+# Dependencies and build output
 **/node_modules
-npm-debug.log
-*.log
-
-# Git
-.git
-.gitignore
-
-# Env & secrets
-.env
-.env.local
-**/.env
-**/.env.*
-.env.example
-
-# Build output
+.next
+out
 dist
-**/dist
-backend/public
-web/.next
-web/out
 
-# Tests and tooling (not needed at build or runtime).
-# backend/scripts/blackbox-test.mjs is deliberately kept: CI runs it inside the container.
-backend/test
-**/*.test.js
-backend/vitest.config.js
-**/eslint.config.*
-**/.eslintrc*
-.prettierrc*
-.prettierignore
-
-# CI and local agent tooling
+# Git and local tooling
+.git
 .github
 .qoder
 .claude
 .zcode
 .dashboard
-
-# Docs
 *.md
-
-# OS
 .DS_Store
 Thumbs.db
+
+# Env & secrets
+.env
+.env.*
+**/.env
+**/.env.*
+data
+compose.server.yml
+finapp-ci.env
+
+# Anything generated locally that the image must not inherit
+*.tsbuildinfo
+tsconfig.tsbuildinfo

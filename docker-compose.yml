@@ -24,22 +24,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # init: node as PID 1 does not reap zombie children (the shoutrrr plugin
-    # spawns processes); tini forwards signals and collects them
-    init: true
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
     ports:
       - "${PORT:-6253}:${PORT:-6253}"
     environment:
-      PUID: ${PUID:-1000}
-      PGID: ${PGID:-1000}
       DATABASE_URL: postgres://${POSTGRES_USER:-finapp}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (e.g. openssl rand -hex 16)}@db:5432/${POSTGRES_DB:-finapp}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -hex 32, at least 32 characters)}
+      # Optional: unset, the entrypoint generates one into the data volume.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:6253}
+      JWT_SECRET: ${JWT_SECRET:-}
       PORT: ${PORT:-6253}
-      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
-      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-30d}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
       TZ: ${TZ:-UTC}
       DEFAULT_LANG: ${DEFAULT_LANG:-en}
@@ -52,6 +48,8 @@ services:
       COINGECKO_API_KEY: ${COINGECKO_API_KEY:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       PUSH_SEND_TIMEOUT: ${PUSH_SEND_TIMEOUT:-10000}
+    volumes:
+      - finapp_data:/app/data
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:${PORT:-6253}/health"]
       interval: 30s
@@ -61,3 +59,4 @@ services:
 
 volumes:
   finapp_db_data:
+  finapp_data:
