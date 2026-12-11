@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { env } from './env.js'
+import { env } from './env.ts'
 
 const ALGO = 'aes-256-gcm'
 const AUTH_TAG_LENGTH = 16

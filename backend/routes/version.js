@@ -8,7 +8,7 @@
  * good one, and never turns into an error: an instance without internet simply has nothing to say.
  */
 
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 
 const REPOSITORY = env.GITHUB_REPOSITORY
 

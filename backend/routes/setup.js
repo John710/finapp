@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { errorBody } from '../services/i18n.js'
 import { passwordTooLong } from '../services/credentials.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 
 // The first run: the instance has no account yet, so the person in front of it creates the
 // administrator. Registration is never open afterwards — everybody else joins through an invite

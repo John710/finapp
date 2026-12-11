@@ -67,4 +67,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -sf http://localhost:${PORT:-6253}/health || exit 1
 
 ENTRYPOINT ["/sbin/tini", "--", "entrypoint.sh"]
-CMD ["node", "server.js"]
+CMD ["node", "server.ts"]

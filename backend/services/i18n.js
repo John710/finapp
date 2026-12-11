@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { env } from './env.js'
+import { env } from './env.ts'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const localesDir = join(__dirname, '..', 'locales')

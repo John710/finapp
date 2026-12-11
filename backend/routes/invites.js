@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs'
 import crypto from 'node:crypto'
 import { passwordTooLong } from '../services/credentials.js'
 import { getUserLang, errorBody } from '../services/i18n.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 
 // Invitations, as in HomeHub and Familee: there is no public sign-up. The administrator hands out a
 // link (`/invite?code=...`), and the person behind it creates their own account. The code is random,

@@ -9,7 +9,7 @@ vi.hoisted(() => {
 const execMock = vi.hoisted(() => vi.fn())
 vi.mock('node:child_process', () => ({ execFile: execMock }))
 
-const { default: shoutrrrPlugin, blockPrivateTargets, maskUrl } = await import('../plugins/shoutrrr.js')
+const { default: shoutrrrPlugin, blockPrivateTargets, maskUrl } = await import('../plugins/shoutrrr.ts')
 
 describe('blockPrivateTargets', () => {
   it('blocks by default and only opts out on an explicit false', () => {

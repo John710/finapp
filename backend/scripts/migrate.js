@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { env as appEnv } from '../services/env.js'
+import { env as appEnv } from '../services/env.ts'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -9,8 +9,16 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false,
     "verbatimModuleSyntax": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["db/**/*.ts"]
+  "include": [
+    "db/**/*.ts",
+    "services/env.ts",
+    "plugins/db.ts",
+    "plugins/shoutrrr.ts",
+    "server.ts"
+  ]
 }

@@ -1,13 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
-import { encrypt, decrypt } from '../services/crypto.js'
+import { describe, it, expect, vi } from 'vitest'
 
-beforeAll(() => {
-  vi.stubEnv('ENCRYPTION_KEY', 'ab'.repeat(32))
+// services/env.ts parses the environment when it is first imported, so the
+// key must be in place before crypto.js (and its env import) is loaded.
+vi.hoisted(() => {
+  process.env.ENCRYPTION_KEY = 'ab'.repeat(32)
 })
 
-afterAll(() => {
-  vi.unstubAllEnvs()
-})
+const { encrypt, decrypt } = await import('../services/crypto.js')
 
 describe('crypto', () => {
   it('round-trips a value', () => {

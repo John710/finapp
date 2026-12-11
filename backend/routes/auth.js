@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 import { notify, checkDuplicateNotification } from '../services/notify.js'
 import { t, getUserLang, getReqLang, errorBody } from '../services/i18n.js'
 import { encrypt, decrypt } from '../services/crypto.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 import {
   passwordTooLong,
   revokeUserCredentials,

@@ -2,7 +2,7 @@ import fp from 'fastify-plugin'
 import jwt from 'jsonwebtoken'
 import crypto from 'node:crypto'
 import { errorBody, getReqLang } from '../services/i18n.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 
 const JWT_ACCESS_TTL = env.JWT_ACCESS_TTL
 const JWT_REFRESH_TTL = env.JWT_REFRESH_TTL

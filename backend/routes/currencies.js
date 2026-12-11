@@ -1,6 +1,6 @@
 import fiatCurrencies from '../data/fiatCurrencies.json' with { type: 'json' }
 import { decrypt } from '../services/crypto.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 import { getUserLang, errorBody } from '../services/i18n.js'
 
 let cryptoListCache = null

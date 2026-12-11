@@ -2,7 +2,15 @@
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "files": {
     "ignoreUnknown": true,
-    "includes": ["db/**/*.ts", "!**/node_modules"]
+    "includes": [
+      "db/**/*.ts",
+      "services/env.ts",
+      "plugins/db.ts",
+      "plugins/shoutrrr.ts",
+      "server.ts",
+      "drizzle.config.ts",
+      "!**/node_modules"
+    ]
   },
   "formatter": {
     "enabled": true,

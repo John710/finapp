@@ -18,9 +18,9 @@ let POOL_OPTIONS
 
 beforeAll(async () => {
   pg = (await import('pg')).default
-  // Captured before plugins/db.js registers its override
+  // Captured before plugins/db.ts registers its override
   defaultDateParser = pg.types.getTypeParser(pg.types.builtins.DATE)
-  ;({ default: dbPlugin, POOL_OPTIONS } = await import('../plugins/db.js'))
+  ;({ default: dbPlugin, POOL_OPTIONS } = await import('../plugins/db.ts'))
 })
 
 afterAll(() => {

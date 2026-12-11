@@ -9,8 +9,8 @@
   },
   "packageManager": "npm@11.17.0",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node server.ts",
+    "dev": "node --watch server.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "migrate": "node-pg-migrate",

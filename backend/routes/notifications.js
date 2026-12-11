@@ -2,7 +2,7 @@ import { generateVAPIDKeys, sendNotification } from 'web-push'
 import pLimit from 'p-limit'
 import { t, getUserLang, errorBody } from '../services/i18n.js'
 import { encrypt, decrypt, isEncrypted } from '../services/crypto.js'
-import { env } from '../services/env.js'
+import { env } from '../services/env.ts'
 
 export default async function (fastify, opts) {
   fastify.decorate('pushLimit', pLimit(5))
