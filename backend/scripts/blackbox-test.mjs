@@ -108,7 +108,7 @@ async function req(method, path, { body, auth = true, rawCookie = null } = {}) {
 {
   const intruder = await req('POST', '/setup', { auth: false, body: { login: 'intruder', password: 'testpass123', language: 'ru' } })
   assert('second setup rejected 409', intruder.status === 409)
-  assert('localized setup_done (ru)', intruder.json?.error === ru.auth.setup_done, intruder.json?.error)
+  assert('localized setup_done (ru)', intruder.json?.error === 'SETUP_DONE' && intruder.json?.message === ru.auth.setup_done, JSON.stringify(intruder.json))
 }
 
 // ---------- F: rate limit on login ----------
