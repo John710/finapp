@@ -30,6 +30,7 @@ const SECTIONS = [
   { href: "/tags", key: "nav.tags" },
   { href: "/categories", key: "nav.categories" },
   { href: "/rules", key: "nav.rules" },
+  { href: "/profile", key: "profile.title" },
   { href: "/settings", key: "nav.settings" },
 ];
 

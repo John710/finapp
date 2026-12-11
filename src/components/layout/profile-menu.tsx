@@ -17,6 +17,7 @@ import {
   LogOut,
   Settings,
   Star,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -88,8 +89,16 @@ export function ProfileMenu() {
           </span>
 
           <Link
-            href="/settings"
+            href="/profile"
             className="mt-1 flex items-center gap-3 rounded-field px-3 py-2 text-sm transition-colors hover:bg-base-200"
+            onClick={menu.close}
+          >
+            <UserRound className="size-4 text-base-content/60" aria-hidden="true" />
+            {t("profile.title")}
+          </Link>
+          <Link
+            href="/settings"
+            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm transition-colors hover:bg-base-200"
             onClick={menu.close}
           >
             <Settings className="size-4 text-base-content/60" aria-hidden="true" />

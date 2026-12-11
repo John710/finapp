@@ -11,6 +11,7 @@ import { Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
@@ -26,6 +27,26 @@ function LoginForm() {
   const [needsTotp, setNeedsTotp] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [oidc, setOidc] = useState<{ enabled: boolean; providerName: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const config = await api<{ oidcEnabled?: boolean; oidcProviderName?: string | null }>(
+          "/config/public",
+        );
+        if (active && config.oidcEnabled) {
+          setOidc({ enabled: true, providerName: config.oidcProviderName ?? "OIDC" });
+        }
+      } catch {
+        // No OIDC button when the public config cannot be read.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const redirect = params.get("redirect") ?? "/";
 
@@ -107,6 +128,12 @@ function LoginForm() {
             {pending ? t("common.loading") : t("auth.submit")}
           </button>
         </form>
+
+        {oidc?.enabled && (
+          <a href="/api/v1/auth/oidc/start" className="btn btn-outline mt-3 w-full">
+            {t("auth.oidc_sign_in", { provider: oidc.providerName })}
+          </a>
+        )}
 
         {setupRequired && (
           <p className="mt-4 text-center text-sm">

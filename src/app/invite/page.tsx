@@ -32,6 +32,26 @@ function InviteForm() {
   const [confirm, setConfirm] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [oidc, setOidc] = useState<{ enabled: boolean; providerName: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const config = await api<{ oidcEnabled?: boolean; oidcProviderName?: string | null }>(
+          "/config/public",
+        );
+        if (active && config.oidcEnabled) {
+          setOidc({ enabled: true, providerName: config.oidcProviderName ?? "OIDC" });
+        }
+      } catch {
+        // No OIDC button when the public config cannot be read.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -154,6 +174,15 @@ function InviteForm() {
               {pending ? t("common.loading") : t("invite.accept")}
             </button>
           </form>
+        )}
+
+        {state === "valid" && oidc?.enabled && (
+          <a
+            href={`/api/v1/auth/oidc/start?invite=${encodeURIComponent(code)}`}
+            className="btn btn-outline mt-3 w-full"
+          >
+            {t("auth.oidc_sign_in", { provider: oidc.providerName })}
+          </a>
         )}
       </div>
     </div>
