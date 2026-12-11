@@ -6,26 +6,17 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { decrypt } from "../crypto.ts";
-import { env } from "../env.ts";
-import { isPrivateTarget, parseAllowedHosts } from "./network.ts";
+import { guardedFetch } from "./http-fetch.ts";
+import { assertShoutrrrTargetAllowed } from "./ssrf.ts";
 
 const execFileAsync = promisify(execFile);
 
-// When true, notification targets (http(s) webhooks AND shoutrrr service URLs)
-// that resolve to private/loopback addresses are rejected and webhook redirects
-// are not followed (SSRF protection for multi-user deployments). On by
-// default; an admin whose users notify services on the local network
-// (e.g. a local Gotify) opts out with SHOUTRRR_BLOCK_PRIVATE_TARGETS=false.
-export function blockPrivateTargets(value: string | undefined): boolean {
-  return !["0", "false", "no", "off"].includes(
-    String(value ?? "")
-      .trim()
-      .toLowerCase(),
-  );
-}
-const BLOCK_PRIVATE_TARGETS = blockPrivateTargets(env.SHOUTRRR_BLOCK_PRIVATE_TARGETS);
-// Hosts exempt from the guard, e.g. a self-hosted Gotify behind split-horizon DNS
-const ALLOWED_HOSTS = parseAllowedHosts(env.SHOUTRRR_ALLOWED_HOSTS);
+// Notification targets are user-supplied URLs, so every one passes the SSRF
+// guard (ssrf.ts, the suite standard from HomeHub): loopback/link-local are
+// always refused; private targets need ALLOW_PRIVATE_NETWORKS or an
+// ALLOWED_HOSTS entry (e.g. a self-hosted Gotify behind split-horizon DNS).
+// http(s) webhooks additionally fetch through the guarded dispatcher, which
+// re-checks the exact address at connect time, redirects included.
 
 // Errors from this path can surface in API responses; never include the full
 // URL — Shoutrrr URLs embed bot tokens and API keys in userinfo/query.
@@ -94,20 +85,21 @@ export async function sendShoutrrr(
   const errors: string[] = [];
 
   for (const u of urls) {
-    if (BLOCK_PRIVATE_TARGETS && (await isPrivateTarget(u, { allowedHosts: ALLOWED_HOSTS }))) {
+    try {
+      await assertShoutrrrTargetAllowed(u);
+    } catch {
       console.warn({ url: maskUrl(u) }, "Shoutrrr target on a private address blocked");
       errors.push(`Target ${maskUrl(u)} is on a private network address, which is not allowed`);
       continue;
     }
     if (u.startsWith("http://") || u.startsWith("https://")) {
-      // Generic webhook fallback
+      // Generic webhook fallback, through the connect-time-guarded fetch
       try {
-        const res = await fetch(u, {
+        const res = await guardedFetch(u, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title, text: `${title}\n${message}` }),
-          // A redirect could point the checked public host at a private one
-          redirect: BLOCK_PRIVATE_TARGETS ? "manual" : "follow",
+          redirect: "follow",
           signal: AbortSignal.timeout(15000),
         });
         if (!res.ok) {

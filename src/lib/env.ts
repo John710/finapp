@@ -40,8 +40,14 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => Number.parseInt(value || "10000", 10)),
-  SHOUTRRR_BLOCK_PRIVATE_TARGETS: z.string().optional(),
-  SHOUTRRR_ALLOWED_HOSTS: z.string().optional(),
+  // SSRF guard for user-supplied fetch targets (shoutrrr webhooks), as in
+  // HomeHub: loopback/link-local are always blocked; RFC1918/CGNAT need this
+  // switch or an ALLOWED_HOSTS entry (host/IP/CIDR, comma-separated).
+  ALLOW_PRIVATE_NETWORKS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+  ALLOWED_HOSTS: z.string().default(""),
   GITHUB_REPOSITORY: z.string().default("John710/finapp"),
 });
 
@@ -56,3 +62,8 @@ if (!parsed.success) {
 }
 
 export const env: Env = parsed.data;
+
+/** List of allowed hosts/subnets for the SSRF allowlist (see server/ssrf.ts). */
+export const allowedHosts: string[] = env.ALLOWED_HOSTS.split(",")
+  .map((h) => h.trim().toLowerCase())
+  .filter(Boolean);

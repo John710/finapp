@@ -193,8 +193,8 @@ docker compose pull && docker compose up -d
 | `TZ` | Часовой пояс | `UTC` |
 | `ALLOWED_ORIGINS` | Разрешённые CORS источники (через запятую) | — |
 | `TRUSTED_PROXIES` | Доверенные reverse proxies (через запятую) | — |
-| `SHOUTRRR_BLOCK_PRIVATE_TARGETS` | Запрещать Shoutrrr-уведомления и вебхуки на приватные/loopback-адреса (защита от SSRF). `false` разрешает отправку на сервисы в локальной сети | `true` |
-| `SHOUTRRR_ALLOWED_HOSTS` | Имена хостов через запятую, которым разрешено резолвиться в приватный адрес, например свой Gotify в локальной сети | — |
+| `ALLOW_PRIVATE_NETWORKS` | Разрешать адреса уведомлений в приватных сетях (RFC1918/CGNAT). Loopback и link-local запрещены в любом случае (защита от SSRF, как в HomeHub) | `false` |
+| `ALLOWED_HOSTS` | Имена хостов, IP или CIDR-подсети через запятую, которым разрешено резолвиться в приватный адрес, например свой Gotify в локальной сети | — |
 | `DATABASE_SSL` | Включить SSL/TLS для подключения к PostgreSQL | `false` |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | Отклонять самоподписанные SSL-сертификаты | `true` |
 | `DEFAULT_LANG` | Язык по умолчанию для новых пользователей (`ru` или `en`) | `en` |
