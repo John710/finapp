@@ -53,8 +53,8 @@ ALTER TABLE "users" ADD COLUMN "display_username" text;--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "two_factor_enabled" boolean DEFAULT false;--> statement-breakpoint
 ALTER TABLE "users" ALTER COLUMN "login" SET DEFAULT '', ALTER COLUMN "password_hash" SET DEFAULT '';--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "updated_at" timestamp DEFAULT now() NOT NULL;--> statement-breakpoint
-UPDATE "users" SET "name" = "login", "email" = 'user' || "id"::text || '@finapp.invalid', "username" = "login", "display_username" = "login", "updated_at" = "created_at";--> statement-breakpoint
-INSERT INTO "account" ("account_id", "provider_id", "user_id", "password", "created_at", "updated_at") SELECT "login", 'credential', "id", "password_hash", "created_at", "updated_at" FROM "users" WHERE "password_hash" IS NOT NULL;--> statement-breakpoint
+UPDATE "users" SET "name" = "login", "email" = 'user' || "id"::text || '@finapp.invalid', "username" = lower("login"), "display_username" = "login", "updated_at" = "created_at";--> statement-breakpoint
+INSERT INTO "account" ("account_id", "provider_id", "user_id", "password", "created_at", "updated_at") SELECT "id"::text, 'credential', "id", "password_hash", "created_at", "updated_at" FROM "users" WHERE "password_hash" IS NOT NULL;--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "two_factor" ADD CONSTRAINT "two_factor_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

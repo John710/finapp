@@ -58,8 +58,8 @@ ALTER TABLE `users` ADD `display_username` text;--> statement-breakpoint
 ALTER TABLE `users` ADD `two_factor_enabled` boolean DEFAULT false;--> statement-breakpoint
 ALTER TABLE `users` MODIFY `login` varchar(50) NOT NULL DEFAULT '', MODIFY `password_hash` varchar(255) NOT NULL DEFAULT '';--> statement-breakpoint
 ALTER TABLE `users` ADD `updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL;--> statement-breakpoint
-UPDATE `users` SET `name` = `login`, `email` = CONCAT('user', `id`, '@finapp.invalid'), `username` = `login`, `display_username` = `login`, `updated_at` = `created_at`;--> statement-breakpoint
-INSERT INTO `account` (`account_id`, `provider_id`, `user_id`, `password`, `created_at`, `updated_at`) SELECT `login`, 'credential', `id`, `password_hash`, `created_at`, `updated_at` FROM `users` WHERE `password_hash` IS NOT NULL;--> statement-breakpoint
+UPDATE `users` SET `name` = `login`, `email` = CONCAT('user', `id`, '@finapp.invalid'), `username` = LOWER(`login`), `display_username` = `login`, `updated_at` = `created_at`;--> statement-breakpoint
+INSERT INTO `account` (`account_id`, `provider_id`, `user_id`, `password`, `created_at`, `updated_at`) SELECT CAST(`id` AS CHAR), 'credential', `id`, `password_hash`, `created_at`, `updated_at` FROM `users` WHERE `password_hash` IS NOT NULL;--> statement-breakpoint
 ALTER TABLE `users` ADD CONSTRAINT `users_email_unique` UNIQUE(`email`);--> statement-breakpoint
 ALTER TABLE `users` ADD CONSTRAINT `users_username_unique` UNIQUE(`username`);--> statement-breakpoint
 ALTER TABLE `account` ADD CONSTRAINT `account_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
