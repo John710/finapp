@@ -10,7 +10,7 @@
     "build": "next build && node scripts/csp-hashes.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "format": "biome format --write .",
+    "format": "biome check --write .",
     "check": "biome check .",
     "test": "npm run typecheck && npm run check && npm run test:i18n",
     "test:i18n": "node scripts/check-locales.mjs"

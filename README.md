@@ -12,7 +12,7 @@
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/John710/finapp/docker.yml?label=build)](https://github.com/John710/finapp/actions)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-blue.svg)](LICENSE)
  
-[🇷🇺 Русская версия](/docs/README_RU.md)
+[🇷🇺 Русская версия](/README.ru.md)
  
 </div>
 ---

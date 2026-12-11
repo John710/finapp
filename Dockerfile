@@ -2,12 +2,8 @@
 # FinApp multi-stage Dockerfile
 # ─────────────────────────────────────────────────────────────────────────────
 
-ARG NODE_VERSION=24.22.1
-ARG ALPINE_VERSION=3.23
-ARG NODE_IMAGE=node:${NODE_VERSION}-alpine${ALPINE_VERSION}@sha256:47019ffab12a48f49795a8279603f87e91a64de017fb9aa874e64f489b686079
-
 # ─── Stage 1: Backend dependencies (built on native build platform) ────
-FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS backend-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS backend-builder
 WORKDIR /app
 
 COPY backend/package*.json ./
@@ -15,8 +11,8 @@ RUN npm ci --omit=dev
 
 COPY backend/ ./
 
-# ─── Stage 2: Frontend (built on native build platform) ────────────────
-FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS frontend-builder
+# ─── Stage 2: Web (built on native build platform) ─────────────────────
+FROM --platform=$BUILDPLATFORM node:26-alpine AS web-builder
 WORKDIR /app/web
 
 COPY web/package*.json ./
@@ -25,7 +21,7 @@ COPY web/ ./
 RUN npm run build
 
 # ─── Stage 3: Runtime (target platform) ────────────────────────────────
-FROM ${NODE_IMAGE}
+FROM node:26-alpine
 
 WORKDIR /app
 
@@ -58,7 +54,7 @@ RUN apk add --no-cache --virtual .build-deps wget \
 # --chown for the default PUID/PGID (1000) so the runtime entrypoint usually
 # skips its recursive chown of /app (which costs ~45s on every container start)
 COPY --from=backend-builder --chown=1000:1000 /app ./
-COPY --from=frontend-builder --chown=1000:1000 /app/web/out ./public
+COPY --from=web-builder --chown=1000:1000 /app/web/out ./public
 
 COPY docker-entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
