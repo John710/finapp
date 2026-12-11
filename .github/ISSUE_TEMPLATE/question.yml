@@ -26,7 +26,7 @@ body:
       description: Which part of the project does this relate to?
       options:
         - Backend
-        - Frontend
+        - Web
         - DevOps / CI/CD
         - Documentation
         - Not sure

@@ -47,7 +47,7 @@ body:
       description: Where does the issue occur?
       options:
         - Backend
-        - Frontend
+        - Web
         - DevOps / CI/CD
         - Documentation
         - Not sure
