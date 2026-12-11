@@ -4,7 +4,8 @@
  *
  * The commit subjects follow Conventional Commits ("feat: ...", "fix(api): ..."). The prefix
  * decides the group; a subject without a known prefix goes to "Other", so nothing is lost. Every
- * item links to its commit, and the notes end with a link that compares the two tags.
+ * item links to its commit and credits its author first (`@login`), then the commit link, and the notes end with a link
+ * that compares the two tags.
  *
  *   node scripts/release-notes.mjs <previous-tag> <tag> > notes.md
  *   gh release create <tag> --title "FinApp <version>" --notes-file notes.md
@@ -39,12 +40,24 @@ function repository() {
 }
 
 function commitsBetween(previous, tag) {
-  const out = git(['log', `${previous}..${tag}`, '--no-merges', '--format=%H%x09%s'])
+  const out = git(['log', `${previous}..${tag}`, '--no-merges', '--format=%H%x09%s%x09%an%x09%ae'])
   if (out === '') return []
   return out.split('\n').map((line) => {
-    const [hash, subject] = line.split('\t')
-    return { hash, subject }
+    const [hash, subject, author, email] = line.split('\t')
+    return { hash, subject, author, email }
   })
+}
+
+/**
+ * The author's GitHub login: from a noreply address (`123+login@users.noreply.github.com`), else
+ * the repository owner when the author name is the owner's, else the author name compacted.
+ */
+function loginOf(commit, repo) {
+  const noreply = /^\d+\+(.+)@users\.noreply\.github\.com$/.exec(commit.email ?? '')
+  if (noreply) return noreply[1]
+  const owner = repo.split('/')[0]
+  if ((commit.author ?? '').toLowerCase().includes(owner.toLowerCase())) return owner
+  return (commit.author ?? '').replace(/\s+/g, '')
 }
 
 function groupOf(type) {
@@ -61,9 +74,12 @@ function notes(previous, tag) {
     const text = match ? match[3] : commit.subject
     const group = match ? groupOf(type) : GROUPS[GROUPS.length - 1]
     const short = commit.hash.slice(0, 7)
+    const login = loginOf(commit, repo)
     buckets
       .get(group.title)
-      .push(`- ${text} ([\`${short}\`](https://github.com/${repo}/commit/${commit.hash}))`)
+      .push(
+        `- ${text} ([@${login}](https://github.com/${login}) - [\`${short}\`](https://github.com/${repo}/commit/${commit.hash}))`,
+      )
   }
 
   const lines = []
