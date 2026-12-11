@@ -101,7 +101,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   return NextResponse.json({
     id: row.id,
-    login: row.username ?? row.login,
+    login: row.displayUsername ?? row.username ?? row.login,
     role: row.role,
     totp_enabled: Boolean(row.totpEnabled),
   });

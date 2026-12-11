@@ -95,11 +95,15 @@ const identityColumns = {
   id: schema.users.id,
   login: schema.users.login,
   username: schema.users.username,
+  displayUsername: schema.users.displayUsername,
   role: schema.users.role,
   language: schema.users.language,
 };
 
-type IdentityRow = Pick<UserRow, "id" | "login" | "username" | "role" | "language">;
+type IdentityRow = Pick<
+  UserRow,
+  "id" | "login" | "username" | "displayUsername" | "role" | "language"
+>;
 
 export type ResolveResult = { user: SessionUser } | { user: null; response: NextResponse };
 
@@ -166,7 +170,7 @@ export async function resolveUser(request: NextRequest): Promise<ResolveResult> 
 
   const sessionUser: SessionUser = {
     userId: user.id,
-    login: user.username ?? user.login ?? "",
+    login: user.displayUsername ?? user.username ?? user.login ?? "",
     role: user.role === "admin" ? "admin" : "user",
     viaApiToken,
   };
@@ -213,7 +217,7 @@ export function isMaskedSecret(value: unknown): boolean {
 export function profilePayload(user: UserRow) {
   return {
     id: user.id,
-    login: user.username ?? user.login,
+    login: user.displayUsername ?? user.username ?? user.login,
     role: user.role || "user",
     language: user.language,
     base_currency: user.baseCurrency,

@@ -49,6 +49,7 @@ export async function GET(
       permission: schema.entityShares.permission,
       login: schema.users.login,
       username: schema.users.username,
+      displayUsername: schema.users.displayUsername,
     })
     .from(schema.entityShares)
     .leftJoin(schema.users, eq(schema.users.id, schema.entityShares.sharedWith))
@@ -66,7 +67,7 @@ export async function GET(
       .filter((r) => r.sharedWith !== null)
       .map((r) => ({
         id: r.sharedWith as number,
-        login: r.username ?? r.login,
+        login: r.displayUsername ?? r.username ?? r.login,
         permission: r.permission,
       })),
   });

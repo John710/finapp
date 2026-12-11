@@ -101,6 +101,7 @@ export async function loadVisibleRules(
             id: schema.users.id,
             login: schema.users.login,
             username: schema.users.username,
+            displayUsername: schema.users.displayUsername,
           })
           .from(schema.users)
           .where(inArray(schema.users.id, ownerIds))
@@ -117,7 +118,10 @@ export async function loadVisibleRules(
       ...toRawRule(row),
       account_name: account && visible.has(account.id) ? account.name : null,
       category_name: row.categoryId ? (categoriesById.get(row.categoryId)?.name ?? null) : null,
-      owner_login: row.userId === userId ? null : (owner?.username ?? owner?.login ?? null),
+      owner_login:
+        row.userId === userId
+          ? null
+          : (owner?.displayUsername ?? owner?.username ?? owner?.login ?? null),
       is_owner: row.userId === userId,
       is_shared: row.userId === userId ? sharedAnywhere.has(row.id) : false,
     };
