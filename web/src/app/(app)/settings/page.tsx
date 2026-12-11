@@ -39,7 +39,7 @@ import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { LOCALES, useI18n } from "@/lib/i18n";
+import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
 
 interface Invite {
   id: number;
@@ -80,8 +80,6 @@ interface FeedToken {
   last_used_at: string | null;
   revoked_at: string | null;
 }
-
-const NAMES: Record<string, string> = { ru: "Русский", en: "English" };
 
 /** Today as the API and the date inputs want it: the local day, not UTC. */
 function todayValue(): string {
@@ -1185,11 +1183,11 @@ export default function SettingsPage() {
             <select
               className="select w-full max-w-xs"
               value={locale}
-              onChange={(event) => setLocale(event.target.value === "en" ? "en" : "ru")}
+              onChange={(event) => setLocale(normalizeLocale(event.target.value))}
             >
               {LOCALES.map((item) => (
                 <option key={item} value={item}>
-                  {NAMES[item]}
+                  {localeName(item)}
                 </option>
               ))}
             </select>

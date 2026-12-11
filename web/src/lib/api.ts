@@ -12,7 +12,7 @@
  * development server (`next dev`) points at the backend through NEXT_PUBLIC_API_URL.
  */
 
-import { type Locale, translate } from "@/lib/i18n";
+import { type Locale, normalizeLocale, translate } from "@/lib/i18n";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
@@ -44,7 +44,7 @@ export function clearRefreshDead(): void {
 
 function currentLocale(): Locale {
   const stored = typeof window === "undefined" ? null : window.localStorage.getItem("lang");
-  return stored === "en" ? "en" : "ru";
+  return normalizeLocale(stored);
 }
 
 function redirectToLogin(): void {

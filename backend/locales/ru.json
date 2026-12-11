@@ -1,4 +1,7 @@
 {
+  "locale": {
+    "name": "Русский"
+  },
   "auth": {
     "invalid_credentials": "Неверный логин или пароль",
     "user_already_exists": "Пользователь уже существует",

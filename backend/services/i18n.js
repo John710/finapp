@@ -28,16 +28,22 @@ function fallbackForKey(key) {
   return last.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
-export function t(key, params = {}, lang = 'en') {
-  const locale = loadLocale(lang)
-  const keys = key.split('.')
+/** The catalogue missing keys fall back to, as in the web app and the other projects. */
+const BASE_LANG = 'en'
+
+function lookupString(locale, key) {
   let value = locale
-  for (const k of keys) {
+  for (const k of key.split('.')) {
     value = value?.[k]
-    if (value === undefined) return fallbackForKey(key)
+    if (value === undefined) return undefined
   }
-  if (typeof value !== 'string') return fallbackForKey(key)
-  return value.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`)
+  return typeof value === 'string' ? value : undefined
+}
+
+export function t(key, params = {}, lang = BASE_LANG) {
+  const text = lookupString(loadLocale(lang), key) ?? lookupString(loadLocale(BASE_LANG), key)
+  if (text === undefined) return fallbackForKey(key)
+  return text.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`)
 }
 
 export async function getUserLang(db, userId) {

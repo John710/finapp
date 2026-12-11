@@ -14,9 +14,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { useToast } from "@/components/providers/toast-provider";
 import { useAuth } from "@/lib/auth";
-import { LOCALES, useI18n } from "@/lib/i18n";
-
-const NAMES: Record<string, string> = { ru: "Русский", en: "English" };
+import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
 
 export default function SetupPage() {
   const { t, locale, setLocale } = useI18n();
@@ -105,11 +103,11 @@ export default function SetupPage() {
             <select
               className="select w-full"
               value={locale}
-              onChange={(event) => setLocale(event.target.value === "en" ? "en" : "ru")}
+              onChange={(event) => setLocale(normalizeLocale(event.target.value))}
             >
               {LOCALES.map((item) => (
                 <option key={item} value={item}>
-                  {NAMES[item]}
+                  {localeName(item)}
                 </option>
               ))}
             </select>

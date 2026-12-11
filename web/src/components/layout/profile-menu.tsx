@@ -26,10 +26,8 @@ import { Tooltip } from "@/components/tooltip";
 import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
-import { LOCALES, useI18n } from "@/lib/i18n";
+import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
 import { useDismissable } from "@/lib/use-dismissable";
-
-const NAMES: Record<string, string> = { ru: "Русский", en: "English" };
 
 export function ProfileMenu() {
   const { t, locale, setLocale } = useI18n();
@@ -49,7 +47,7 @@ export function ProfileMenu() {
   }, [menu.open]);
 
   async function choose(next: string) {
-    setLocale(next === "en" ? "en" : "ru");
+    setLocale(normalizeLocale(next));
     menu.close();
     // The account keeps its own language (used by e-mails and server messages).
     if (user && user.language !== next) {
@@ -155,7 +153,7 @@ export function ProfileMenu() {
                       item === locale && "bg-base-200 font-medium",
                     )}
                   >
-                    {NAMES[item]}
+                    {localeName(item)}
                     {item === locale && <Check className="size-4" aria-hidden="true" />}
                   </button>
                 </li>

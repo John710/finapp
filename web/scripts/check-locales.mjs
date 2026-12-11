@@ -1,41 +1,68 @@
 /**
  * FinApp web — the translation files must carry the same keys.
  *
- * `en.json` and `ru.json` are the same tree of strings in two languages, so a key added to one and
- * forgotten in the other is a bug that only shows up as a raw key in the interface. This script
- * fails the build when the two trees differ.
+ * Every human-readable string lives in src/locales/*.json. The catalogues must
+ * have exactly the same keys and no empty values, so a language never shows a
+ * blank label. The languages come from the files in the folder — the same list
+ * the application bundles — so a new language is checked by dropping its file
+ * in. Run it with `npm run test:i18n`. No dependencies on purpose.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const LOCALES = ["en", "ru"];
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const localesDir = join(root, "src", "locales");
+const locales = readdirSync(localesDir)
+  .filter((file) => file.endsWith(".json"))
+  .map((file) => file.slice(0, -".json".length))
+  .sort();
 
-/** Every path of the tree, so a nested object is compared leaf by leaf. */
-function keysOf(value, prefix = "") {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return [prefix];
-  return Object.entries(value).flatMap(([key, child]) =>
-    keysOf(child, prefix ? `${prefix}.${key}` : key),
-  );
+/** Turns nested objects into a flat map: { "import.title": "Import", ... }. */
+function flatten(node, prefix = "", out = {}) {
+  for (const [key, value] of Object.entries(node)) {
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (value !== null && typeof value === "object") {
+      flatten(value, full, out);
+    } else {
+      out[full] = value;
+    }
+  }
+  return out;
 }
 
-const trees = LOCALES.map((locale) => {
-  const path = new URL(`../src/locales/${locale}.json`, import.meta.url);
-  return { locale, keys: new Set(keysOf(JSON.parse(readFileSync(path, "utf8")))) };
-});
+const catalogues = Object.fromEntries(
+  locales.map((locale) => {
+    const text = readFileSync(join(localesDir, `${locale}.json`), "utf8");
+    return [locale, flatten(JSON.parse(text))];
+  }),
+);
 
-const [base, ...others] = trees;
-let failed = false;
-
-for (const other of others) {
-  const missing = [...base.keys].filter((key) => !other.keys.has(key));
-  const extra = [...other.keys].filter((key) => !base.keys.has(key));
-  if (missing.length === 0 && extra.length === 0) continue;
-  failed = true;
-  console.error(`[i18n] ${other.locale}.json differs from ${base.locale}.json`);
-  for (const key of missing) console.error(`  missing: ${key}`);
-  for (const key of extra) console.error(`  extra:   ${key}`);
+const problems = [];
+const [base, ...others] = locales;
+for (const locale of others) {
+  for (const key of Object.keys(catalogues[base])) {
+    if (!(key in catalogues[locale])) problems.push(`${locale}: missing key "${key}"`);
+  }
+  for (const key of Object.keys(catalogues[locale])) {
+    if (!(key in catalogues[base])) problems.push(`${locale}: extra key "${key}"`);
+  }
+}
+for (const locale of locales) {
+  for (const [key, value] of Object.entries(catalogues[locale])) {
+    if (typeof value !== "string" || value.trim() === "") {
+      problems.push(`${locale}: empty or non-text value at "${key}"`);
+    }
+  }
 }
 
-if (failed) process.exit(1);
+if (problems.length > 0) {
+  console.error(`[i18n] ${problems.length} problem(s):`);
+  for (const problem of problems) console.error(`  ${problem}`);
+  process.exit(1);
+}
 
-console.log(`[i18n] ${base.keys.size} keys, ${LOCALES.join(" and ")} match`);
+console.log(
+  `messages: ${locales.join(", ")} - ${Object.keys(catalogues[base]).length} keys, no gaps`,
+);

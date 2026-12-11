@@ -48,3 +48,4 @@ What becomes easier, what becomes harder, what we now have to maintain.
 | [0003](0003-goals-and-projections.md) | Goals with projections | accepted |
 | [0004](0004-transfer-pairs.md) | Paired legs of a transfer | accepted |
 | [0005](0005-notification-preferences.md) | Notification preferences per kind | accepted |
+| [0006](0006-localization.md) | Localization: translations only in the locale files | accepted |

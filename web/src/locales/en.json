@@ -1,4 +1,7 @@
 {
+  "locale": {
+    "name": "English"
+  },
   "app": {
     "footer": "Your data stays on your own server",
     "update_available": "update {version} available",

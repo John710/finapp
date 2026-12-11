@@ -92,8 +92,9 @@ export async function lockDebt(client, debtId, userId) {
 export async function getDebtCategoryId(client, txType, userId) {
   const lang = await getUserLang(client, userId)
   const catName = t('debts.title', {}, lang)
-  // 'Title' is the fallback name persisted before the debts.title locale key
-  // existed — treat it as legacy so those categories are reused, not duplicated.
+  // Category names older versions persisted in both languages, plus the plain
+  // 'Title' placeholder from before the key existed. These are legacy values
+  // already stored in users' databases — matched here for reuse, not UI text.
   const legacyNames = txType === 'income'
     ? ['Debts (income)', 'Долги (доход)', 'Title']
     : ['Debts (expense)', 'Долги (расход)', 'Title']
