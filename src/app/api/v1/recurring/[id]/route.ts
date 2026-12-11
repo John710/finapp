@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -203,12 +204,13 @@ async function applyRuleUpdate(
     });
   }
 
-  const updatedRows = await db
-    .update(schema.recurringRules)
-    .set(patch)
-    .where(and(eq(schema.recurringRules.id, id), eq(schema.recurringRules.userId, userId)))
-    .returning();
-  const updated = updatedRows[0];
+  const updated = await updateReturning(
+    schema.recurringRules,
+    schema.recurringRules.id,
+    id,
+    patch,
+    eq(schema.recurringRules.userId, userId),
+  );
   if (!updated) return jsonError("errors.rule_not_found", lang, 404);
 
   for (const event of events) {

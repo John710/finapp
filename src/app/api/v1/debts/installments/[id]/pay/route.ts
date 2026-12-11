@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -76,17 +77,22 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
   }
 
-  const updated = await db
-    .update(schema.debtInstallments)
-    .set({ status: "paid", paidOn: storageNow().slice(0, 10), updatedAt: storageNow() })
-    .where(eq(schema.debtInstallments.id, installment.id))
-    .returning();
+  const updated = await updateReturning(
+    schema.debtInstallments,
+    schema.debtInstallments.id,
+    installment.id,
+    {
+      status: "paid",
+      paidOn: storageNow().slice(0, 10),
+      updatedAt: storageNow(),
+    },
+  );
 
   if (recorded.fullyPaid) await notifyDebtPaid(debt);
 
   return NextResponse.json(
     {
-      installment: installmentView(updated[0] as never),
+      installment: installmentView(updated as never),
       payment: toSnakeKeys(recorded.payment),
       transaction: recorded.transaction ? toSnakeKeys(recorded.transaction) : null,
     },
@@ -146,11 +152,16 @@ export async function DELETE(
       .where(eq(schema.debtPayments.installmentId, installment.id));
   }
 
-  const updated = await db
-    .update(schema.debtInstallments)
-    .set({ status: "due", paidOn: null, updatedAt: storageNow() })
-    .where(eq(schema.debtInstallments.id, installment.id))
-    .returning();
+  const updated = await updateReturning(
+    schema.debtInstallments,
+    schema.debtInstallments.id,
+    installment.id,
+    {
+      status: "due",
+      paidOn: null,
+      updatedAt: storageNow(),
+    },
+  );
 
   // The automatic 'paid' status follows the payments back; one the owner set
   // by hand (auto_paid false) stays.
@@ -170,7 +181,7 @@ export async function DELETE(
   }
 
   return NextResponse.json({
-    installment: installmentView(updated[0] as never),
+    installment: installmentView(updated as never),
     removed_payments: paymentIds,
     reversed_transactions: reversedIds,
   });

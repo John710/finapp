@@ -1,8 +1,7 @@
-import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, resolveUser, storageNow } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
+import { updateReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { installmentView } from "@/lib/server/debt-payments";
@@ -26,12 +25,11 @@ async function setSkipped(request: NextRequest, id: number, skipped: boolean) {
   if (locked.installment.status === "paid") {
     return NextResponse.json(abortBody("already_paid", lang), { status: 409 });
   }
-  const updated = await db
-    .update(schema.debtInstallments)
-    .set({ status: skipped ? "skipped" : "due", updatedAt: storageNow() })
-    .where(eq(schema.debtInstallments.id, id))
-    .returning();
-  return NextResponse.json({ installment: installmentView(updated[0] as never) });
+  const updated = await updateReturning(schema.debtInstallments, schema.debtInstallments.id, id, {
+    status: skipped ? "skipped" : "due",
+    updatedAt: storageNow(),
+  });
+  return NextResponse.json({ installment: installmentView(updated as never) });
 }
 
 /** POST /api/v1/debts/installments/:id/skip */
