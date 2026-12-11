@@ -47,9 +47,7 @@ function ensureSecret(name, fileName, generate) {
   console.log(`[entrypoint] ${name} generated and saved to ${secretFile}`);
 }
 
-ensureSecret("BETTER_AUTH_SECRET", ".better-auth-secret", () =>
-  randomBytes(32).toString("base64"),
-);
+ensureSecret("BETTER_AUTH_SECRET", ".better-auth-secret", () => randomBytes(32).toString("base64"));
 ensureSecret("ENCRYPTION_KEY", ".encryption-key", () => randomBytes(32).toString("hex"));
 
 const migrate = spawnSync(process.execPath, [path.join(import.meta.dirname, "migrate.mjs")], {
