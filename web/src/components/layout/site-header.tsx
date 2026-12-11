@@ -23,6 +23,7 @@ const NAV = [
   { href: "/transactions", key: "nav.transactions" },
   { href: "/accounts", key: "nav.accounts" },
   { href: "/budgets", key: "nav.budgets" },
+  { href: "/goals", key: "nav.goals" },
   { href: "/debts", key: "nav.debts" },
   { href: "/recurring", key: "nav.recurring" },
   { href: "/reports", key: "nav.reports" },
