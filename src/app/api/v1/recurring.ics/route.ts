@@ -2,7 +2,11 @@ import crypto from "node:crypto";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { jsonError } from "@/lib/auth-session";
+import { jsonError, storageNow } from "@/lib/auth-session";
+import { db } from "@/lib/db/index";
+import { schema } from "@/lib/db/schema";
+import { getReqLang, t } from "@/lib/i18n-server";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { loadInstallmentOccurrences } from "@/lib/server/debt-payments";
 import { buildFeed } from "@/lib/server/ical";
 import {
@@ -12,11 +16,6 @@ import {
 } from "@/lib/server/recurring-rules";
 import { mergeOccurrences, projectOccurrences, shiftDays } from "@/lib/server/recurring-schedule";
 import { visibleAccountIds } from "@/lib/server/visibility";
-import { clientIp, rateLimited } from "@/lib/rate-limit";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
-import { getReqLang, t } from "@/lib/i18n-server";
-import { storageNow } from "@/lib/auth-session";
 
 const FEED_WINDOW_DAYS = 180;
 
@@ -72,7 +71,9 @@ export async function GET(request: NextRequest) {
   let installments = installmentsRaw;
   if (installments.length > 0) {
     const visible = new Set(await visibleAccountIds(userId));
-    const debtIds = [...new Set(installments.map((r) => r.debt_id).filter((id): id is number => id !== undefined))];
+    const debtIds = [
+      ...new Set(installments.map((r) => r.debt_id).filter((id): id is number => id !== undefined)),
+    ];
     const debtAccounts = debtIds.length
       ? await db
           .select({ id: schema.debts.id, accountId: schema.debts.accountId })
@@ -93,19 +94,14 @@ export async function GET(request: NextRequest) {
       return {
         ...row,
         account_name:
-          accountId !== undefined && accountId !== null
-            ? (namesById.get(accountId) ?? null)
-            : null,
+          accountId !== undefined && accountId !== null ? (namesById.get(accountId) ?? null) : null,
       };
     });
   }
 
   const rules = allRules.filter((rule) => rule.is_active);
   const flags = await loadOccurrenceFlags(rules.map((r) => r.id as number));
-  const occurrences = mergeOccurrences(
-    projectOccurrences(rules, flags, today, to),
-    installments,
-  );
+  const occurrences = mergeOccurrences(projectOccurrences(rules, flags, today, to), installments);
 
   const body = buildFeed(occurrences, {
     calendarName: t("feed.calendar_name", {}, getReqLang(request.headers)),

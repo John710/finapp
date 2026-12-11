@@ -1,7 +1,13 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  isDuplicateError,
+  resolveUser,
+  storageNow,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { insertReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";

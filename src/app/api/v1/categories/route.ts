@@ -1,7 +1,13 @@
 import { asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  isDuplicateError,
+  jsonError,
+  resolveUser,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";

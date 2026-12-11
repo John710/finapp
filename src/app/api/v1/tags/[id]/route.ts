@@ -1,6 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, isDuplicateError, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import {
+  getUserLang,
+  isDuplicateError,
+  jsonError,
+  resolveUser,
+  toSnakeKeys,
+} from "@/lib/auth-session";
 import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";

@@ -2,13 +2,10 @@ import Decimal from "decimal.js";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  jsonError,
-  resolveUser,
-  storageNow,
-  toSnakeKeys,
-} from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { db } from "@/lib/db/index";
+import { schema } from "@/lib/db/schema";
+import { errorBody } from "@/lib/i18n-server";
 import { loadRule, serverTodayText } from "@/lib/server/recurring-rules";
 import {
   frequencyToSchedule,
@@ -16,9 +13,6 @@ import {
   PATCHABLE_COLUMNS,
   toLegacyFrequency,
 } from "@/lib/server/recurring-schedule";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
-import { errorBody } from "@/lib/i18n-server";
 
 const SCHEDULE_COLUMNS = new Set([
   "interval_unit",
@@ -172,8 +166,15 @@ async function applyRuleUpdate(
     return jsonError("errors.no_fields_to_update", lang, 400);
   }
 
-  const events: { type: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null }[] = [];
-  if (changed.amount !== undefined && !new Decimal(changed.amount as number).equals(rule.amount as string)) {
+  const events: {
+    type: string;
+    old: Record<string, unknown> | null;
+    new: Record<string, unknown> | null;
+  }[] = [];
+  if (
+    changed.amount !== undefined &&
+    !new Decimal(changed.amount as number).equals(rule.amount as string)
+  ) {
     events.push({
       type: "price_changed",
       old: { amount: rule.amount, currency: rule.currency },
@@ -228,18 +229,12 @@ async function applyRuleUpdate(
 }
 
 /** PATCH /api/v1/recurring/:id — partial update (only sent columns bind). */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return applyRuleUpdate(request, Number((await params).id));
 }
 
 /** PUT /api/v1/recurring/:id — kept for one release (the SPA still PUTs the whole row). */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return applyRuleUpdate(request, Number((await params).id), { deprecated: true });
 }
 
