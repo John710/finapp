@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>FinApp</title>
+  <rect width="32" height="32" rx="7" fill="#3c7a54" />
+  <g fill="none" stroke="#f2f7f3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="9" width="20" height="14" rx="3" />
+    <path d="M6 14h20" />
+  </g>
+  <circle cx="21.5" cy="19" r="1.6" fill="#f2f7f3" />
+</svg>

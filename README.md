@@ -1,6 +1,6 @@
 <div align="center">
 <p align="center">
-  <img src="docs/logo.png" width="180">
+  <img src="docs/logo.svg" width="180" alt="FinApp">
 </p>
 
 <h1 align="center">FinApp</h1>
