@@ -19,6 +19,9 @@
     "services/env.ts",
     "plugins/db.ts",
     "plugins/shoutrrr.ts",
+    "routes/health.ts",
+    "routes/config.ts",
+    "routes/version.ts",
     "server.ts"
   ]
 }

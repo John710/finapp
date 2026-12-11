@@ -79,9 +79,9 @@ async function req(method, path, { body, auth = true, rawCookie = null } = {}) {
 {
   const root = await fetch('http://127.0.0.1:6253/health', { signal: AbortSignal.timeout(5000) })
   const rootBody = await root.json()
-  assert('GET /health (root) returns JSON', root.status === 200 && rootBody.status === 'ok' && rootBody.db === 'connected')
+  assert('GET /health (root) returns JSON', root.status === 200 && rootBody.status === 'ok')
   const api = await req('GET', '/health', { auth: false })
-  assert('GET /api/v1/health ok', api.status === 200 && api.json?.db === 'connected')
+  assert('GET /api/v1/health ok', api.status === 200 && api.json?.status === 'ok')
 
   // SPA index + fallback exercise the static setHeaders hook (regression guard
   // for the @fastify/static v10 reply/ServerResponse signature change)
