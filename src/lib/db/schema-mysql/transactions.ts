@@ -12,7 +12,6 @@ import {
   index,
   int,
   mysqlTable,
-  primaryKey,
   text,
   uniqueIndex,
   varchar,

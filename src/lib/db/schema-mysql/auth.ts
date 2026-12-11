@@ -9,7 +9,6 @@ import {
   index,
   int,
   mysqlTable,
-  primaryKey,
   text,
   unique,
   uniqueIndex,

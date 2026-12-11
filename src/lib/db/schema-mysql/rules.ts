@@ -9,7 +9,6 @@ import {
   int,
   json,
   mysqlTable,
-  primaryKey,
   varchar,
 } from "drizzle-orm/mysql-core";
 import { users } from "./auth.ts";

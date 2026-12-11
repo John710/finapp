@@ -10,7 +10,6 @@ import {
   index,
   int,
   mysqlTable,
-  primaryKey,
   varchar,
 } from "drizzle-orm/mysql-core";
 import { accounts } from "./accounts.ts";

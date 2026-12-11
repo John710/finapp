@@ -5,7 +5,6 @@ import {
   foreignKey,
   index,
   integer,
-  primaryKey,
   sqliteTable,
   text,
   unique,

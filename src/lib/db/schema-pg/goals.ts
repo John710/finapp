@@ -9,7 +9,6 @@ import {
   integer,
   numeric,
   pgTable,
-  primaryKey,
   serial,
   timestamp,
   varchar,

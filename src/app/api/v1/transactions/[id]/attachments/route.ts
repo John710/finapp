@@ -1,0 +1,89 @@
+import { and, asc, eq } from "drizzle-orm";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { insertReturning } from "@/lib/db/helpers";
+import { db } from "@/lib/db/index";
+import { schema } from "@/lib/db/schema";
+
+const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
+const ALLOWED_MIME = [/^image\/(png|jpe?g|webp|gif)$/, /^application\/pdf$/, /^text\/plain$/];
+
+/** POST /api/v1/transactions/:id/attachments (multipart, one file). */
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const resolved = await resolveUser(request);
+  if (!resolved.user) return resolved.response;
+  const userId = resolved.user.userId;
+  const lang = await getUserLang(userId);
+  const transactionId = Number((await params).id);
+
+  const txRows = await db
+    .select({ id: schema.transactions.id })
+    .from(schema.transactions)
+    .where(and(eq(schema.transactions.id, transactionId), eq(schema.transactions.userId, userId)))
+    .limit(1);
+  if (txRows.length === 0) {
+    return jsonError("errors.transaction_not_found", lang, 404);
+  }
+
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) {
+    return jsonError("errors.no_file_uploaded", lang, 400);
+  }
+  const mime = file.type || "application/octet-stream";
+  if (!ALLOWED_MIME.some((re) => re.test(mime))) {
+    return jsonError("errors.attachment_invalid_type", lang, 400);
+  }
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (buffer.length > MAX_ATTACHMENT_SIZE) {
+    return jsonError("errors.attachment_too_large", lang, 400);
+  }
+
+  const created = await insertReturning(
+    schema.attachments,
+    {
+      userId,
+      transactionId,
+      filename: file.name || "file",
+      mime,
+      size: buffer.length,
+      data: buffer,
+    },
+    schema.attachments.id,
+  );
+  return NextResponse.json(
+    {
+      id: created.id,
+      filename: created.filename,
+      mime: created.mime,
+      size: created.size,
+      created_at: created.createdAt,
+    },
+    { status: 201 },
+  );
+}
+
+/** GET /api/v1/transactions/:id/attachments — metadata only. */
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const resolved = await resolveUser(request);
+  if (!resolved.user) return resolved.response;
+  const transactionId = Number((await params).id);
+  const rows = await db
+    .select({
+      id: schema.attachments.id,
+      filename: schema.attachments.filename,
+      mime: schema.attachments.mime,
+      size: schema.attachments.size,
+      created_at: schema.attachments.createdAt,
+    })
+    .from(schema.attachments)
+    .where(
+      and(
+        eq(schema.attachments.transactionId, transactionId),
+        eq(schema.attachments.userId, resolved.user.userId),
+      ),
+    )
+    .orderBy(asc(schema.attachments.createdAt));
+  return NextResponse.json(rows);
+}

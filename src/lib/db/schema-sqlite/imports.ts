@@ -1,7 +1,7 @@
 /* FinApp - statement import log (SQLite). The three dialect copies are shape-identical conversions of each other. */
 
 import { sql } from "drizzle-orm";
-import { foreignKey, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { accounts } from "./accounts.ts";
 import { users } from "./auth.ts";
 

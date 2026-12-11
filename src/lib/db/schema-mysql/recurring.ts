@@ -12,7 +12,6 @@ import {
   int,
   json,
   mysqlTable,
-  primaryKey,
   text,
   unique,
   uniqueIndex,

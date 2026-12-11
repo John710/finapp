@@ -1,15 +1,7 @@
 /* FinApp - statement import log (MySQL). The three dialect copies are shape-identical conversions of each other. */
 
 import { sql } from "drizzle-orm";
-import {
-  datetime,
-  foreignKey,
-  index,
-  int,
-  mysqlTable,
-  primaryKey,
-  varchar,
-} from "drizzle-orm/mysql-core";
+import { datetime, foreignKey, index, int, mysqlTable, varchar } from "drizzle-orm/mysql-core";
 import { accounts } from "./accounts.ts";
 import { users } from "./auth.ts";
 

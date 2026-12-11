@@ -7,7 +7,6 @@ import {
   index,
   int,
   mysqlTable,
-  primaryKey,
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";

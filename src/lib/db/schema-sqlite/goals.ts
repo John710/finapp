@@ -1,15 +1,7 @@
 /* FinApp - savings goals with account/debt tracking (SQLite). The three dialect copies are shape-identical conversions of each other. */
 
 import { sql } from "drizzle-orm";
-import {
-  check,
-  foreignKey,
-  index,
-  integer,
-  primaryKey,
-  sqliteTable,
-  text,
-} from "drizzle-orm/sqlite-core";
+import { check, foreignKey, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { accounts } from "./accounts.ts";
 import { users } from "./auth.ts";
 import { debts } from "./debts.ts";
