@@ -94,20 +94,20 @@ cd finapp
 cp .env.example .env
 ```
  
-Заполните в `.env` три обязательных секрета — `docker compose` не запустится, пока любой из них пуст. Значения генерируются так:
+Заполните в `.env` пароль базы — `docker compose` не запустится, пока он пуст. Секрет авторизации и ключ шифрования тоже лучше задать явно; если оставить пустыми, entrypoint контейнера сгенерирует их в том данных при первом старте. Значения генерируются так:
 ```bash
 openssl rand -hex 16   # POSTGRES_PASSWORD
-openssl rand -hex 32   # JWT_SECRET
+openssl rand -hex 32   # BETTER_AUTH_SECRET
 openssl rand -hex 32   # ENCRYPTION_KEY
 ```
 
 ```env
 POSTGRES_PASSWORD=<вывод openssl rand -hex 16>
-JWT_SECRET=<вывод openssl rand -hex 32>
+BETTER_AUTH_SECRET=<вывод openssl rand -hex 32>
 ENCRYPTION_KEY=<вывод openssl rand -hex 32>
 ```
 
-`ENCRYPTION_KEY` должен состоять ровно из 64 hex-символов; без корректного ключа контейнер уходит в цикл перезапусков. Сохраните его в надёжном месте: после смены ключа уже сохранённые зашифрованные настройки (приватный VAPID-ключ, URL Shoutrrr, ключ CoinGecko) станут нечитаемыми.
+`ENCRYPTION_KEY` должен состоять ровно из 64 hex-символов. Сохраните его в надёжном месте (в `.env` или в сгенерированном файле тома данных): после смены или потери ключа уже сохранённые зашифрованные настройки (приватный VAPID-ключ, URL Shoutrrr, ключ CoinGecko) станут нечитаемыми.
 
 Строка подключения к базе собирается автоматически из `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB`. Чтобы использовать внешний Postgres, измените строку `DATABASE_URL` в разделе `finapp.environment` файла `docker-compose.yml` (она задана там явно, поэтому `DATABASE_URL` из `.env` не пробрасывается) и уберите сервис `db` вместе с `depends_on`.
  
@@ -187,10 +187,9 @@ docker compose pull && docker compose up -d
 | `POSTGRES_USER` | Пользователь PostgreSQL (сервис db) | `finapp` |
 | `POSTGRES_PASSWORD` | Пароль PostgreSQL (сервис db) — **обязательный**, используйте значение, безопасное для URL, например `openssl rand -hex 16` | — |
 | `POSTGRES_DB` | База PostgreSQL (сервис db) | `finapp` |
-| `DATABASE_URL` | Полная строка подключения — только для внешней базы. Compose собирает её из `POSTGRES_*` и задаёт явно в `docker-compose.yml`; меняйте её там (значение из `.env` не пробрасывается) | — |
-| `JWT_SECRET` | Секрет для подписи JWT — **обязательный**, не короче 32 символов (`openssl rand -hex 32`) | — |
-| `JWT_ACCESS_TTL` | Время жизни access токена | `15m` |
-| `JWT_REFRESH_TTL` | Время жизни refresh токена | `30d` |
+| `DATABASE_URL` | Полная строка подключения — только для внешней базы (PostgreSQL/MySQL) или `file:` для SQLite, работающей по умолчанию. Compose собирает строку PostgreSQL из `POSTGRES_*` и задаёт явно в `docker-compose.yml`; меняйте её там (значение из `.env` не пробрасывается) | `file:./data/finapp.db` |
+| `BETTER_AUTH_SECRET` | Секрет для подписи авторизации, не короче 32 символов (`openssl rand -hex 32`). Если не задан, entrypoint сгенерирует его в том данных | — |
+| `JWT_SECRET` | Переходный запасной секрет подписи для деплоев, где он ещё остался; на новых экземплярах не задаётся | — |
 | `TZ` | Часовой пояс | `UTC` |
 | `ALLOWED_ORIGINS` | Разрешённые CORS источники (через запятую) | — |
 | `TRUSTED_PROXIES` | Доверенные reverse proxies (через запятую) | — |
@@ -198,8 +197,6 @@ docker compose pull && docker compose up -d
 | `SHOUTRRR_ALLOWED_HOSTS` | Имена хостов через запятую, которым разрешено резолвиться в приватный адрес, например свой Gotify в локальной сети | — |
 | `DATABASE_SSL` | Включить SSL/TLS для подключения к PostgreSQL | `false` |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | Отклонять самоподписанные SSL-сертификаты | `true` |
-| `PUID` | ID пользователя для Docker контейнера | `1000` (используется `node` из базового образа) |
-| `PGID` | ID группы для Docker контейнера | `1000` |
 | `DEFAULT_LANG` | Язык по умолчанию для новых пользователей (`ru` или `en`) | `en` |
 | `ENCRYPTION_KEY` | 64-символьный hex-ключ для шифрования чувствительных данных — **обязательный**, без него сервер не запускается (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Общий ключ CoinGecko API для всего сервера; используется, если пользователь не сохранил свой в настройках | — |
@@ -224,8 +221,8 @@ docker compose pull && docker compose up -d
  
 | Уровень | Технологии |
 |---------|-----------|
-| **Backend** | Node.js, Fastify, PostgreSQL, JWT, Web Push, Shoutrrr |
-| **Frontend** | Vue 3, Pinia, Vue Router, Vue I18n, Tailwind CSS v4, ECharts, Vite |
+| **Backend** | Route handlers Next.js (`/api/v1`), Drizzle ORM (SQLite/PostgreSQL/MySQL), better-auth, Web Push, Shoutrrr |
+| **Frontend** | React 19, Next.js 16, Tailwind CSS v4 + daisyUI, TypeScript, Biome |
 | **Инфраструктура** | Docker, GitHub Actions, GHCR |
  
 ---
@@ -310,21 +307,13 @@ docker compose pull && docker compose up -d
  
 ```
 finapp/
-├── backend/
-│   ├── data/              # Статические данные (валюты)
-│   ├── locales/           # Переводы i18n
-│   ├── migrations/        # Миграции БД
-│   ├── plugins/           # Плагины Fastify
-│   ├── routes/            # API роуты
-│   ├── services/          # Бизнес-логика
-│   └── server.js
-├── frontend/
-│   └── src/
-│       ├── components/    # Vue компоненты
-│       ├── composables/   # Vue composables
-│       ├── stores/        # Pinia сторы
-│       ├── views/         # Страницы
-│       └── router/
+├── src/
+│   ├── app/               # Страницы Next.js App Router и route handlers /api/v1
+│   ├── components/        # React-компоненты
+│   ├── lib/               # API-клиент, сессия, i18n, БД (Drizzle ×3 диалекта), сервисы
+│   └── locales/           # Веб-переводы i18n
+├── messages/              # Серверный каталог i18n (тела ошибок API)
+├── scripts/               # Рантайм-мигратор, entrypoint, проверка локалей, release notes
 ├── .github/workflows/     # CI/CD
 ├── .env.example
 ├── docker-compose.yml
@@ -344,18 +333,12 @@ REST API доступен по адресу `/api/v1`:
 ## 🧑‍💻 Локальная разработка
  
 ```bash
-# Backend
-cd backend && npm install && npm run dev
- 
-# Frontend (отдельный терминал)
-cd frontend && npm install && npm run dev
+npm install && npm run dev
 ```
- 
-Требования: Node.js 24+, PostgreSQL 15+
 
-Линтинг: `cd backend && npm run lint` / `cd frontend && npm run lint` (конфигурации ESLint и Prettier включены).
+Одно приложение Next.js отдаёт и интерфейс, и route handlers `/api/v1`; отдельного бэкенда запускать не нужно. Требования: Node.js 24+. База данных необязательна — SQLite работает по умолчанию (`DATABASE_URL` не задан или `file:...`); для PostgreSQL/MySQL задайте `DATABASE_URL` вида `postgres://…` или `mysql://…`. Миграции применяются при старте контейнера скриптом `scripts/migrate.mjs` (автоматического отката нет).
 
-> ⚠️ **`npm run migrate:down` деструктивен.** Некоторые down-миграции удаляют колонки с данными пользователей (например, миграция 15 удаляет `user_id` из основных таблиц). Перед любым откатом обязательно делайте резервную копию через `pg_dump`.
+Проверки: `npm test` запускает проверку типов TypeScript, Biome и `scripts/check-locales.mjs`, который падает, если в `src/locales/en.json` и `ru.json` разойдутся ключи.
  
 ---
  

@@ -99,20 +99,24 @@ cd finapp
 cp .env.example .env
 ```
  
-Fill in the three required secrets in `.env` — `docker compose` refuses to start while any of them is empty. Generate each value with:
+Set `POSTGRES_PASSWORD` in `.env` — `docker compose` refuses to start while it is empty. The
+auth secret and the encryption key are better set explicitly as well; left unset, the
+container entrypoint generates them into the data volume on first start. Generate values with:
 ```bash
 openssl rand -hex 16   # POSTGRES_PASSWORD
-openssl rand -hex 32   # JWT_SECRET
+openssl rand -hex 32   # BETTER_AUTH_SECRET
 openssl rand -hex 32   # ENCRYPTION_KEY
 ```
 
 ```env
 POSTGRES_PASSWORD=<output of openssl rand -hex 16>
-JWT_SECRET=<output of openssl rand -hex 32>
+BETTER_AUTH_SECRET=<output of openssl rand -hex 32>
 ENCRYPTION_KEY=<output of openssl rand -hex 32>
 ```
 
-`ENCRYPTION_KEY` must be exactly 64 hex characters; without a valid one the container crash-loops at start. Back it up: changing it makes already-stored encrypted settings (VAPID private key, Shoutrrr URL, CoinGecko key) unreadable.
+`ENCRYPTION_KEY` must be exactly 64 hex characters. Back it up (wherever it lives, `.env` or
+the generated file in the data volume): changing or losing it makes already-stored encrypted
+settings (VAPID private key, Shoutrrr URL, CoinGecko key) unreadable.
 
 The database connection string is built automatically from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. To use an external Postgres server, edit the `DATABASE_URL` line under `finapp.environment` in `docker-compose.yml` (it is set there explicitly, so a `DATABASE_URL` in `.env` is not forwarded) and drop the `db` service and `depends_on`.
  
@@ -197,10 +201,9 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | `POSTGRES_USER` | PostgreSQL user (db service) | `finapp` |
 | `POSTGRES_PASSWORD` | PostgreSQL password (db service) — **required**, use a URL-safe value such as `openssl rand -hex 16` | — |
 | `POSTGRES_DB` | PostgreSQL database (db service) | `finapp` |
-| `DATABASE_URL` | Full PostgreSQL URL — only for an external database instance. Compose builds it from `POSTGRES_*` and sets it explicitly in `docker-compose.yml`; edit it there (a value in `.env` is not forwarded) | — |
-| `JWT_SECRET` | JWT signing secret — **required**, at least 32 characters (`openssl rand -hex 32`) | — |
-| `JWT_ACCESS_TTL` | Access token lifetime | `15m` |
-| `JWT_REFRESH_TTL` | Refresh token lifetime | `30d` |
+| `DATABASE_URL` | Full database URL — only for an external instance (PostgreSQL/MySQL), or a `file:` path for SQLite, the zero-config default. Compose builds the PostgreSQL URL from `POSTGRES_*` and sets it explicitly in `docker-compose.yml`; edit it there (a value in `.env` is not forwarded) | `file:./data/finapp.db` |
+| `BETTER_AUTH_SECRET` | Auth signing secret, at least 32 characters (`openssl rand -hex 32`). Unset, the entrypoint generates one into the data volume | — |
+| `JWT_SECRET` | Transitional fallback signing secret for deployments still carrying it; leave unset on new instances | — |
 | `TZ` | Timezone | `UTC` |
 | `ALLOWED_ORIGINS` | Allowed CORS origins (comma-separated) | — |
 | `TRUSTED_PROXIES` | Trusted reverse proxies (comma-separated) | — |
@@ -208,8 +211,6 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | `SHOUTRRR_ALLOWED_HOSTS` | Comma-separated hostnames exempt from the private-address check, e.g. a self-hosted Gotify that resolves to a LAN IP | — |
 | `DATABASE_SSL` | Enable SSL/TLS for PostgreSQL connection | `false` |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | Reject unauthorized SSL certificates | `true` |
-| `PUID` | Docker container user ID | `1000` (reuses base image `node` user) |
-| `PGID` | Docker container group ID | `1000` |
 | `DEFAULT_LANG` | Default language for new users (`ru` or `en`) | `en` |
 | `ENCRYPTION_KEY` | 64-char hex key for sensitive user data — **required**, the server does not start without it (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Server-wide CoinGecko API key, used when a user has not saved their own in Settings | — |
@@ -234,8 +235,8 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
  
 | Layer | Technologies |
 |-------|-------------|
-| **Backend** | Node.js, Fastify, PostgreSQL, JWT, Web Push, Shoutrrr |
-| **Frontend** | React 19, Next.js 16 (static export), Tailwind CSS v4 + daisyUI, TypeScript, Biome |
+| **Backend** | Next.js route handlers (`/api/v1`), Drizzle ORM (SQLite/PostgreSQL/MySQL), better-auth, Web Push, Shoutrrr |
+| **Frontend** | React 19, Next.js 16, Tailwind CSS v4 + daisyUI, TypeScript, Biome |
 | **Infrastructure** | Docker, GitHub Actions, GHCR |
  
 ---
@@ -322,21 +323,13 @@ refresh.
  
 ```
 finapp/
-├── backend/
-│   ├── data/              # Static data (currencies)
-│   ├── locales/           # i18n translations
-│   ├── migrations/        # Database migrations
-│   ├── plugins/           # Fastify plugins
-│   ├── routes/            # API routes
-│   ├── services/          # Business logic
-│   └── server.js
-├── web/
-│   ├── scripts/           # build helpers (CSP hashes, locale check)
-│   └── src/
-│       ├── app/           # Next.js App Router pages (a static export)
-│       ├── components/    # React components
-│       ├── lib/           # API client, session, i18n, helpers
-│       └── locales/       # i18n translations
+├── src/
+│   ├── app/               # Next.js App Router pages and the /api/v1 route handlers
+│   ├── components/        # React components
+│   ├── lib/               # API client, session, i18n, db (Drizzle ×3 dialects), services
+│   └── locales/           # Web i18n translations
+├── messages/              # Server-side i18n catalogue (API error bodies)
+├── scripts/               # Runtime migrator, entrypoint, locale check, release notes
 ├── docs/adr/              # architecture decisions, one page each
 ├── .github/workflows/     # CI/CD
 ├── .env.example
@@ -357,20 +350,17 @@ REST API available at `/api/v1`:
 ## 🧑‍💻 Local Development
  
 ```bash
-# Backend
-cd backend && npm install && npm run dev
- 
-# Frontend (separate terminal)
-cd web && npm install && npm run dev
+npm install && npm run dev
 ```
- 
-Requirements: Node.js 24+, PostgreSQL 15+
 
-Linting: `cd backend && npm run lint` (ESLint + Prettier) / `cd web && npm run check` (Biome).
+One Next.js app serves the UI and the `/api/v1` route handlers; there is no separate backend
+to run. Requirements: Node.js 24+. A database is optional — SQLite is the zero-config default
+(`DATABASE_URL` unset or `file:...`); set `DATABASE_URL` to a `postgres://…` or `mysql://…`
+URL for PostgreSQL/MySQL. Migrations are applied at container start by `scripts/migrate.mjs`
+(never rolled back automatically).
 
-The web app is checked with `cd web && npm run test`: TypeScript, Biome and `scripts/check-locales.mjs`, which fails when `src/locales/en.json` and `ru.json` stop carrying the same keys.
-
-> ⚠️ **`npm run migrate:down` is destructive.** Several down-migrations drop columns with user data (e.g. migration 15 removes `user_id` from core tables). Always take a `pg_dump` backup before rolling anything back.
+Checks: `npm test` runs the TypeScript typecheck, Biome and `scripts/check-locales.mjs`, which
+fails when `src/locales/en.json` and `ru.json` stop carrying the same keys.
 
 ---
  

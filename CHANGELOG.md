@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Changed
+- FinApp is now a single Next.js application: the Fastify backend is removed, the API lives in
+  route handlers, the database layer is Drizzle over SQLite/PostgreSQL/MySQL (selected by
+  `DATABASE_URL`), sessions are better-auth cookies, and the image is the standalone build
+  with migrations applied by `scripts/entrypoint.mjs` on start by @John710
+
 ## [1.3.1-beta.4] - 2026-10-24
 
 ### Performance
