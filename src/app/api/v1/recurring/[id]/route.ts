@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
-import { updateReturning } from "@/lib/db/helpers";
+import { deleteReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -251,11 +251,13 @@ export async function DELETE(
   const lang = await getUserLang(userId);
   const id = Number((await params).id);
 
-  const deleted = await db
-    .delete(schema.recurringRules)
-    .where(and(eq(schema.recurringRules.id, id), eq(schema.recurringRules.userId, userId)))
-    .returning({ id: schema.recurringRules.id });
-  if (deleted.length === 0) return jsonError("errors.rule_not_found", lang, 404);
+  const deleted = await deleteReturning(
+    schema.recurringRules,
+    schema.recurringRules.id,
+    id,
+    eq(schema.recurringRules.userId, userId),
+  );
+  if (!deleted) return jsonError("errors.rule_not_found", lang, 404);
   await db
     .delete(schema.entityShares)
     .where(

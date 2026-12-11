@@ -49,7 +49,10 @@ export async function POST(request: NextRequest) {
       returnHeaders: true,
     })) as unknown as typeof signIn;
   } catch (err) {
-    if (!isApiStatus(err, 401)) throw err;
+    // 422 covers a syntactically invalid username (the plugin rejects the
+    // value before any lookup): it is still just invalid credentials, and
+    // answering differently would leak which usernames even parse.
+    if (!isApiStatus(err, 401) && !isApiStatus(err, 400) && !isApiStatus(err, 422)) throw err;
     console.warn(
       { login, ip: clientIp(request.headers), reason: "invalid_credentials" },
       "Login failed",

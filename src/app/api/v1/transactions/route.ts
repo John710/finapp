@@ -2,13 +2,14 @@ import Decimal from "decimal.js";
 import { and, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody, t } from "@/lib/i18n-server";
 import { checkDuplicateNotification, notify } from "@/lib/server/notify";
 import { applyRulesToTransaction } from "@/lib/server/rule-service";
+import { parseDate } from "@/lib/server/statement-amounts";
 import { creditedTransferAmount, signedAmount } from "@/lib/server/transfers";
 import { accountForWrite, visibleAccountIds } from "@/lib/server/visibility";
 
@@ -71,9 +72,31 @@ export async function GET(request: NextRequest) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
+  const lang = await getUserLang(userId);
   const q = request.nextUrl.searchParams;
-  const limit = Math.min(Math.max(Number.parseInt(q.get("limit") ?? "50", 10) || 50, 1), 200);
-  const offset = Math.max(Number.parseInt(q.get("offset") ?? "0", 10) || 0, 0);
+  // The former schema validated these (400 on garbage), it did not clamp.
+  const rawLimit = q.get("limit");
+  let limit = 50;
+  if (rawLimit !== null) {
+    if (!/^\d+$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 200) {
+      return jsonError("errors.invalid_request", lang, 400);
+    }
+    limit = Number(rawLimit);
+  }
+  const rawOffset = q.get("offset");
+  let offset = 0;
+  if (rawOffset !== null) {
+    if (!/^\d+$/.test(rawOffset)) {
+      return jsonError("errors.invalid_request", lang, 400);
+    }
+    offset = Number(rawOffset);
+  }
+  for (const key of ["from", "to"] as const) {
+    const value = q.get(key);
+    if (value !== null && parseDate(value, "YYYY-MM-DD") !== value) {
+      return jsonError("errors.invalid_request", lang, 400);
+    }
+  }
 
   const visible = await visibleAccountIds(userId);
   const empty = NextResponse.json({ items: [], total: 0, limit, offset });
@@ -221,6 +244,12 @@ export async function POST(request: NextRequest) {
     NextResponse.json(errorBody(key, params, lang), { status });
 
   if (account_id === undefined || amount === undefined || !type || !date) {
+    return fail("errors.invalid_request", 400);
+  }
+  if (!(typeof amount === "number" && Number.isFinite(amount) && amount > 0 && amount <= 1e12)) {
+    return fail("errors.invalid_request", 400);
+  }
+  if (parseDate(date, "YYYY-MM-DD") !== date) {
     return fail("errors.invalid_request", 400);
   }
 

@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -12,6 +13,7 @@ import { insertReturning, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
+import { parseDate } from "@/lib/server/statement-amounts";
 import {
   creditedTransferAmount,
   resolveTransferLeg,
@@ -49,6 +51,17 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const { account_id, category_id, amount, type, date, note, transfer_to_account_id, tags } = body;
   const fail = (key: string, status: number) =>
     NextResponse.json(errorBody(key, {}, lang), { status });
+
+  if (!Number.isInteger(id) || id < 1) return fail("errors.invalid_request", 400);
+  if (
+    amount !== undefined &&
+    !(typeof amount === "number" && Number.isFinite(amount) && amount > 0 && amount <= 1e12)
+  ) {
+    return fail("errors.invalid_request", 400);
+  }
+  if (date !== undefined && parseDate(date, "YYYY-MM-DD") !== date) {
+    return fail("errors.invalid_request", 400);
+  }
 
   const oldRows = await db
     .select()
@@ -122,8 +135,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (tagRows.length !== new Set(tags).size) return fail("errors.invalid_tags", 400);
   }
 
-  // Revert old balance effects — each leg on its OWN owner's row.
-  await adjustBalance(old.accountId, oldOwner, signedAmount(old.amount, old.type));
+  // Revert old balance effects — each leg on its OWN owner's row. The revert
+  // negates the signed amount: adjustBalance only ever adds its delta.
+  await adjustBalance(
+    old.accountId,
+    oldOwner,
+    new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
+  );
   if (oldTransfer.leg) {
     const leg = oldTransfer.leg;
     await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);
@@ -219,6 +237,8 @@ export async function DELETE(
   const fail = (key: string, status: number) =>
     NextResponse.json(errorBody(key, {}, lang), { status });
 
+  if (!Number.isInteger(id) || id < 1) return fail("errors.invalid_request", 400);
+
   const oldRows = await db
     .select()
     .from(schema.transactions)
@@ -236,7 +256,11 @@ export async function DELETE(
   const oldTransfer = await resolveTransferLeg(userId, old);
   if ("forbidden" in oldTransfer) return fail("errors.not_allowed", 403);
 
-  await adjustBalance(old.accountId, oldOwner, signedAmount(old.amount, old.type));
+  await adjustBalance(
+    old.accountId,
+    oldOwner,
+    new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
+  );
   if (oldTransfer.leg) {
     const leg = oldTransfer.leg;
     await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);

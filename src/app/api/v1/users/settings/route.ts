@@ -40,11 +40,19 @@ export async function PATCH(request: NextRequest) {
       patch.avatar = body.avatar;
     }
     // Masked previews sent back by the client mean "keep the stored value"
-    if (body.coingecko_api_key !== undefined && !isMaskedSecret(body.coingecko_api_key)) {
-      patch.coingeckoApiKey = encrypt((body.coingecko_api_key || "").trim() || null);
+    let sawMasked = false;
+    if (body.coingecko_api_key !== undefined) {
+      if (isMaskedSecret(body.coingecko_api_key)) sawMasked = true;
+      else patch.coingeckoApiKey = encrypt((body.coingecko_api_key || "").trim() || null);
     }
-    if (body.shoutrrr_url !== undefined && !isMaskedSecret(body.shoutrrr_url)) {
-      patch.shoutrrrUrl = encrypt((body.shoutrrr_url || "").trim() || null);
+    if (body.shoutrrr_url !== undefined) {
+      if (isMaskedSecret(body.shoutrrr_url)) sawMasked = true;
+      else patch.shoutrrrUrl = encrypt((body.shoutrrr_url || "").trim() || null);
+    }
+    // A form saved with its masked previews untouched changes nothing and is
+    // accepted as a no-op (the settings UI sends the mask back verbatim).
+    if (Object.keys(patch).length === 0 && sawMasked) {
+      return NextResponse.json({ success: true });
     }
     if (Object.keys(patch).length === 0) {
       return NextResponse.json(

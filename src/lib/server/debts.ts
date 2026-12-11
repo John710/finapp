@@ -155,19 +155,21 @@ export async function replaceSchedule(
 ): Promise<Record<string, unknown>[]> {
   await db.delete(schema.debtInstallments).where(eq(schema.debtInstallments.debtId, debtId));
   if (rows.length === 0) return [];
-  const inserted = await db
-    .insert(schema.debtInstallments)
-    .values(
-      rows.map((r) => ({
+  const ids: number[] = [];
+  for (const r of rows) {
+    const created = await insertReturning(
+      schema.debtInstallments,
+      {
         debtId,
         userId: ownerId,
         position: r.position,
         dueDate: r.due_date,
         amount: r.amount,
-      })),
-    )
-    .returning({ id: schema.debtInstallments.id });
-  const ids = inserted.map((r) => r.id);
+      },
+      schema.debtInstallments.id,
+    );
+    ids.push(created.id);
+  }
   const reread = await db
     .select()
     .from(schema.debtInstallments)

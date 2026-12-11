@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { deleteReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { loadOccurrenceFlags, ownedRuleOrResponse } from "@/lib/server/recurring-rules";
@@ -77,8 +78,9 @@ export async function DELETE(request: NextRequest) {
   if ("response" in owned) return owned.response;
   const { rule } = owned;
 
-  const deleted = await db
-    .delete(schema.recurringExceptions)
+  const existingRows = await db
+    .select({ id: schema.recurringExceptions.id })
+    .from(schema.recurringExceptions)
     .where(
       and(
         eq(schema.recurringExceptions.ruleId, rule.id as number),
@@ -86,6 +88,10 @@ export async function DELETE(request: NextRequest) {
         eq(schema.recurringExceptions.kind, "skipped"),
       ),
     )
-    .returning({ id: schema.recurringExceptions.id });
-  return NextResponse.json({ success: true, deleted: deleted.length > 0 });
+    .limit(1);
+  const existingId = existingRows[0]?.id;
+  const deleted = existingId
+    ? await deleteReturning(schema.recurringExceptions, schema.recurringExceptions.id, existingId)
+    : undefined;
+  return NextResponse.json({ success: true, deleted: deleted !== undefined });
 }
