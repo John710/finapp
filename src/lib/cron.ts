@@ -245,6 +245,27 @@ export function scheduleJobs(): void {
     }
   });
 
+  // Daily at 04:00 — refresh exchange rates (the rate table is shared, so
+  // the job prices every user's crypto tickers; the CoinGecko key is taken
+  // from the first user that configured one).
+  schedule("0 4 * * *", async () => {
+    console.info("Auto-updating exchange rates (daily)");
+    try {
+      const { updateExchangeRates } = await import("./server/currencies.ts");
+      const userRows = await db
+        .select({ id: schema.users.id, key: schema.users.coingeckoApiKey })
+        .from(schema.users)
+        .orderBy(schema.users.id);
+      const firstWithKey = userRows.find((u) => u.key);
+      await updateExchangeRates(firstWithKey?.id ?? userRows[0]?.id ?? null, {
+        allUsers: true,
+      });
+      console.info("Exchange rates auto-updated");
+    } catch (err) {
+      console.error(err, "Exchange rates auto-update failed");
+    }
+  });
+
   // Daily cleanup of expired refresh tokens (legacy table; sessions are
   // better-auth's now — the delete stays harmless until the legacy drop).
   schedule("0 3 * * *", async () => {
