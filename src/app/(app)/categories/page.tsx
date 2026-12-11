@@ -135,7 +135,7 @@ function CategoryFormModal({
 
     try {
       if (category) {
-        await api(`/categories/${category.id}`, { method: "PUT", body });
+        await api(`/categories/${category.id}`, { method: "PATCH", body });
       } else {
         await api("/categories", { method: "POST", body });
       }

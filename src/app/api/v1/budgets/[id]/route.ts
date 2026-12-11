@@ -125,3 +125,6 @@ export async function DELETE(
     );
   return new NextResponse(null, { status: 204 });
 }
+
+/** PATCH is the same partial update; PUT stays for one release (as with recurring rules). */
+export const PATCH = PUT;

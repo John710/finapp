@@ -408,7 +408,7 @@ function DebtFormModal({
       // The debt and its schedule are two calls: a new debt only takes one through the PUT.
       let id = editingId;
       if (id) {
-        await api(`/debts/${id}`, { method: "PUT", body });
+        await api(`/debts/${id}`, { method: "PATCH", body });
       } else {
         const created = await api<{ id: number }>("/debts", { method: "POST", body });
         id = created.id;

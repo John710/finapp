@@ -134,7 +134,7 @@ export function TransactionForm({
     setPending(true);
     try {
       if (editing) {
-        await api(`/transactions/${editing.id}`, { method: "PUT", body });
+        await api(`/transactions/${editing.id}`, { method: "PATCH", body });
         toast.success(t("common.saved"));
       } else {
         await api("/transactions", { method: "POST", body });

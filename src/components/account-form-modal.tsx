@@ -128,7 +128,7 @@ export function AccountFormModal({
       let saved: Account;
       if (account) {
         saved = await api<Account>(`/accounts/${account.id}`, {
-          method: "PUT",
+          method: "PATCH",
           body: { ...body, is_archived: form.isArchived },
         });
         if (Number.isFinite(order) && order !== Number(account.sort_order)) {

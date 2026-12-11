@@ -271,3 +271,6 @@ export async function DELETE(
   await db.delete(schema.transactions).where(eq(schema.transactions.id, id));
   return new NextResponse(null, { status: 204 });
 }
+
+/** PATCH is the same partial update; PUT stays for one release (as with recurring rules). */
+export const PATCH = PUT;

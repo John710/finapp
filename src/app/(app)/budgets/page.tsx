@@ -264,7 +264,7 @@ function BudgetFormModal({
 
     try {
       if (budget) {
-        await api(`/budgets/${budget.id}`, { method: "PUT", body });
+        await api(`/budgets/${budget.id}`, { method: "PATCH", body });
       } else {
         await api("/budgets", { method: "POST", body });
       }

@@ -306,7 +306,7 @@ function GoalFormModal({
 
     try {
       if (goal) {
-        await api(`/goals/${goal.id}`, { method: "PUT", body });
+        await api(`/goals/${goal.id}`, { method: "PATCH", body });
       } else {
         await api("/goals", { method: "POST", body });
       }
@@ -526,7 +526,7 @@ export default function GoalsPage() {
 
   async function restore(goal: Goal) {
     try {
-      await api(`/goals/${goal.id}`, { method: "PUT", body: { archived: false } });
+      await api(`/goals/${goal.id}`, { method: "PATCH", body: { archived: false } });
       toast.success(t("common.saved"));
       await load();
     } catch (err) {

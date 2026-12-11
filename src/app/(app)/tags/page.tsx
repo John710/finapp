@@ -65,7 +65,7 @@ function TagFormModal({
     try {
       const body = { name: trimmed, color };
       if (tag) {
-        await api(`/tags/${tag.id}`, { method: "PUT", body });
+        await api(`/tags/${tag.id}`, { method: "PATCH", body });
       } else {
         await api("/tags", { method: "POST", body });
       }

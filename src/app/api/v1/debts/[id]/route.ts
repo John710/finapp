@@ -311,3 +311,6 @@ export async function DELETE(
     unmatched_payments: unmatched,
   });
 }
+
+/** PATCH is the same partial update; PUT stays for one release (as with recurring rules). */
+export const PATCH = PUT;
