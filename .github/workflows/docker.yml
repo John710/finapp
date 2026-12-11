@@ -1,9 +1,9 @@
 # Publishes the Docker image to the GitHub Container Registry, as in the other suite projects
 # (HomeHub, Familee, HomeBro).
 #
-# Every push to main and every pull request runs the lint job (backend lint and tests, web
-# tests) and the test job (the image is built, the stack is started and the blackbox API suite
-# runs against it), without publishing anything. Only a non-pull-request run publishes.
+# Every push to main and every pull request runs the test job (typecheck, lint, locale
+# checks and the production build), without publishing anything. Only a non-pull-request
+# run publishes.
 #
 # A push of main publishes the branch image; a version tag (vX.Y.Z, or a beta vX.Y.Z-beta.N)
 # publishes that version, and a stable tag also moves X.Y and latest. The image is built for
@@ -24,7 +24,7 @@ name: docker
 on:
   push:
     branches: [main]
-    tags: ["v*", "[0-9]+.[0-9]+.[0-9]+"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -37,9 +37,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  lint:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     permissions:
       contents: read
@@ -53,72 +53,28 @@ jobs:
         with:
           node-version: 26
           cache: npm
-          cache-dependency-path: |
-            backend/package-lock.json
-            web/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install backend deps
+      - name: Install deps
         run: npm ci
-        working-directory: backend
 
-      - name: Lint backend
-        run: npm run lint
-        working-directory: backend
-
-      - name: Unit tests backend
+      - name: Types, linter and messages
         run: npm test
-        working-directory: backend
 
-      - name: Install web deps
-        run: npm ci
-        working-directory: web
-
-      - name: Test web
-        run: npm test
-        working-directory: web
-
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Build image (amd64)
-        run: docker build -t ghcr.io/john710/finapp:latest .
-
-      - name: Run stack (app + postgres)
-        run: |
-          cat > finapp-ci.env <<'EOF'
-          JWT_SECRET=4f1c9a7e2b8d06e35a1f7c94d2e8b6a03c5f9e1d7b2a84c6e0f3d9b5a7c1e82f
-          ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-          POSTGRES_USER=finapp
-          POSTGRES_PASSWORD=finapp
-          POSTGRES_DB=finapp
-          EOF
-          docker compose --env-file finapp-ci.env up -d --wait
-
-      - name: Blackbox API tests
-        run: docker exec finapp node scripts/blackbox-test.mjs
-
-      - name: Dump server logs
-        if: failure()
-        run: docker logs finapp 2>&1 | tail -120
-
-      - name: Tear down stack
-        if: always()
-        run: docker compose --env-file finapp-ci.env down -v
+      # The build reads the env schema at import time; placeholder secrets are enough here
+      # (the real ones come from the deployment, never from CI).
+      - name: The production build
+        run: npm run build
+        env:
+          BETTER_AUTH_SECRET: ci-build-placeholder-not-a-real-secret
+          ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
 
   # One build per architecture, each on a runner of that architecture. The digest of a build is
   # handed to the merge job through an artifact: a manifest list cannot be made from a tag that
-  # does not exist yet. A pull request publishes nothing - the test job already builds the image
-  # and runs the blackbox suite against it.
+  # does not exist yet. A pull request publishes nothing - the test job already ran the checks
+  # and the production build against it.
   image:
-    needs: [lint, test]
+    needs: test
     if: github.event_name != 'pull_request'
     permissions:
       contents: read

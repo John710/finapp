@@ -13,25 +13,13 @@ updates:
           - "*"
 
   - package-ecosystem: npm
-    directory: /backend
+    directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: "chore(deps)"
     groups:
-      backend-minor-patch:
-        update-types:
-          - minor
-          - patch
-
-  - package-ecosystem: npm
-    directory: /web
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      web-minor-patch:
+      minor-patch:
         update-types:
           - minor
           - patch
