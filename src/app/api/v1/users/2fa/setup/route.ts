@@ -13,7 +13,7 @@ import {
 } from "@/lib/auth-session";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 
-/** Starts TOTP enrollment: returns the secret, otpauth URL and QR image. */
+/** Starts TOTP enrollment: returns the secret, otpauth URL, QR image and one-time backup codes. */
 export async function POST(request: NextRequest) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
@@ -44,7 +44,12 @@ export async function POST(request: NextRequest) {
   const otpauthUrl = enabled.totpURI ?? "";
   const secret = decodeURIComponent(otpauthUrl.match(/secret=([^&]+)/)?.[1] ?? "");
   const qr = await QRCode.toDataURL(otpauthUrl);
-  const response = NextResponse.json({ secret, otpauth_url: otpauthUrl, qr });
+  const response = NextResponse.json({
+    secret,
+    otpauth_url: otpauthUrl,
+    qr,
+    backup_codes: enabled.backupCodes ?? [],
+  });
   forwardCookies(response, headers);
   return response;
 }

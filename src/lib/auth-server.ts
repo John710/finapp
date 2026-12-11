@@ -4,25 +4,81 @@
  *
  * Choices that keep the suite's existing data model intact:
  * - Logins are usernames, not emails: the username plugin signs in with the
- *   account's `username` (backfilled from the legacy `login` column), while
- *   the synthetic `email` better-auth requires is never shown or used for
- *   mail — there is no mail in FinApp.
+ *   account's `username`, while the synthetic `email` better-auth requires
+ *   is never shown or used for mail — there is no mail in FinApp.
  * - Ids stay numeric: `generateId: "serial"` lets the database generate the
  *   integer ids every foreign key already uses; better-auth hands them back
  *   as strings, callers convert with Number().
  * - Passwords stay bcrypt: the custom hash/verify means hashes recorded by
  *   the previous custom auth (copied into `account.password` by migration
  *   0001) keep verifying, and new passwords hash the same way.
+ * - No public registration, on every creation path: the create-user hook is
+ *   the single choke point (the first user becomes the administrator, later
+ *   accounts need an invite — presented by the invite flow as a header, by
+ *   OIDC as a cookie set by the start route), so an OAuth callback cannot
+ *   mint an account invite-free. Internal server-side creation (setup,
+ *   admin-created users) marks itself with a header only our code sets.
  */
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { twoFactor, username } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { APIError } from "better-auth/api";
+import { genericOAuth, twoFactor, username } from "better-auth/plugins";
+import { count, eq } from "drizzle-orm";
 import { db, dialect } from "./db/index.ts";
 import { dialectSchema, schema } from "./db/schema.ts";
-import { env } from "./env.ts";
+import { env, oidcEnabled, oidcProviderName } from "./env.ts";
+import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
+import { consumeInvite, usableInvite } from "./server/invites.ts";
+
+/** The invite code a creation carries: internal header first, then the OIDC invite cookie. */
+function inviteCodeFromHeaders(headers: Headers | undefined): string | null {
+  const header = headers?.get("x-finapp-invite")?.trim();
+  if (header) return header;
+  const cookie = headers?.get("cookie") ?? "";
+  const match = cookie.match(/(?:^|;\s*)finapp_oidc_invite=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET } = env;
+
+const oidcPlugin =
+  oidcEnabled && OIDC_ISSUER && OIDC_CLIENT_ID && OIDC_CLIENT_SECRET
+    ? genericOAuth({
+        config: [
+          {
+            providerId: "oidc",
+            name: oidcProviderName,
+            // OIDC_ISSUER is the provider's base issuer URL; better-auth wants
+            // the discovery document URL, derived in lib/oidc.ts. The callback
+            // to register at the provider is `<BETTER_AUTH_URL>/api/auth/callback/oidc`.
+            discoveryUrl: oidcDiscoveryUrl(OIDC_ISSUER),
+            clientId: OIDC_CLIENT_ID,
+            clientSecret: OIDC_CLIENT_SECRET,
+            scopes: ["openid", "profile", "email"],
+            // Providers vary in which profile claims they send; the user name
+            // is mandatory locally, and a username claim becomes the login.
+            mapProfileToUser: (profile) => {
+              const name = oidcProfileName(profile);
+              const preferred =
+                typeof profile.preferred_username === "string" && profile.preferred_username.trim()
+                  ? profile.preferred_username.trim()
+                  : undefined;
+              return {
+                ...(name ? { name } : {}),
+                ...(preferred ? { username: preferred } : {}),
+              };
+            },
+          },
+        ],
+      })
+    : undefined;
 
 export function createAuth() {
   const secret = env.BETTER_AUTH_SECRET;
@@ -47,7 +103,62 @@ export function createAuth() {
           bcrypt.compare(password, hash),
       },
     },
-    plugins: [username(), twoFactor({ issuer: "FinApp" })],
+    account: {
+      accountLinking: {
+        enabled: true,
+        // Local accounts carry synthetic, unverified emails, so requiring
+        // local verification would block every OIDC sign-in. Implicit
+        // linking instead trusts the provider's `email_verified` claim
+        // alone (better-auth does not accept an unverified provider email
+        // for an untrusted provider). Weaker "trusted provider" linking
+        // for "oidc" is deliberately not enabled.
+        requireLocalEmailVerified: false,
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (userRecord, ctx) => {
+            const headers = ctx?.headers;
+            // Internal creation (setup handled by the count below, admin-created
+            // users): our own server code marks it; external requests cannot
+            // set this header on calls our code makes.
+            if (headers?.get("x-finapp-internal")) {
+              return { data: userRecord };
+            }
+            const [{ value: userCount }] = await db.select({ value: count() }).from(schema.users);
+            if (userCount === 0) {
+              return { data: { ...userRecord, role: "admin" } };
+            }
+            const code = inviteCodeFromHeaders(headers);
+            const inv = code ? await usableInvite(code) : null;
+            // The single choke point for account creation (see the header
+            // note): without an invite the OAuth callback would mint an
+            // account for anyone the provider lets in.
+            if (!canCreateAccount(userCount, inv?.role ?? null) || !inv) {
+              throw APIError.from("FORBIDDEN", {
+                code: "REGISTRATION_CLOSED",
+                message: "Registration is closed: an invitation is required",
+              });
+            }
+            if (!(await consumeInvite(inv.id))) {
+              throw APIError.from("FORBIDDEN", {
+                code: "REGISTRATION_CLOSED",
+                message: "Registration is closed: an invitation is required",
+              });
+            }
+            return { data: { ...userRecord, role: inv.role === "admin" ? "admin" : "user" } };
+          },
+        },
+      },
+    },
+    plugins: [
+      username(),
+      // allowPasswordless lets an OIDC-only account (no local password)
+      // manage 2FA; OIDC sign-ins themselves rely on the provider's login.
+      twoFactor({ issuer: "FinApp", allowPasswordless: true }),
+      ...(oidcPlugin ? [oidcPlugin] : []),
+    ],
     session: {
       // The old refresh cookie lived 30 days; keep the same reach.
       expiresIn: 60 * 60 * 24 * 30,
@@ -60,6 +171,14 @@ export function createAuth() {
     },
     user: {
       modelName: "users",
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "user",
+          input: false,
+        },
+      },
     },
     advanced: {
       database: {
@@ -78,13 +197,21 @@ export type Auth = ReturnType<typeof createAuth>;
  * `users.username`): a random synthetic email (never displayed, never used
  * for mail), plus language/role when given. Returns the numeric user id.
  * Throws better-auth's APIError on a duplicate username.
+ *
+ * `inviteCode` presents the invitation the create-user hook consumes;
+ * `internalCreate` marks admin-created accounts (the hook lets them pass).
  */
 export async function createUserAccount(input: {
   login: string;
   password: string;
   language?: string;
   role?: string;
+  inviteCode?: string;
+  internalCreate?: boolean;
 }): Promise<number> {
+  const headers = new Headers();
+  if (input.inviteCode) headers.set("x-finapp-invite", input.inviteCode);
+  if (input.internalCreate) headers.set("x-finapp-internal", "admin-create");
   const created = await auth.api.signUpEmail({
     body: {
       name: input.login,
@@ -92,14 +219,14 @@ export async function createUserAccount(input: {
       username: input.login,
       password: input.password,
     },
+    headers,
   });
   const userId = Number(created.user.id);
-  await db
-    .update(schema.users)
-    .set({
-      ...(input.language ? { language: input.language } : {}),
-      ...(input.role ? { role: input.role } : {}),
-    })
-    .where(eq(schema.users.id, userId));
+  const patch: Partial<typeof schema.users.$inferInsert> = {};
+  if (input.language) patch.language = input.language;
+  if (input.role) patch.role = input.role;
+  if (Object.keys(patch).length > 0) {
+    await db.update(schema.users).set(patch).where(eq(schema.users.id, userId));
+  }
   return userId;
 }

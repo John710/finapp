@@ -77,18 +77,38 @@ export async function POST(request: NextRequest) {
       return challenge;
     }
     let verified: { response: { user: { id: string } }; headers: Headers };
+    const verifyHeaders = new Headers({
+      cookie: mergeCookieHeader(request, signIn.headers),
+    });
     try {
       verified = (await auth.api.verifyTOTP({
         body: { code },
-        headers: new Headers({ cookie: mergeCookieHeader(request, signIn.headers) }),
+        headers: verifyHeaders,
         returnHeaders: true,
       })) as unknown as typeof verified;
     } catch (err) {
       if (!isApiStatus(err, 401) && !isApiStatus(err, 400) && !isApiStatus(err, 403)) throw err;
-      return NextResponse.json(
-        { ...errorBody("auth.invalid_totp_code", {}, lang), totp_required: true },
-        { status: 401 },
-      );
+      // A backup code is not a TOTP code: the plugin verifies those on its
+      // own endpoint. Fall back to it before refusing the sign-in.
+      try {
+        verified = (await auth.api.verifyBackupCode({
+          body: { code },
+          headers: verifyHeaders,
+          returnHeaders: true,
+        })) as unknown as typeof verified;
+      } catch (backupErr) {
+        if (
+          !isApiStatus(backupErr, 401) &&
+          !isApiStatus(backupErr, 400) &&
+          !isApiStatus(backupErr, 403)
+        ) {
+          throw backupErr;
+        }
+        return NextResponse.json(
+          { ...errorBody("auth.invalid_totp_code", {}, lang), totp_required: true },
+          { status: 401 },
+        );
+      }
     }
     userId = Number(verified.response.user.id);
     const user = await getUserRow(userId);

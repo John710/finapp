@@ -47,6 +47,7 @@
     "go_to_login": "Sign in",
     "totp_code": "2FA code",
     "totp_required": "Enter the 2FA code to sign in",
+    "oidc_sign_in": "Sign in with {provider}",
     "user_already_exists": "User already exists",
     "registration_closed": "Registration is closed: this instance already has an owner",
     "setup_done": "This instance is already set up",
@@ -565,6 +566,15 @@
     "save_form": "Save form",
     "new_transaction": "New transaction"
   },
+  "profile": {
+    "title": "Profile",
+    "linked_title": "Linked account",
+    "linked_oidc": "Sign-in with {provider} is linked",
+    "linked_none": "No external account is linked",
+    "linked_oidc_off": "OIDC sign-in is not configured on this instance",
+    "linked_unlink": "Unlink",
+    "linked_unlink_confirm": "Unlink the external account? Afterwards you will sign in with your password."
+  },
   "settings": {
     "title": "Settings",
     "profile_title": "Profile",
@@ -678,6 +688,9 @@
     "totp_setup": "Start setup",
     "totp_enable": "Confirm",
     "totp_disable": "Disable 2FA",
+    "totp_backup_title": "Backup codes",
+    "totp_backup_desc": "One-time codes to sign in when your authenticator is unavailable. Shown once — store them safely.",
+    "totp_backup_regenerate": "Regenerate backup codes",
     "totp_enabled_success": "Two-factor authentication enabled",
     "totp_disabled_success": "Two-factor authentication disabled",
     "tokens_title": "API tokens",
@@ -956,6 +969,8 @@
     "unauthorized": "Unauthorized",
     "invalid_token": "Invalid token",
     "not_allowed": "You do not have permission to modify this item",
+    "oidc_not_configured": "OIDC sign-in is not configured on this instance",
+    "oidc_start_failed": "Could not start OIDC sign-in",
     "invite_invalid": "The invitation is invalid or has expired",
     "invite_used": "This invitation has already been used",
     "invite_not_found": "Invitation not found",

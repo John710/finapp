@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
       login: body.login,
       password: body.password,
       role: body.role || "user",
+      internalCreate: true,
     });
     const rows = await db
       .select({

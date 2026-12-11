@@ -22,6 +22,44 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default("file:./data/finapp.db"),
   BETTER_AUTH_SECRET: z.string().optional(),
   BETTER_AUTH_URL: z.string().optional(),
+  // The issuer base URL of the identity provider; the discovery document URL
+  // is derived from it (lib/oidc.ts). All three OIDC values are set together
+  // or not at all — checked below, so a half-configured provider fails loudly
+  // instead of silently leaving the sign-in button missing.
+  OIDC_ISSUER: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined)
+    .refine(
+      (v) => {
+        if (!v) return true;
+        try {
+          const url = new URL(v);
+          return url.protocol === "http:" || url.protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { message: "OIDC_ISSUER must be an http(s) URL" },
+    ),
+  OIDC_CLIENT_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  OIDC_CLIENT_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  // Button label on the sign-in screens; the issuer settings above decide
+  // whether the button exists at all.
+  OIDC_PROVIDER_NAME: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
   DEFAULT_LANG: z.string().optional(),
   ENCRYPTION_KEY: z.string().optional(),
   COINGECKO_API_KEY: z.string().optional(),
@@ -56,3 +94,19 @@ export const env: Env = parsed.data;
 export const allowedHosts: string[] = env.ALLOWED_HOSTS.split(",")
   .map((h) => h.trim().toLowerCase())
   .filter(Boolean);
+
+/** OIDC is on only when the whole trio is set; a partial set is a misconfiguration. */
+const oidcSetCount = [env.OIDC_ISSUER, env.OIDC_CLIENT_ID, env.OIDC_CLIENT_SECRET].filter(
+  Boolean,
+).length;
+if (oidcSetCount !== 0 && oidcSetCount !== 3) {
+  throw new Error(
+    "[env] OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET must be set together (or none)",
+  );
+}
+
+/** Whether the identity provider sign-in is configured. */
+export const oidcEnabled = oidcSetCount === 3;
+
+/** The provider name shown on the OIDC button. */
+export const oidcProviderName = env.OIDC_PROVIDER_NAME ?? "OIDC";

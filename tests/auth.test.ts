@@ -110,3 +110,45 @@ describe("migrated legacy accounts (migration 0001 shape)", () => {
     assert.equal(Number(lowered.response.user.id), user.id);
   });
 });
+
+describe("registration choke (databaseHooks)", () => {
+  it("refuses a later account without an invite", async () => {
+    await assert.rejects(
+      createUserAccount({ login: "gatecrash", password: "gatecrash-password-1" }),
+      (err: unknown) => {
+        const e = err as { statusCode?: number; status?: number | string };
+        return e.statusCode === 403 || e.status === 403 || e.status === "FORBIDDEN";
+      },
+    );
+  });
+
+  it("lets an invite through exactly once and consumes it", async () => {
+    const code = "invite-code-for-tests";
+    const expiresAt = new Date(Date.now() + 86400000).toISOString().slice(0, 19).replace("T", " ");
+    await db.insert(schema.invites).values({ code, role: "user", expiresAt });
+    const id = await createUserAccount({
+      login: "invited",
+      password: "invited-password-123",
+      inviteCode: code,
+    });
+    assert.ok(id > 0);
+    const [invite] = await db.select().from(schema.invites);
+    assert.ok(invite?.usedAt, "invite is marked taken by the hook");
+    await assert.rejects(
+      createUserAccount({
+        login: "seconduse",
+        password: "seconduse-password-1",
+        inviteCode: code,
+      }),
+    );
+  });
+
+  it("lets internal creation (admin-created users) through", async () => {
+    const id = await createUserAccount({
+      login: "adminmade",
+      password: "adminmade-password-1",
+      internalCreate: true,
+    });
+    assert.ok(id > 0);
+  });
+});

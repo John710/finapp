@@ -1,12 +1,8 @@
-import { eq, isNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { createUserAccount } from "@/lib/auth-server";
-import { isApiStatus, jsonError, storageNow } from "@/lib/auth-session";
+import { isApiStatus, jsonError } from "@/lib/auth-session";
 import { passwordTooLong } from "@/lib/credentials";
-import { updateReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
@@ -28,9 +24,12 @@ interface AcceptInviteBody {
 
 /**
  * POST /api/v1/invite/:code — public: the account is created here; signing in
- * happens afterwards with the usual form. The invite code is then taken
- * atomically: two people cannot share one link. Losing that race removes the
- * just-created account again (its sessions/accounts cascade with the user row).
+ * happens afterwards with the usual form. The code is presented to the
+ * create-user hook (see auth-server.ts), which takes it atomically before
+ * inserting: two people cannot share one link, and if the race is lost the
+ * refusal surfaces here as invite_used. (If account creation then fails for
+ * another reason — say a taken login — the invite stays consumed; the link
+ * was spent on the attempt.)
  */
 export async function POST(
   request: NextRequest,
@@ -51,31 +50,23 @@ export async function POST(
   const invite = await usableInvite((await params).code);
   if (!invite) return jsonError("errors.invite_invalid", lang, 404);
 
-  let userId: number;
   try {
-    userId = await createUserAccount({
+    await createUserAccount({
       login: body.login,
       password: body.password,
       language: lang,
       role: invite.role === "admin" ? "admin" : "user",
+      inviteCode: (await params).code,
     });
   } catch (err) {
     if (isApiStatus(err, 409) || isApiStatus(err, 422)) {
       return jsonError("errors.login_taken", lang, 409);
     }
+    if (isApiStatus(err, 403)) {
+      return jsonError("errors.invite_used", lang, 409);
+    }
     throw err;
   }
 
-  const marked = await updateReturning(
-    schema.invites,
-    schema.invites.id,
-    invite.id,
-    { usedAt: storageNow(), usedBy: userId },
-    isNull(schema.invites.usedAt),
-  );
-  if (!marked) {
-    await db.delete(schema.users).where(eq(schema.users.id, userId));
-    return jsonError("errors.invite_used", lang, 409);
-  }
   return NextResponse.json({ success: true });
 }
