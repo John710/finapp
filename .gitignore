@@ -11,9 +11,12 @@
 # Build
 dist
 **/dist
-web/.next
-web/out
+.next
+out
 backend/public
+
+# Runtime data (sqlite file and generated secrets)
+data/
 
 # OS
 .DS_Store
