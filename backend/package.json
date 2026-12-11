@@ -28,6 +28,7 @@
     "@fastify/rate-limit": "11.3.0",
     "@fastify/static": "11.0.0",
     "bcryptjs": "3.0.3",
+    "better-auth": "1.7.30",
     "better-sqlite3": "13.2.0",
     "currency-codes": "2.2.0",
     "decimal.js": "10.6.0",
