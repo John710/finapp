@@ -2,9 +2,10 @@ import fp from 'fastify-plugin'
 import jwt from 'jsonwebtoken'
 import crypto from 'node:crypto'
 import { t } from '../services/i18n.js'
+import { env } from '../services/env.js'
 
-const JWT_ACCESS_TTL = process.env.JWT_ACCESS_TTL || '15m'
-const JWT_REFRESH_TTL = process.env.JWT_REFRESH_TTL || '30d'
+const JWT_ACCESS_TTL = env.JWT_ACCESS_TTL
+const JWT_REFRESH_TTL = env.JWT_REFRESH_TTL
 // Only the algorithm we sign with is accepted on verify.
 const JWT_ALGORITHMS = ['HS256']
 
@@ -30,7 +31,7 @@ export function jwtSecretProblem(secret) {
   return null
 }
 
-const JWT_SECRET = process.env.JWT_SECRET
+const JWT_SECRET = env.JWT_SECRET
 const secretProblem = jwtSecretProblem(JWT_SECRET)
 if (secretProblem) {
   throw new Error(secretProblem)
@@ -165,7 +166,7 @@ async function authPlugin(fastify, opts) {
     }
 
     if (viaApiToken && apiTokenForbidden(request.method, request.routeOptions?.url)) {
-      const lang = user.language || process.env.DEFAULT_LANG || 'en'
+      const lang = user.language || env.DEFAULT_LANG || 'en'
       return reply.code(403).send({ error: t('errors.api_token_forbidden', {}, lang) })
     }
 

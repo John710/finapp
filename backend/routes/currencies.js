@@ -1,5 +1,6 @@
 import fiatCurrencies from '../data/fiatCurrencies.json' with { type: 'json' }
 import { decrypt } from '../services/crypto.js'
+import { env } from '../services/env.js'
 import { t, getUserLang } from '../services/i18n.js'
 
 let cryptoListCache = null
@@ -136,7 +137,7 @@ async function updateExchangeRates(fastify, userId, { allUsers = false } = {}) {
   }
 
   const userRes = await fastify.db.query('SELECT coingecko_api_key FROM users WHERE id = $1', [userId])
-  const apiKey = decrypt(userRes.rows[0]?.coingecko_api_key) || process.env.COINGECKO_API_KEY
+  const apiKey = decrypt(userRes.rows[0]?.coingecko_api_key) || env.COINGECKO_API_KEY
 
   // Fetch crypto symbols actually used by the accounts, fallback to top list.
   // A manual refresh is scoped by user_id; the daily job prices every user's.
@@ -243,7 +244,7 @@ async function currencyRoutes(fastify, opts) {
       return cryptoListCache
     }
     try {
-      let apiKey = process.env.COINGECKO_API_KEY
+      let apiKey = env.COINGECKO_API_KEY
       if (request.user?.userId) {
         try {
           const userRes = await fastify.db.query('SELECT coingecko_api_key FROM users WHERE id = $1', [request.user.userId])

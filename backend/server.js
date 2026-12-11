@@ -43,23 +43,24 @@ import { notify } from './services/notify.js'
 import { t, getUserLang, getReqLang } from './services/i18n.js'
 import multipart from '@fastify/multipart'
 import { validateEncryptionKey } from './services/crypto.js'
+import { env } from './services/env.js'
 
 // Fail fast if encryption key is missing or invalid
 validateEncryptionKey()
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const PORT = parseInt(process.env.PORT || '6253', 10)
-const NODE_ENV = process.env.NODE_ENV || 'development'
+const PORT = env.PORT
+const NODE_ENV = env.NODE_ENV
 const isProduction = NODE_ENV === 'production'
 
-const trustedProxies = process.env.TRUSTED_PROXIES
-  ? process.env.TRUSTED_PROXIES.split(',').map(s => s.trim())
+const trustedProxies = env.TRUSTED_PROXIES
+  ? env.TRUSTED_PROXIES.split(',').map(s => s.trim())
   : false
 
 async function start() {
   const app = Fastify({
     logger: {
-      level: process.env.LOG_LEVEL || (isProduction ? 'info' : 'debug')
+      level: env.LOG_LEVEL || (isProduction ? 'info' : 'debug')
     },
     trustProxy: trustedProxies,
     disableRequestLogging: true
@@ -155,7 +156,7 @@ async function start() {
   await app.register(cookie)
 
   // CORS (conditional)
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
+  const allowedOrigins = env.ALLOWED_ORIGINS
   if (allowedOrigins) {
     await app.register(cors, {
       origin: allowedOrigins.split(',').map(s => s.trim()),

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { t } from '../services/i18n.js'
 import { passwordTooLong } from '../services/credentials.js'
+import { env } from '../services/env.js'
 
 // The first run: the instance has no account yet, so the person in front of it creates the
 // administrator. Registration is never open afterwards — everybody else joins through an invite
@@ -26,7 +27,7 @@ async function setupRoutes(fastify) {
     },
     async (request, reply) => {
       const { login, password, language } = request.body
-      const lang = language || process.env.DEFAULT_LANG || 'en'
+      const lang = language || env.DEFAULT_LANG || 'en'
       if (passwordTooLong(password)) {
         reply.code(400)
         return { error: t('auth.password_too_long', {}, lang) }

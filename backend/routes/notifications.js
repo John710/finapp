@@ -2,6 +2,7 @@ import { generateVAPIDKeys, sendNotification } from 'web-push'
 import pLimit from 'p-limit'
 import { t, getUserLang } from '../services/i18n.js'
 import { encrypt, decrypt, isEncrypted } from '../services/crypto.js'
+import { env } from '../services/env.js'
 
 export default async function (fastify, opts) {
   fastify.decorate('pushLimit', pLimit(5))
@@ -346,7 +347,7 @@ export async function sendPushToAll(fastify, userId, payload) {
   fastify.log.info({ userId, subscriptions: rows.length }, 'Sending push notifications')
 
   let sent = 0, failed = 0
-  const PUSH_TIMEOUT = parseInt(process.env.PUSH_SEND_TIMEOUT || '10000', 10)
+  const PUSH_TIMEOUT = env.PUSH_SEND_TIMEOUT
   await Promise.all(rows.map(sub => fastify.pushLimit(async () => {
     let timer = null
     try {

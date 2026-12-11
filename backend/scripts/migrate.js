@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import { env as appEnv } from '../services/env.js'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,9 +11,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // PGSSLMODE so migrations reach a TLS-only database the same way the app does,
 // unless the URL or the environment already chose an SSL mode explicitly.
 const env = { ...process.env }
-const urlSetsSslMode = /[?&]sslmode=/i.test(process.env.DATABASE_URL || '')
-if (process.env.DATABASE_SSL === 'true' && !urlSetsSslMode && !env.PGSSLMODE) {
-  env.PGSSLMODE = process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false' ? 'no-verify' : 'require'
+const urlSetsSslMode = /[?&]sslmode=/i.test(appEnv.DATABASE_URL || '')
+if (appEnv.DATABASE_SSL && !urlSetsSslMode && !env.PGSSLMODE) {
+  env.PGSSLMODE = appEnv.DATABASE_SSL_REJECT_UNAUTHORIZED === 'false' ? 'no-verify' : 'require'
 }
 
 const result = spawnSync(

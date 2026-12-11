@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { decrypt } from '../services/crypto.js'
 import { isPrivateTarget, parseAllowedHosts } from '../services/network.js'
+import { env } from '../services/env.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -14,9 +15,9 @@ const execFileAsync = promisify(execFile)
 export function blockPrivateTargets(value) {
   return !['0', 'false', 'no', 'off'].includes(String(value ?? '').trim().toLowerCase())
 }
-const BLOCK_PRIVATE_TARGETS = blockPrivateTargets(process.env.SHOUTRRR_BLOCK_PRIVATE_TARGETS)
+const BLOCK_PRIVATE_TARGETS = blockPrivateTargets(env.SHOUTRRR_BLOCK_PRIVATE_TARGETS)
 // Hosts exempt from the guard, e.g. a self-hosted Gotify behind split-horizon DNS
-const ALLOWED_HOSTS = parseAllowedHosts(process.env.SHOUTRRR_ALLOWED_HOSTS)
+const ALLOWED_HOSTS = parseAllowedHosts(env.SHOUTRRR_ALLOWED_HOSTS)
 
 // Errors from this plugin can surface in API responses; never include the full
 // URL — Shoutrrr URLs embed bot tokens and API keys in userinfo/query.

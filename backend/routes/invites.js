@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import crypto from 'node:crypto'
 import { passwordTooLong } from '../services/credentials.js'
 import { getUserLang, t } from '../services/i18n.js'
+import { env } from '../services/env.js'
 
 // Invitations, as in HomeHub and Familee: there is no public sign-up. The administrator hands out a
 // link (`/invite?code=...`), and the person behind it creates their own account. The code is random,
@@ -141,7 +142,7 @@ async function inviteRoutes(fastify) {
     },
     async (request, reply) => {
       const { login, password, language } = request.body
-      const lang = language || process.env.DEFAULT_LANG || 'en'
+      const lang = language || env.DEFAULT_LANG || 'en'
       if (passwordTooLong(password)) {
         reply.code(400)
         return { error: t('auth.password_too_long', {}, lang) }

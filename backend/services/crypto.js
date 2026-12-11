@@ -1,10 +1,11 @@
 import crypto from 'node:crypto'
+import { env } from './env.js'
 
 const ALGO = 'aes-256-gcm'
 const AUTH_TAG_LENGTH = 16
 
 export function validateEncryptionKey() {
-  const key = process.env.ENCRYPTION_KEY
+  const key = env.ENCRYPTION_KEY
   if (!key) {
     throw new Error('ENCRYPTION_KEY is not set')
   }
@@ -15,7 +16,7 @@ export function validateEncryptionKey() {
 
 function getKey() {
   validateEncryptionKey()
-  return Buffer.from(process.env.ENCRYPTION_KEY, 'hex')
+  return Buffer.from(env.ENCRYPTION_KEY, 'hex')
 }
 
 export function encrypt(text) {

@@ -5,6 +5,7 @@ import QRCode from 'qrcode'
 import { notify, checkDuplicateNotification } from '../services/notify.js'
 import { t, getUserLang, getReqLang } from '../services/i18n.js'
 import { encrypt, decrypt } from '../services/crypto.js'
+import { env } from '../services/env.js'
 import { passwordTooLong, revokeUserCredentials } from '../services/credentials.js'
 
 // otplib v13 (verified against current docs via Context7): the OTP class with
@@ -155,7 +156,7 @@ async function authRoutes(fastify, opts) {
     )
     const locked = Boolean(rows[0]?.locked)
     fastify.log.warn({ userId: user.id, ip, reason: locked ? 'totp_locked' : 'invalid_totp' }, 'Second factor rejected')
-    notifyInBackground(user.id, user.language || process.env.DEFAULT_LANG || 'en', {
+    notifyInBackground(user.id, user.language || env.DEFAULT_LANG || 'en', {
       entityId: `totp:${user.login}`,
       titleKey: 'notifications.totp_failed',
       bodyKey: 'notifications.totp_failed_body',

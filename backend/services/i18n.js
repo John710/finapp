@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { env } from './env.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const localesDir = join(__dirname, '..', 'locales')
@@ -49,19 +50,23 @@ export function t(key, params = {}, lang = BASE_LANG) {
 export async function getUserLang(db, userId) {
   try {
     const { rows } = await db.query('SELECT language FROM users WHERE id = $1', [userId])
-    return rows[0]?.language || process.env.DEFAULT_LANG || 'en'
+    return rows[0]?.language || env.DEFAULT_LANG || 'en'
   } catch {
-    return process.env.DEFAULT_LANG || 'en'
+    return env.DEFAULT_LANG || 'en'
   }
 }
 
 export function getReqLang(request) {
   return request.body?.language
     || request.headers['accept-language']?.split(',')[0]?.slice(0, 2)
-    || process.env.DEFAULT_LANG
+    || env.DEFAULT_LANG
     || 'en'
 }
 
+/** The languages this build ships, discovered from the catalogues on disk (as the web app does). */
 export function getSupportedLocales() {
-  return ['ru', 'en']
+  return readdirSync(localesDir)
+    .filter(file => file.endsWith('.json'))
+    .map(file => file.slice(0, -'.json'.length))
+    .sort()
 }

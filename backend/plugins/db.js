@@ -1,5 +1,6 @@
 import fp from 'fastify-plugin'
 import pg from 'pg'
+import { env } from '../services/env.js'
 const { Pool } = pg
 
 // DATE columns are calendar days, not instants. pg's default parser turns them
@@ -21,13 +22,13 @@ export const POOL_OPTIONS = {
 }
 
 async function dbPlugin(fastify, opts) {
-  const enableSsl = process.env.DATABASE_SSL === 'true'
+  const enableSsl = env.DATABASE_SSL
   const ssl = enableSsl
-    ? { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false' }
+    ? { rejectUnauthorized: env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false' }
     : false
 
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: env.DATABASE_URL,
     ssl,
     ...POOL_OPTIONS
   })

@@ -8,7 +8,9 @@
  * good one, and never turns into an error: an instance without internet simply has nothing to say.
  */
 
-const REPOSITORY = process.env.GITHUB_REPOSITORY || 'John710/finapp'
+import { env } from '../services/env.js'
+
+const REPOSITORY = env.GITHUB_REPOSITORY
 
 /** How long a good answer is kept, and how long a failed one. */
 const GOOD_ANSWER_MS = 6 * 60 * 60 * 1000
