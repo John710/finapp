@@ -60,7 +60,7 @@ RUN apk add --no-cache --virtual .build-deps wget \
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/messages ./messages
+COPY --from=build /app/src/locales ./messages
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/src/lib/db/migrations-sqlite ./src/lib/db/migrations-sqlite
 COPY --from=build /app/src/lib/db/migrations-pg ./src/lib/db/migrations-pg

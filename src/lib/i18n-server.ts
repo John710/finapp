@@ -1,14 +1,18 @@
 /**
- * FinApp — server-side messages for API error bodies (the server catalogue
- * in ./messages at the repository root, copied into the image). The lookup
- * and fallback rules are the former backend service's, unchanged.
+ * FinApp — server-side messages for API error bodies, read from the single
+ * catalogue in src/locales (the web catalogue; the image copies it to
+ * ./messages beside the server). The lookup and fallback rules are the
+ * former backend service's, unchanged.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { env } from "./env.ts";
 
 function localesDir(): string {
-  const candidates = [path.join(process.cwd(), "messages")];
+  const candidates = [
+    path.join(process.cwd(), "messages"),
+    path.join(process.cwd(), "src", "locales"),
+  ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
