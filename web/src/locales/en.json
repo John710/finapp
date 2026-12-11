@@ -100,7 +100,8 @@
     "attachments": "Attachments",
     "attachments_empty": "No attachments yet",
     "attachments_upload": "Upload file",
-    "confirm_delete_attachments": "Delete this transaction? Its attachments will be deleted too, and this cannot be undone."
+    "confirm_delete_attachments": "Delete this transaction? Its attachments will be deleted too, and this cannot be undone.",
+    "no_category": "Uncategorized"
   },
   "categories": {
     "title": "Categories",

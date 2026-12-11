@@ -100,7 +100,8 @@
     "attachments": "Вложения",
     "attachments_empty": "Вложений пока нет",
     "attachments_upload": "Загрузить файл",
-    "confirm_delete_attachments": "Удалить транзакцию? Её вложения тоже будут удалены, отменить это нельзя."
+    "confirm_delete_attachments": "Удалить транзакцию? Её вложения тоже будут удалены, отменить это нельзя.",
+    "no_category": "Без категории"
   },
   "categories": {
     "title": "Категории",
