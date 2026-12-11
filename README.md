@@ -54,7 +54,7 @@
 - **Inter-Account Transfers** — convenient transfer tracking
 ### Planning & Analytics
 - **Budgets** — set category limits and track spending
-- **Savings Goals** — create goals and monitor progress
+- **Savings Goals** — goals tracked by an account balance, a debt payoff or typed in manually, with a pace-based projection of the reach date
 - **Debts** — track your debts and get due date reminders
 - **Recurring Transactions** — automate recurring payments and subscriptions
 - **Reports & Charts** — visualize expenses and income by category and period
