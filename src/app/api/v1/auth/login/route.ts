@@ -1,0 +1,106 @@
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth-server";
+import {
+  forwardCookies,
+  getUserRow,
+  isApiStatus,
+  jsonError,
+  mergeCookieHeader,
+  profilePayload,
+} from "@/lib/auth-session";
+import { errorBody, getReqLang } from "@/lib/i18n-server";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
+
+interface LoginBody {
+  login?: string;
+  password?: string;
+  totp_code?: string;
+  language?: string;
+}
+
+/**
+ * POST /api/v1/auth/login {login, password, totp_code?} — the web contract
+ * is unchanged from the custom-JWT era: a 401 with totp_required when a
+ * second factor is due (the retry presents the code in the same call), and
+ * {user} on success. Credentials, sessions and TOTP are better-auth's
+ * (src/lib/auth-server.ts); its cookies are forwarded verbatim.
+ *
+ * TODO(N3): the failed-login security notification returns with the
+ * notifications domain (push/shoutrrr services).
+ */
+export async function POST(request: NextRequest) {
+  const body = (await request.json().catch(() => ({}))) as LoginBody;
+  const lang = getReqLang(request.headers, body.language);
+  const login = body.login ?? "";
+  const password = body.password ?? "";
+
+  if (rateLimited(`login:${clientIp(request.headers)}`)) {
+    return jsonError("errors.too_many_requests", lang, 429);
+  }
+
+  let signIn: {
+    response: { user: { id: string }; twoFactorRedirect?: boolean };
+    headers: Headers;
+  };
+  try {
+    signIn = (await auth.api.signInUsername({
+      body: { username: login, password },
+      returnHeaders: true,
+    })) as unknown as typeof signIn;
+  } catch (err) {
+    if (!isApiStatus(err, 401)) throw err;
+    console.warn(
+      { login, ip: clientIp(request.headers), reason: "invalid_credentials" },
+      "Login failed",
+    );
+    return jsonError("auth.invalid_credentials", lang, 401);
+  }
+
+  const response = signIn.response;
+  let userId: number;
+
+  if (response.twoFactorRedirect) {
+    // Second factor due. Only the verify response's cookies are forwarded
+    // on the code path (the sign-in response's cleared session_token would
+    // shadow the real one for naive clients).
+    const code = body.totp_code;
+    if (!code) {
+      const challenge = NextResponse.json(
+        { ...errorBody("auth.totp_required", {}, lang), totp_required: true },
+        { status: 401 },
+      );
+      forwardCookies(challenge, signIn.headers);
+      return challenge;
+    }
+    let verified: { response: { user: { id: string } }; headers: Headers };
+    try {
+      verified = (await auth.api.verifyTOTP({
+        body: { code },
+        headers: new Headers({ cookie: mergeCookieHeader(request, signIn.headers) }),
+        returnHeaders: true,
+      })) as unknown as typeof verified;
+    } catch (err) {
+      if (!isApiStatus(err, 401) && !isApiStatus(err, 400) && !isApiStatus(err, 403)) throw err;
+      return NextResponse.json(
+        { ...errorBody("auth.invalid_totp_code", {}, lang), totp_required: true },
+        { status: 401 },
+      );
+    }
+    userId = Number(verified.response.user.id);
+    const user = await getUserRow(userId);
+    if (!user) return jsonError("auth.invalid_credentials", lang, 401);
+    const result = NextResponse.json({ user: profilePayload(user) });
+    forwardCookies(result, verified.headers);
+    return result;
+  }
+
+  userId = Number(response.user.id);
+  const user = await getUserRow(userId);
+  if (!user) {
+    return jsonError("auth.invalid_credentials", lang, 401);
+  }
+  const result = NextResponse.json({ user: profilePayload(user) });
+  forwardCookies(result, signIn.headers);
+  return result;
+}
