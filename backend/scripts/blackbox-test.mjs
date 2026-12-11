@@ -1,4 +1,9 @@
 // FinApp post-fix verification suite (runs INSIDE the test container)
+//
+// The expected messages come from the locale files, never from a copy pasted into
+// this script: a wording change or a new language must not break the suite.
+import ru from '../locales/ru.json' with { type: 'json' }
+
 const BASE = 'http://127.0.0.1:6253/api/v1'
 let cookies = { accessToken: null, refreshToken: null }
 let PASS = 0, FAIL = 0; const noop = () => {}
@@ -82,28 +87,28 @@ async function req(method, path, { body, auth = true, rawCookie = null } = {}) {
   // for the @fastify/static v10 reply/ServerResponse signature change)
   const index = await fetch('http://127.0.0.1:6253/', { signal: AbortSignal.timeout(5000) })
   const indexText = await index.text()
-  assert('GET / serves SPA index', index.status === 200 && indexText.includes('<div id="app">'))
+  assert('GET / serves the SPA index', index.status === 200 && indexText.includes('<!DOCTYPE html') && indexText.includes('/_next/'))
   assert('index.html served with no-cache headers', /no-cache|no-store/.test(index.headers.get('cache-control') || ''), index.headers.get('cache-control'))
   const deep = await fetch('http://127.0.0.1:6253/accounts/42', { signal: AbortSignal.timeout(5000) })
   const deepText = await deep.text()
-  assert('SPA fallback for deep routes', deep.status === 200 && deepText.includes('<div id="app">'))
+  assert('SPA fallback for deep routes', deep.status === 200 && deepText.includes('<!DOCTYPE html'))
 }
 
 // ---------- C: setup flow on empty DB ----------
 {
   const before = await req('GET', '/auth/setup-required', { auth: false })
   assert('setup-required=true on empty DB', before.json?.required === true)
-  const reg = await req('POST', '/auth/register', { auth: false, body: { login: 'audit_tester', password: 'testpass123', language: 'en' } })
-  assert('first user registered', reg.status === 200 && reg.json?.success === true, `status=${reg.status}`)
+  const reg = await req('POST', '/setup', { auth: false, body: { login: 'audit_tester', password: 'testpass123', language: 'en' } })
+  assert('first user created by setup', reg.status === 200 && reg.json?.success === true, `status=${reg.status}`)
   const after = await req('GET', '/auth/setup-required', { auth: false })
-  assert('setup-required=false after register', after.json?.required === false)
+  assert('setup-required=false after setup', after.json?.required === false)
 }
 
-// ---------- D: registration closed ----------
+// ---------- D: setup is closed once the instance has an owner ----------
 {
-  const intruder = await req('POST', '/auth/register', { auth: false, body: { login: 'intruder', password: 'testpass123', language: 'ru' } })
-  assert('second register rejected 400', intruder.status === 400)
-  assert('localized registration_closed (ru)', typeof intruder.json?.error === 'string' && intruder.json.error.includes('Регистрация закрыта'), intruder.json?.error)
+  const intruder = await req('POST', '/setup', { auth: false, body: { login: 'intruder', password: 'testpass123', language: 'ru' } })
+  assert('second setup rejected 409', intruder.status === 409)
+  assert('localized setup_done (ru)', intruder.json?.error === ru.auth.setup_done, intruder.json?.error)
 }
 
 // ---------- F: rate limit on login ----------

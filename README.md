@@ -67,7 +67,7 @@
 - **Smart Reminders** — automatic notifications about upcoming due dates, budget limits exceeded, etc.
 - **Calendar Feed (iCal)** — subscribe to your upcoming subscription payments in any calendar app
 ### Import & Export
-- **CSV Import** — import data from other finance apps
+- **Statement Import** — import a bank statement in CSV, OFX, QIF or CAMT.053; the format is recognized from the contents, you review the rows and the duplicates before anything is written, and every import is kept in a log
 - **CSV Export** — save your data for backup purposes
 ### Security & Access
 - **Multi-User Support** — every family member has their own private finances
@@ -353,7 +353,7 @@ finapp/
  
 REST API available at `/api/v1`:
  
-`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/setup` (the first run) · `/invites` and `/invite/:code` (invitation links) · `/admin` (user management, demo data) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/import` · `/export` · `/notifications` · `/config` · `/health` · `/integrations` (a summary for another app of the household, and adding a transaction — authenticated by a personal API token)
+`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/setup` (the first run) · `/invites` and `/invite/:code` (invitation links) · `/admin` (user management, demo data) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (auto-categorization, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` for old clients) · `/export` · `/notifications` · `/config` · `/health` · `/integrations` (a summary for another app of the household, and adding a transaction — authenticated by a personal API token)
  
 ---
  

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import Fastify from 'fastify'
 import multipart from '@fastify/multipart'
-import importRoutes, { parseAmount, parseDate, prepareRows, balanceDeltas } from '../routes/import.js'
-import { buildStubDb, TEST_USER as USER } from './helpers/stub-db.js'
+import importRoutes, { parseAmount, parseDate, prepareRows, balanceDeltas, contentHash } from '../routes/import.js'
+import { buildStubDb, highestPlaceholder, TEST_USER as USER } from './helpers/stub-db.js'
 
 describe('parseAmount', () => {
   const cases = [
@@ -88,7 +88,7 @@ describe('prepareRows', () => {
     ])
     expect(stats.errors).toEqual([])
     expect(prepared).toEqual([
-      { accountId: 3, categoryId: 10, amount: '1234.56', type: 'expense', date: '2026-03-05', note: 'Shop' }
+      { row: 1, accountId: 3, categoryId: 10, amount: '1234.56', type: 'expense', date: '2026-03-05', note: 'Shop' }
     ])
   })
 
@@ -192,10 +192,49 @@ function multipartBody(parts) {
   return Buffer.from(chunks.join(''), 'utf-8')
 }
 
-async function importServer() {
+const OFX = `OFXHEADER:100
+DATA:OFXSGML
+
+<OFX>
+<BANKMSGSRSV1><STMTTRNRS><STMTRS>
+<CURDEF>RUB
+<BANKACCTFROM><ACCTID>40817810099910004312</ACCTID></BANKACCTFROM>
+<BANKTRANLIST>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260305<TRNAMT>-10.00<NAME>SHOP</STMTTRN>
+</BANKTRANLIST>
+</STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>
+`
+
+// A stub ledger that remembers what was inserted, so the duplicate check and the
+// `ON CONFLICT DO NOTHING` behave the way PostgreSQL would.
+async function importServer({ ledger = [] } = {}) {
+  const seen = new Set(ledger)
   const { db, queries } = buildStubDb([
     { match: /FROM accounts/, rows: () => ACCOUNTS },
-    { match: /FROM categories/, rows: () => CATEGORIES }
+    { match: /FROM categories/, rows: () => CATEGORIES },
+    {
+      match: /SELECT dedup_hash FROM transactions/,
+      rows: params => (params[1] ?? []).filter(hash => seen.has(hash)).map(hash => ({ dedup_hash: hash }))
+    },
+    {
+      match: /INSERT INTO accounts/,
+      rows: () => [{ id: 9, name: '40817810099910004312', currency: 'RUB' }]
+    },
+    {
+      match: /INSERT INTO transactions/,
+      rows: (params, sql) => {
+        const count = Math.round(highestPlaceholder(sql) / 9)
+        const inserted = []
+        for (let i = 0; i < count; i += 1) {
+          const hash = params[i * 9 + 8]
+          if (seen.has(hash)) continue
+          seen.add(hash)
+          inserted.push({ id: 1000 + seen.size, dedup_hash: hash })
+        }
+        return inserted
+      }
+    },
+    { match: /INSERT INTO import_log/, rows: [{ id: 42 }] }
   ])
   const app = Fastify()
   app.decorate('db', db)
@@ -210,16 +249,18 @@ async function importServer() {
 const CSV = 'date;amount;category;account;currency\n05.03.2026;-1 234,56;Groceries;Card;RUB\n06.03.2026;-10;Food;Dollars;EUR\n'
 const OPTIONS = previewOnly => JSON.stringify({ profile: 'default', delimiter: ';', dateFormat: 'DD.MM.YYYY', mapping: {}, previewOnly })
 
-function post(app, parts) {
+function post(app, parts, url = '/import/csv') {
   return app.inject({
     method: 'POST',
-    url: '/import/csv',
+    url,
     headers: { 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
     payload: multipartBody(parts)
   })
 }
 
 const writes = queries => queries.filter(q => /^(BEGIN|INSERT|UPDATE|DELETE)/.test(q.sql))
+
+const VALID_HASH = contentHash({ accountId: 3, date: '2026-03-05', amount: '1234.56', type: 'expense', note: null })
 
 describe('POST /import/csv', () => {
   it('previews without writing when the options come after the file', async () => {
@@ -228,6 +269,8 @@ describe('POST /import/csv', () => {
     expect(res.statusCode).toBe(200)
     expect(res.json().headers).toEqual(['date', 'amount', 'category', 'account', 'currency'])
     expect(res.json().preview).toHaveLength(2)
+    // The canonical rows are what the review table shows.
+    expect(res.json().rows[0]).toMatchObject({ date: '2026-03-05', amount: '1234.56', type: 'expense', category: 'Groceries' })
     expect(writes(queries)).toEqual([])
     await app.close()
   })
@@ -257,15 +300,41 @@ describe('POST /import/csv', () => {
     const body = res.json()
     expect(body.total).toBe(2)
     expect(body.stats.created).toBe(1)
+    expect(body.stats.duplicates).toBe(0)
     expect(body.stats.skipped).toBe(0)
     expect(body.stats.uncategorized).toBe(0)
     expect(body.stats.errors).toEqual([{ row: 2, error: expect.stringContaining('EUR') }])
     expect(queries.some(q => /INSERT INTO categories/.test(q.sql))).toBe(false)
     const insert = queries.find(q => /INSERT INTO transactions/.test(q.sql))
-    expect(insert.params).toEqual([USER, 3, 10, '1234.56', 'expense', '2026-03-05', null, null])
+    expect(insert.params).toEqual([USER, 3, 10, '1234.56', 'expense', '2026-03-05', null, null, VALID_HASH])
+    expect(insert.sql).toMatch('ON CONFLICT (user_id, dedup_hash) DO NOTHING')
     const balance = queries.find(q => /UPDATE accounts SET balance/.test(q.sql))
     expect(balance.params).toEqual(['-1234.56', 3, USER])
     expect(queries.some(q => q.sql === 'COMMIT')).toBe(true)
+    // The audit trail of the bulk write.
+    const log = queries.find(q => /INSERT INTO import_log/.test(q.sql))
+    expect(log.params).toEqual([USER, 'csv', 'import.csv', null, 2, 1, 0, 0, 1])
+    expect(body.importId).toBe(42)
+    await app.close()
+  })
+
+  it('writes nothing the second time the same statement is imported', async () => {
+    const { app, queries } = await importServer({ ledger: [VALID_HASH] })
+    const res = await post(app, [{ name: 'file', file: CSV }, { name: 'options', value: OPTIONS(false) }])
+    expect(res.statusCode).toBe(200)
+    expect(res.json().stats.created).toBe(0)
+    expect(res.json().stats.duplicates).toBe(1)
+    expect(queries.some(q => /UPDATE accounts SET balance/.test(q.sql))).toBe(false)
+    await app.close()
+  })
+
+  it('counts the duplicates in the preview before anything is written', async () => {
+    const { app, queries } = await importServer({ ledger: [VALID_HASH] })
+    const res = await post(app, [{ name: 'file', file: CSV }, { name: 'options', value: OPTIONS(true) }])
+    expect(res.statusCode).toBe(200)
+    expect(res.json().duplicates).toBe(1)
+    expect(res.json().valid).toBe(1)
+    expect(writes(queries)).toEqual([])
     await app.close()
   })
 
@@ -274,7 +343,10 @@ describe('POST /import/csv', () => {
     const res = await post(app, [{ name: 'options', value: OPTIONS(false) }, { name: 'file', file: 'date;amount\nnope;1\n' }])
     expect(res.statusCode).toBe(200)
     expect(res.json().stats.errors).toHaveLength(1)
-    expect(writes(queries)).toEqual([])
+    expect(res.json().stats.created).toBe(0)
+    expect(queries.some(q => /INSERT INTO transactions/.test(q.sql))).toBe(false)
+    // A failed import is still logged: the person asked for it.
+    expect(queries.some(q => /INSERT INTO import_log/.test(q.sql))).toBe(true)
     await app.close()
   })
 
@@ -298,6 +370,87 @@ describe('POST /import/csv', () => {
     const { app } = await importServer()
     const res = await post(app, [{ name: 'file', file: CSV }, { name: 'options', value: '{nope' }])
     expect(res.statusCode).toBe(400)
+    await app.close()
+  })
+
+  it('answers 400 for an empty file', async () => {
+    const { app } = await importServer()
+    const res = await post(app, [{ name: 'file', file: '   ' }])
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toMatch(/empty/i)
+    await app.close()
+  })
+})
+
+describe('POST /import/commit with an OFX statement', () => {
+  const ofxOptions = extra => JSON.stringify({ format: 'ofx', ...extra })
+
+  it('previews what the file says about its account without creating it', async () => {
+    const { app, queries } = await importServer()
+    const res = await post(app, [{ name: 'options', value: ofxOptions({}) }, { name: 'file', file: OFX }], '/import/preview')
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body.format).toBe('ofx')
+    expect(body.account).toEqual({ name: '40817810099910004312', currency: 'RUB' })
+    expect(body.willCreateAccount).toEqual({ name: '40817810099910004312', currency: 'RUB' })
+    expect(body.total).toBe(1)
+    expect(body.valid).toBe(1)
+    expect(body.rows[0]).toMatchObject({ date: '2026-03-05', amount: '10', type: 'expense', note: 'SHOP' })
+    expect(queries.some(q => /INSERT INTO accounts/.test(q.sql))).toBe(false)
+    expect(writes(queries)).toEqual([])
+    await app.close()
+  })
+
+  it('creates the account the statement names and writes the rows', async () => {
+    const { app, queries } = await importServer()
+    const res = await post(app, [{ name: 'options', value: ofxOptions({}) }, { name: 'file', file: OFX }], '/import/commit')
+    expect(res.statusCode).toBe(200)
+    expect(res.json().format).toBe('ofx')
+    expect(res.json().stats.created).toBe(1)
+    const account = queries.find(q => /INSERT INTO accounts/.test(q.sql))
+    expect(account.params).toEqual([USER, '40817810099910004312', 'RUB'])
+    const insert = queries.find(q => /INSERT INTO transactions/.test(q.sql))
+    expect(insert.params.slice(0, 8)).toEqual([USER, 9, null, '10', 'expense', '2026-03-05', 'SHOP', null])
+    const log = queries.find(q => /INSERT INTO import_log/.test(q.sql))
+    expect(log.params.slice(0, 4)).toEqual([USER, 'ofx', 'import.csv', 9])
+    await app.close()
+  })
+
+  it('refuses the file when creating the account is not allowed', async () => {
+    const { app, queries } = await importServer()
+    const res = await post(app, [{ name: 'options', value: ofxOptions({ createAccount: false }) }, { name: 'file', file: OFX }], '/import/commit')
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toMatch('40817810099910004312')
+    expect(writes(queries)).toEqual([])
+    await app.close()
+  })
+
+  it('books an OFX statement on the account the person picked', async () => {
+    const { app, queries } = await importServer()
+    const res = await post(app, [{ name: 'options', value: ofxOptions({ accountId: 3 }) }, { name: 'file', file: OFX }], '/import/commit')
+    expect(res.statusCode).toBe(200)
+    expect(queries.some(q => /INSERT INTO accounts/.test(q.sql))).toBe(false)
+    const insert = queries.find(q => /INSERT INTO transactions/.test(q.sql))
+    expect(insert.params[1]).toBe(3)
+    await app.close()
+  })
+
+  it('refuses an account that is not on this instance', async () => {
+    const { app } = await importServer()
+    const res = await post(app, [{ name: 'options', value: ofxOptions({ accountId: 999 }) }, { name: 'file', file: OFX }], '/import/commit')
+    expect(res.statusCode).toBe(400)
+    await app.close()
+  })
+})
+
+describe('GET /import/log', () => {
+  it('lists the imports of the current person', async () => {
+    const { app, queries } = await importServer()
+    const res = await app.inject({ method: 'GET', url: '/import/log' })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual([])
+    const select = queries.find(q => /FROM import_log/.test(q.sql))
+    expect(select.params).toEqual([USER])
     await app.close()
   })
 })

@@ -33,7 +33,7 @@ import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
-import { ImportCsvModal } from "@/components/settings/import-csv-modal";
+import { ImportModal } from "@/components/settings/import-modal";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
@@ -2012,7 +2012,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <ImportCsvModal open={importOpen} onClose={() => setImportOpen(false)} />
+      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       {resetUser && (
         <Modal

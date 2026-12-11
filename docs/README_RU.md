@@ -67,7 +67,7 @@
 - **Напоминания** — автоматические оповещения о приближении сроков долгов, превышении бюджетов и т.д.
 - **Календарь подписок (iCal)** — подпишитесь на свои регулярные платежи в любом календаре
 ### Импорт и экспорт
-- **Импорт из CSV** — переносите данные из других финансовых приложений
+- **Импорт выписки** — загружайте банковскую выписку в CSV, OFX, QIF или CAMT.053; формат определяется по содержимому, перед записью вы видите строки и дубликаты, а каждый импорт попадает в журнал
 - **Экспорт в CSV** — сохраняйте данные для резервного копирования
 ### Безопасность и доступ
 - **Мультипользовательность** — у каждого члена семьи свои личные финансы
@@ -340,7 +340,7 @@ finapp/
  
 REST API доступен по адресу `/api/v1`:
  
-`/auth` · `/users` (профиль, сессии, 2FA, персональные API-токены в `/users/tokens`) · `/admin` (управление пользователями, демо-данные) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ календарная лента `/recurring.ics`, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/import` · `/export` · `/notifications` · `/config` · `/health`
+`/auth` · `/users` (профиль, сессии, 2FA, персональные API-токены в `/users/tokens`) · `/admin` (управление пользователями, демо-данные) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ календарная лента `/recurring.ics`, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (автокатегоризация, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` для старых клиентов) · `/export` · `/notifications` · `/config` · `/health`
  
 ---
  
