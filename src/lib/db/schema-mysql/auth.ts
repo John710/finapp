@@ -2,7 +2,6 @@
 
 import { sql } from "drizzle-orm";
 import {
-  bigint,
   boolean,
   datetime,
   foreignKey,
@@ -39,6 +38,7 @@ export const users = mysqlTable(
     vapidPrivateKey: text("vapid_private_key"),
     vapidSubject: varchar("vapid_subject", { length: 255 }),
     shoutrrrUrl: text("shoutrrr_url"),
+    notificationPrefs: text("notification_prefs"),
     avatar: text(),
     role: varchar({ length: 10 }).default("user").notNull(),
   },

@@ -35,6 +35,7 @@ export const users = sqliteTable(
     vapidPrivateKey: text("vapid_private_key"),
     vapidSubject: text("vapid_subject"),
     shoutrrrUrl: text("shoutrrr_url"),
+    notificationPrefs: text("notification_prefs"),
     avatar: text(),
     role: text().default("user").notNull(),
   },

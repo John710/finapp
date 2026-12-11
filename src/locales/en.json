@@ -586,7 +586,37 @@
     "linked_none": "No external account is linked",
     "linked_oidc_off": "OIDC sign-in is not configured on this instance",
     "linked_unlink": "Unlink",
-    "linked_unlink_confirm": "Unlink the external account? Afterwards you will sign in with your password."
+    "linked_unlink_confirm": "Unlink the external account? Afterwards you will sign in with your password.",
+    "notificationsPrefsTitle": "Notifications",
+    "notificationsPrefsHint": "Choose which events notify you. New sources are on by default.",
+    "notifGroups": {
+      "finances": "Finances",
+      "recurring": "Recurring"
+    },
+    "notifSources": {
+      "budget_warning": "Budget almost exhausted",
+      "budget_exceeded": "Budget exceeded",
+      "goal_reached": "Savings goal reached",
+      "account_overdrawn": "Account overdrawn",
+      "debt_due_soon": "Debt payment due soon",
+      "debt_paid": "Debt fully repaid",
+      "recurring_created": "Recurring transaction booked",
+      "recurring_finished": "Recurring rule finished",
+      "recurring_due_soon": "Recurring payment due soon",
+      "recurring_overdue": "Recurring payment overdue"
+    },
+    "notifHints": {
+      "budget_warning": "When spending in a category passes the warning threshold",
+      "budget_exceeded": "When spending in a category passes its limit",
+      "goal_reached": "When a goal's balance reaches its target",
+      "account_overdrawn": "When an account balance drops below zero",
+      "debt_due_soon": "A reminder before a debt due date",
+      "debt_paid": "When a debt is paid off in full",
+      "recurring_created": "When a recurring rule books its transaction",
+      "recurring_finished": "When a recurring rule runs out of occurrences",
+      "recurring_due_soon": "A reminder before a recurring due date",
+      "recurring_overdue": "When a recurring occurrence stays unpaid past its date"
+    }
   },
   "settings": {
     "title": "Settings",

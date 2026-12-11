@@ -15,6 +15,7 @@ import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useSt
 import { Avatar } from "@/components/avatar";
 import { CurrencyPicker } from "@/components/currency-picker";
 import { FormField } from "@/components/form-field";
+import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonRows } from "@/components/skeleton";
@@ -1244,6 +1245,8 @@ export default function ProfilePage() {
           </div>
         </form>
       </section>
+
+      <NotificationPrefsSection />
     </div>
   );
 }

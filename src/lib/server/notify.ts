@@ -12,6 +12,7 @@ import { insertReturning } from "../db/helpers.ts";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 import { env } from "../env.ts";
+import { isNotificationEnabled, parseNotificationPrefs } from "./notify-types.ts";
 import { sendShoutrrr } from "./shoutrrr.ts";
 
 const pushLimit = pLimit(5);
@@ -178,6 +179,20 @@ export async function notify(
 ): Promise<{ bell: boolean; push: boolean; shoutrrr: boolean }> {
   if (!channels.length) return { bell: false, push: false, shoutrrr: false };
   const result = { bell: false, push: false, shoutrrr: false };
+
+  // The recipient's per-type switches gate every channel (profile settings).
+  try {
+    const [row] = await db
+      .select({ prefs: schema.users.notificationPrefs })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId))
+      .limit(1);
+    if (!isNotificationEnabled(parseNotificationPrefs(row?.prefs), type)) {
+      return result;
+    }
+  } catch (err) {
+    console.warn(err, "Notification prefs check failed");
+  }
 
   try {
     if (channels.includes("bell")) {

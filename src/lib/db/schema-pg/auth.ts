@@ -1,7 +1,6 @@
 /* FinApp - auth tables: users and their tokens/invites (PostgreSQL). The three dialect copies are shape-identical conversions of each other. */
 
 import {
-  bigint,
   boolean,
   foreignKey,
   index,
@@ -39,6 +38,7 @@ export const users = pgTable(
     vapidPrivateKey: text("vapid_private_key"),
     vapidSubject: varchar("vapid_subject", { length: 255 }),
     shoutrrrUrl: text("shoutrrr_url"),
+    notificationPrefs: text("notification_prefs"),
     avatar: text(),
     role: varchar({ length: 10 }).default("user").notNull(),
   },
