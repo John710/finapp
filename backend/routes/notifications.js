@@ -1,4 +1,4 @@
-import webpush from 'web-push'
+import { generateVAPIDKeys, sendNotification } from 'web-push'
 import pLimit from 'p-limit'
 import { t, getUserLang } from '../services/i18n.js'
 import { encrypt, decrypt, isEncrypted } from '../services/crypto.js'
@@ -28,7 +28,7 @@ export default async function (fastify, opts) {
   }, async (request, reply) => {
     const userId = request.user.userId
     const { subject } = request.body
-    const keys = webpush.generateVAPIDKeys()
+    const keys = generateVAPIDKeys()
     const mailtoSubject = `mailto:${subject}`
 
     const client = await fastify.db.connect()
@@ -351,7 +351,7 @@ export async function sendPushToAll(fastify, userId, payload) {
     let timer = null
     try {
       await Promise.race([
-        webpush.sendNotification(
+        sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           payload,
           {
