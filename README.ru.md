@@ -147,8 +147,6 @@ server {
 }
 ```
 
-Если приложение за прокси, укажите в `TRUSTED_PROXIES` IP/подсеть прокси — тогда приложение будет брать реальный IP клиента из `X-Forwarded-For` (используется в rate-limit и охранных уведомлениях).
-
 > ⚠️ **Смените дефолтный `POSTGRES_PASSWORD`** (и `POSTGRES_USER`/`POSTGRES_DB`), если порт PostgreSQL доступен с других машин или контейнер `db` общий. Значения по умолчанию — только для локального использования.
 
 ### Резервные копии
@@ -189,18 +187,12 @@ docker compose pull && docker compose up -d
 | `POSTGRES_DB` | База PostgreSQL (сервис db) | `finapp` |
 | `DATABASE_URL` | Полная строка подключения — только для внешней базы (PostgreSQL/MySQL) или `file:` для SQLite, работающей по умолчанию. Compose собирает строку PostgreSQL из `POSTGRES_*` и задаёт явно в `docker-compose.yml`; меняйте её там (значение из `.env` не пробрасывается) | `file:./data/finapp.db` |
 | `BETTER_AUTH_SECRET` | Секрет для подписи авторизации, не короче 32 символов (`openssl rand -hex 32`). Если не задан, entrypoint сгенерирует его в том данных | — |
-| `JWT_SECRET` | Переходный запасной секрет подписи для деплоев, где он ещё остался; на новых экземплярах не задаётся | — |
 | `TZ` | Часовой пояс | `UTC` |
-| `ALLOWED_ORIGINS` | Разрешённые CORS источники (через запятую) | — |
-| `TRUSTED_PROXIES` | Доверенные reverse proxies (через запятую) | — |
 | `ALLOW_PRIVATE_NETWORKS` | Разрешать адреса уведомлений в приватных сетях (RFC1918/CGNAT). Loopback и link-local запрещены в любом случае (защита от SSRF, как в HomeHub) | `false` |
 | `ALLOWED_HOSTS` | Имена хостов, IP или CIDR-подсети через запятую, которым разрешено резолвиться в приватный адрес, например свой Gotify в локальной сети | — |
-| `DATABASE_SSL` | Включить SSL/TLS для подключения к PostgreSQL | `false` |
-| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Отклонять самоподписанные SSL-сертификаты | `true` |
 | `DEFAULT_LANG` | Язык по умолчанию для новых пользователей (`ru` или `en`) | `en` |
 | `ENCRYPTION_KEY` | 64-символьный hex-ключ для шифрования чувствительных данных — **обязательный**, без него сервер не запускается (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Общий ключ CoinGecko API для всего сервера; используется, если пользователь не сохранил свой в настройках | — |
-| `LOG_LEVEL` | Подробность логов: `fatal`, `error`, `warn`, `info`, `debug`, `trace` | `info` (вне production — `debug`) |
 | `PUSH_SEND_TIMEOUT` | Таймаут отправки одного Web Push уведомления, в миллисекундах | `10000` |
  
 ---

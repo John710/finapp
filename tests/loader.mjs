@@ -19,7 +19,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Environment variables for tests: lib/env.ts reads them on import.
 process.env.BETTER_AUTH_SECRET ??= "test-secret-0123456789abcdef0123456789";
-process.env.JWT_SECRET ??= "test-secret-0123456789abcdef0123456789";
 process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
 process.env.DATABASE_URL ??= `file:${path.join(os.tmpdir(), `finapp-test-${process.pid}.db`)}`;
 

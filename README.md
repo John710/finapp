@@ -161,8 +161,6 @@ server {
 }
 ```
 
-When running behind a proxy, set `TRUSTED_PROXIES` to the proxy IP/CIDR so the app reads the real client IP from `X-Forwarded-For` (used by rate limiting and security notifications).
-
 > ⚠️ **Change the default `POSTGRES_PASSWORD`** (and `POSTGRES_USER`/`POSTGRES_DB`) if the PostgreSQL port is reachable from other machines, or if the `db` container is shared. The bundled defaults are for local use only.
 
 ### Backups
@@ -203,18 +201,12 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | `POSTGRES_DB` | PostgreSQL database (db service) | `finapp` |
 | `DATABASE_URL` | Full database URL — only for an external instance (PostgreSQL/MySQL), or a `file:` path for SQLite, the zero-config default. Compose builds the PostgreSQL URL from `POSTGRES_*` and sets it explicitly in `docker-compose.yml`; edit it there (a value in `.env` is not forwarded) | `file:./data/finapp.db` |
 | `BETTER_AUTH_SECRET` | Auth signing secret, at least 32 characters (`openssl rand -hex 32`). Unset, the entrypoint generates one into the data volume | — |
-| `JWT_SECRET` | Transitional fallback signing secret for deployments still carrying it; leave unset on new instances | — |
 | `TZ` | Timezone | `UTC` |
-| `ALLOWED_ORIGINS` | Allowed CORS origins (comma-separated) | — |
-| `TRUSTED_PROXIES` | Trusted reverse proxies (comma-separated) | — |
 | `ALLOW_PRIVATE_NETWORKS` | Allow notification targets on private (RFC1918/CGNAT) addresses. Loopback and link-local stay blocked either way (SSRF protection, as in HomeHub) | `false` |
 | `ALLOWED_HOSTS` | Comma-separated hosts, IPs or CIDR subnets exempt from the private-address check, e.g. a self-hosted Gotify that resolves to a LAN IP | — |
-| `DATABASE_SSL` | Enable SSL/TLS for PostgreSQL connection | `false` |
-| `DATABASE_SSL_REJECT_UNAUTHORIZED` | Reject unauthorized SSL certificates | `true` |
 | `DEFAULT_LANG` | Default language for new users (`ru` or `en`) | `en` |
 | `ENCRYPTION_KEY` | 64-char hex key for sensitive user data — **required**, the server does not start without it (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Server-wide CoinGecko API key, used when a user has not saved their own in Settings | — |
-| `LOG_LEVEL` | Log verbosity: `fatal`, `error`, `warn`, `info`, `debug`, `trace` | `info` (`debug` outside production) |
 | `PUSH_SEND_TIMEOUT` | Timeout for sending one Web Push notification, in milliseconds | `10000` |
  
 ---

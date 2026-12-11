@@ -2,8 +2,8 @@
  * Container entrypoint.
  *
  * Guarantees the app starts "out of the box" after a git clone:
- *  - if BETTER_AUTH_SECRET (or its transitional fallback JWT_SECRET) and
- *    ENCRYPTION_KEY are not set, generates and stores them in the data
+ *  - if BETTER_AUTH_SECRET and ENCRYPTION_KEY are not set, generates and
+ *    stores them in the data
  *    directory (they survive restarts, ./data is in a volume);
  *  - applies migrations;
  *  - starts the server.
@@ -47,13 +47,9 @@ function ensureSecret(name, fileName, generate) {
   console.log(`[entrypoint] ${name} generated and saved to ${secretFile}`);
 }
 
-// The auth secret has a transitional fallback: a deployment still carrying
-// JWT_SECRET keeps signing with it, and no new secret is minted.
-if (!process.env.BETTER_AUTH_SECRET?.trim() && !process.env.JWT_SECRET?.trim()) {
-  ensureSecret("BETTER_AUTH_SECRET", ".better-auth-secret", () =>
-    randomBytes(32).toString("base64"),
-  );
-}
+ensureSecret("BETTER_AUTH_SECRET", ".better-auth-secret", () =>
+  randomBytes(32).toString("base64"),
+);
 ensureSecret("ENCRYPTION_KEY", ".encryption-key", () => randomBytes(32).toString("hex"));
 
 const migrate = spawnSync(process.execPath, [path.join(import.meta.dirname, "migrate.mjs")], {

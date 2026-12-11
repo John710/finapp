@@ -8,8 +8,8 @@
  * sites used before this module existed, so behavior does not change.
  * DATABASE_URL is optional: unset (or a `file:` path) selects SQLite, the
  * zero-config default; `postgres://...` and `mysql://...` pick their drivers
- * (see db/dialect.ts). JWT_SECRET and ENCRYPTION_KEY stay plain strings here:
- * their strength rules belong to the auth plugin and the crypto service.
+ * (see db/dialect.ts). ENCRYPTION_KEY stays a plain string here: its
+ * strength rule belongs to the crypto service.
  */
 import { z } from "zod";
 
@@ -19,18 +19,7 @@ const envSchema = z.object({
     .optional()
     .transform((value) => Number.parseInt(value || "6253", 10)),
   NODE_ENV: z.string().default("development"),
-  LOG_LEVEL: z.string().optional(),
-  TRUSTED_PROXIES: z.string().optional(),
-  ALLOWED_ORIGINS: z.string().optional(),
   DATABASE_URL: z.string().min(1).default("file:./data/finapp.db"),
-  DATABASE_SSL: z
-    .string()
-    .optional()
-    .transform((value) => value === "true"),
-  DATABASE_SSL_REJECT_UNAUTHORIZED: z.string().optional(),
-  JWT_SECRET: z.string().optional(),
-  JWT_ACCESS_TTL: z.string().default("15m"),
-  JWT_REFRESH_TTL: z.string().default("30d"),
   BETTER_AUTH_SECRET: z.string().optional(),
   BETTER_AUTH_URL: z.string().optional(),
   DEFAULT_LANG: z.string().optional(),
