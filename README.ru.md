@@ -10,7 +10,7 @@
 [![Docker Image](https://ghcr-badge.egpl.dev/john710/finapp/size?color=%2344cc11&tag=latest&label=размер+образа)](https://github.com/John710/finapp/pkgs/container/finapp)
 [![GitHub release](https://img.shields.io/github/v/release/John710/finapp?color=%2344cc11)](https://github.com/John710/finapp/releases)
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/John710/finapp/docker.yml?label=сборка)](https://github.com/John710/finapp/actions)
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
  
 [🇬🇧 English version](/README.md)
  
@@ -365,4 +365,4 @@ cd frontend && npm install && npm run dev
  
 ## 📄 Лицензия
  
-Этот проект лицензирован по лицензии GNU Affero General Public License v3.0 (AGPL v3) — подробности смотрите в файле [LICENSE](/LICENSE).
+Этот проект лицензирован по лицензии MIT — подробности смотрите в файле [LICENSE](/LICENSE).
