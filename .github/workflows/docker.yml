@@ -1,19 +1,40 @@
-name: Build and Push Docker Image
+# Publishes the Docker image to the GitHub Container Registry, as in the other suite projects
+# (HomeHub, Familee, HomeBro).
+#
+# Every push to main and every pull request runs the lint job (backend lint and tests, web
+# tests) and the test job (the image is built, the stack is started and the blackbox API suite
+# runs against it), without publishing anything. Only a non-pull-request run publishes.
+#
+# A push of main publishes the branch image; a version tag (vX.Y.Z, or a beta vX.Y.Z-beta.N)
+# publishes that version, and a stable tag also moves X.Y and latest. The image is built for
+# linux/amd64 and linux/arm64, each on a runner of its own architecture (ubuntu-24.04-arm for
+# arm64, free for a public repository) - no QEMU emulation. Each build pushes by digest and the
+# merge job joins the two digests into one manifest list under the tags above, so the same tag
+# installs on a server (amd64) and on a Raspberry Pi (arm64).
+#
+# Once the image is out, two more jobs run on a tag: Trivy scans the published image and reports
+# what it finds without failing the run, and the GitHub release "FinApp X.Y.Z" is created with
+# the notes of scripts/release-notes.mjs, the same script and format as in the other suite
+# projects.
+#
+# Third-party actions are pinned to a full commit SHA; the version is kept in the comment.
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+name: docker
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
-      - "[0-9]+.[0-9]+.[0-9]+"
+    branches: [main]
+    tags: ["v*", "[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   lint:
@@ -88,122 +109,199 @@ jobs:
         if: failure()
         run: docker logs finapp 2>&1 | tail -120
 
-      - name: Scan image (Trivy, report-only)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: ghcr.io/john710/finapp:latest
-          format: table
-          exit-code: 0
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-
       - name: Tear down stack
         if: always()
         run: docker compose --env-file finapp-ci.env down -v
 
-  build:
+  # One build per architecture, each on a runner of that architecture. The digest of a build is
+  # handed to the merge job through an artifact: a manifest list cannot be made from a tag that
+  # does not exist yet. A pull request publishes nothing - the test job already builds the image
+  # and runs the blackbox suite against it.
+  image:
     needs: [lint, test]
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
+    if: github.event_name != 'pull_request'
     permissions:
       contents: read
       packages: write
-
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+            name: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            name: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Docker meta
+      # Registry paths must be lowercase; the owner's login may contain capitals.
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags and labels
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/john710/finapp
+          images: ${{ env.IMAGE }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}},enable=${{ !contains(github.ref, '-') }}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      # A layer cache of its own per architecture, so the two builds do not chase each other
+      # out of the same cache scope.
+      - name: Build by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Keep the digest
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${digest#sha256:}"
 
-      - name: Login to GHCR
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-${{ matrix.name }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # The two digests become one manifest list under the tags a reader pulls: the branch name, the
+  # exact version, X.Y and latest (the stable ones only).
+  merge:
+    needs: image
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Tags
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          provenance: true
-          sbom: true
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ !contains(github.ref, '-') }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
 
-  release:
-    needs: build
+      - name: The manifest list
+        working-directory: /tmp/digests
+        run: |
+          mapfile -t tags < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          args=()
+          for tag in "${tags[@]}"; do args+=(-t "$tag"); done
+          for digest in *; do args+=("${{ env.IMAGE }}@sha256:${digest}"); done
+          docker buildx imagetools create "${args[@]}"
+
+      - name: What was published
+        run: docker buildx imagetools inspect ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+
+  # The published image is scanned for known vulnerabilities. The scan only reports: a finding in
+  # a base layer is fixed by the next release, not by refusing the one that is already out.
+  scan:
+    needs: merge
     if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    steps:
+      - name: Image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: table
+          exit-code: 0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+  # The GitHub release of the tag, titled "FinApp X.Y.Z", with the notes of
+  # scripts/release-notes.mjs: the commits since the previous tag, grouped by their type, each
+  # linking to its commit. It runs once the image is out, so a release never points at an image
+  # that failed to publish.
+  release:
+    needs: merge
+    if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
-
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Compute changelog args
-        id: cliffargs
-        # Betas: the range starts at the previous PUBLISHED release — failed
-        # builds leave tags without releases, and counting them as boundaries
-        # would drop their commits from the changelog entirely.
-        # Stable releases: range from the previous STABLE tag; --ignore-tags
-        # merges the beta sections into the stable one (--latest with
-        # --ignore-tags DROPS the beta releases instead of merging them).
+      - name: The notes and the release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          if [[ "$TAG" == *-* ]]; then
-            PREV=$(gh release list --limit 50 --json tagName,createdAt \
-              --jq '[.[] | select(.tagName != "'"${TAG}"'")] | sort_by(.createdAt) | reverse | .[0].tagName // ""')
+          tag="$GITHUB_REF_NAME"
+          # Betas: the range starts at the previous PUBLISHED release - failed builds leave tags
+          # without releases, and counting them as boundaries would drop their commits from the
+          # notes entirely. Stable releases: range from the previous STABLE tag, so the beta
+          # commits are counted into the stable notes.
+          if [[ "$tag" == *-* ]]; then
+              previous="$(gh release list --limit 50 --json tagName,createdAt --jq '[.[] | select(.tagName != "'"${tag}"'")] | sort_by(.createdAt) | reverse | .[0].tagName // ""')"
           else
-            PREV=$(git tag -l 'v*' | grep -v -- '-' | sort -V | awk -v t="$TAG" '$0==t{print p; exit} {p=$0}')
+              previous="$(git tag -l 'v*' | grep -v -- '-' | sort -V | awk -v t="$tag" '$0==t{print p; exit} {p=$0}')"
           fi
-          if [ -z "$PREV" ]; then
-            echo "args=--latest --strip header" >> "$GITHUB_OUTPUT"
+          if [ -z "$previous" ]; then previous="$(git rev-list --max-parents=0 HEAD | tail -1)"; fi
+          node scripts/release-notes.mjs "$previous" "$tag" > notes.md
+          prerelease=""
+          if [[ "$tag" == *-* ]]; then prerelease="--prerelease"; fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+              gh release edit "$tag" --title "FinApp ${tag#v}" --notes-file notes.md $prerelease
           else
-            echo "args=${PREV}..${TAG} --strip header --ignore-tags .*-.*" >> "$GITHUB_OUTPUT"
+              gh release create "$tag" --title "FinApp ${tag#v}" --notes-file notes.md --verify-tag $prerelease
           fi
-
-      - name: Generate changelog
-        id: cliff
-        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
-        with:
-          config: cliff.toml
-          args: ${{ steps.cliffargs.outputs.args }}
-        env:
-          OUTPUT: CHANGELOG.md
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          body: ${{ steps.cliff.outputs.content }}
-          prerelease: ${{ contains(github.ref, '-') }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
