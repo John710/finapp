@@ -1,283 +1,171 @@
-import { describe, it, expect, vi } from 'vitest'
-import Fastify from 'fastify'
-import jwt from 'jsonwebtoken'
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import crypto from 'node:crypto'
-import { buildStubDb } from './helpers/stub-db.js'
 
-// plugins/auth.js validates JWT_SECRET when it is imported
-const SECRET = vi.hoisted(() => {
-  const secret = 'test-secret-9f8e7d6c5b4a3210-QWERTYUIOP-asdfghjkl'
-  process.env.JWT_SECRET = secret
-  return secret
+// The environment is parsed when db/env modules are first imported, so the
+// test database URL and secrets must be in place before those imports.
+vi.hoisted(() => {
+  // Unique per run: the db singleton opens this file at import time, so it
+  // must not be deleted or reused underneath it afterwards.
+  process.env.DATABASE_URL = `file:/tmp/finapp-auth-plugin-${Date.now()}.db`
+  process.env.JWT_SECRET = 'test-secret-9f8e7d6c5b4a3210-QWERTYUIOP-asdfghjkl'
+  process.env.ENCRYPTION_KEY = 'ab'.repeat(32)
 })
 
-const {
-  default: authPlugin,
-  jwtSecretProblem,
-  JWT_SECRET_PLACEHOLDER,
-  apiTokenForbidden,
-  verifyAccessToken,
-  verifyRefreshToken,
-} = await import('../plugins/auth.js')
+const { migrateRealDb, loadDb } = await import('./helpers/real-db.js')
+const Fastify = (await import('fastify')).default
+const { default: authPlugin, apiTokenForbidden } = await import('../plugins/auth.ts')
+const { auth } = await import('../services/auth.ts')
+const { eq } = await import('drizzle-orm')
 
-const USER_ID = 7
 const API_TOKEN = 'a'.repeat(64)
-const API_TOKEN_HASH = crypto
-  .createHash('sha256')
-  .update(API_TOKEN)
-  .digest('hex')
+const API_TOKEN_HASH = crypto.createHash('sha256').update(API_TOKEN).digest('hex')
 
-function buildApp({
-  users = [{ id: USER_ID, login: 'alice', role: 'user', language: 'en' }],
-  apiTokenUsers = [],
-} = {}) {
-  const { db, queries } = buildStubDb([
-    { match: /FROM api_tokens tok JOIN users/, rows: () => apiTokenUsers },
-    { match: /UPDATE api_tokens SET last_used_at/, rows: [] },
-    { match: /FROM users WHERE id = \$1/, rows: () => users },
-  ])
-  const app = Fastify()
-  app.decorate('db', db)
-  app.register(authPlugin)
-  const echo = async (request) => ({ user: request.user })
-  app.register(
-    async (scoped) => {
-      scoped.get('/accounts', echo)
-      scoped.get('/users/tokens', echo)
-      scoped.post('/users/tokens', echo)
-      scoped.get('/recurring/feed-tokens', echo)
-      scoped.get('/shares/:type/:id', echo)
-      scoped.put('/shares/:type/:id', echo)
-      scoped.get('/admin/users', echo)
-      scoped.post('/admin/load-demo', echo)
+let db, schema, insertReturning, app, aliceId
+
+async function seedUser({ login, role = 'user' }) {
+  return insertReturning(
+    schema.users,
+    {
+      login,
+      username: login,
+      name: login,
+      email: `${login}@finapp.invalid`,
+      passwordHash: 'unused-drizzle-seed',
+      role,
     },
-    { prefix: '/api/v1' },
+    schema.users.id,
   )
-  return { app, queries }
 }
 
-function bearer(token) {
-  return { authorization: `Bearer ${token}` }
-}
-
-describe('JWT_SECRET validation', () => {
-  it('rejects a missing or short secret', () => {
-    expect(jwtSecretProblem(undefined)).toMatch(/at least 32/)
-    expect(jwtSecretProblem('short-secret')).toMatch(/at least 32/)
+beforeAll(async () => {
+  await migrateRealDb()
+  ;({ db, schema, insertReturning } = await loadDb())
+  const alice = await seedUser({ login: 'alice' })
+  aliceId = alice.id
+  await db.insert(schema.apiTokens).values({
+    userId: aliceId,
+    name: 'test token',
+    tokenHash: API_TOKEN_HASH,
   })
 
-  it('rejects the .env.example placeholder even though it is long enough', () => {
-    expect(JWT_SECRET_PLACEHOLDER.length).toBeGreaterThanOrEqual(32)
-    expect(jwtSecretProblem(JWT_SECRET_PLACEHOLDER)).toMatch(/placeholder/)
-  })
-
-  it('rejects a long but low-entropy secret', () => {
-    expect(jwtSecretProblem('a'.repeat(64))).toMatch(/predictable/)
-    expect(jwtSecretProblem('abcabcabc'.repeat(5))).toMatch(/predictable/)
-  })
-
-  it('accepts a random secret', () => {
-    expect(jwtSecretProblem(crypto.randomBytes(32).toString('hex'))).toBeNull()
-    expect(jwtSecretProblem(SECRET)).toBeNull()
-  })
+  app = Fastify()
+  await app.register(authPlugin)
+  app.get('/api/v1/ping', async (request) => ({ user: request.user }))
+  app.get('/api/v1/users/tokens', async () => ({ ok: true }))
+  app.get('/public/ping', { config: { public: true } }, async () => ({ ok: true }))
+  await app.ready()
 })
 
-describe('token verification', () => {
-  it('refuses a refresh token where an access token is expected', () => {
-    const refresh = jwt.sign({ userId: USER_ID, type: 'refresh' }, SECRET, {
-      expiresIn: '30d',
-    })
-    expect(() => verifyAccessToken(refresh)).toThrow(/type/)
-    expect(verifyRefreshToken(refresh).userId).toBe(USER_ID)
-  })
-
-  it('refuses a token without a type claim as an access token', () => {
-    const untyped = jwt.sign({ userId: USER_ID }, SECRET)
-    expect(() => verifyAccessToken(untyped)).toThrow()
-  })
-
-  it('accepts only HS256', () => {
-    const hs512 = jwt.sign({ userId: USER_ID, type: 'access' }, SECRET, {
-      algorithm: 'HS512',
-    })
-    expect(() => verifyAccessToken(hs512)).toThrow(/invalid algorithm/)
-    const hs512Refresh = jwt.sign(
-      { userId: USER_ID, type: 'refresh' },
-      SECRET,
-      { algorithm: 'HS512' },
-    )
-    expect(() => verifyRefreshToken(hs512Refresh)).toThrow(/invalid algorithm/)
-    const ok = jwt.sign({ userId: USER_ID, type: 'access' }, SECRET, {
-      algorithm: 'HS256',
-    })
-    expect(verifyAccessToken(ok).userId).toBe(USER_ID)
-  })
+afterAll(async () => {
+  await app.close()
 })
 
 describe('auth hook', () => {
-  it('rejects a refresh JWT presented as a bearer token', async () => {
-    const { app } = buildApp()
-    const refresh = jwt.sign({ userId: USER_ID, type: 'refresh' }, SECRET, {
-      expiresIn: '30d',
-    })
-    const res = await app.inject({
-      method: 'GET',
-      url: '/api/v1/accounts',
-      headers: bearer(refresh),
-    })
+  it('answers 401 without any credential', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/v1/ping' })
     expect(res.statusCode).toBe(401)
+    expect(res.json().error).toBeTruthy()
   })
 
-  it('reads the role from the database, not from the token', async () => {
-    const { app, queries } = buildApp({
-      users: [{ id: USER_ID, login: 'alice', role: 'user', language: 'en' }],
-    })
-    // Token minted while alice was still an admin
-    const access = jwt.sign(
-      { userId: USER_ID, login: 'alice', role: 'admin', type: 'access' },
-      SECRET,
-    )
+  it('resolves a personal API token and marks the request', async () => {
     const res = await app.inject({
       method: 'GET',
-      url: '/api/v1/accounts',
-      headers: bearer(access),
+      url: '/api/v1/ping',
+      headers: { authorization: `Bearer ${API_TOKEN}` },
     })
     expect(res.statusCode).toBe(200)
-    expect(res.json().user).toEqual({
-      userId: USER_ID,
+    expect(res.json().user).toMatchObject({
+      userId: aliceId,
       login: 'alice',
       role: 'user',
-      viaApiToken: false,
+      viaApiToken: true,
     })
-    expect(
-      queries.some(
-        (q) =>
-          /FROM users WHERE id = \$1/.test(q.sql) && q.params[0] === USER_ID,
-      ),
-    ).toBe(true)
   })
 
-  it('promotes on the next request once the database says admin', async () => {
-    const { app } = buildApp({
-      users: [{ id: USER_ID, login: 'alice', role: 'admin', language: 'en' }],
-    })
-    const access = jwt.sign(
-      { userId: USER_ID, login: 'alice', role: 'user', type: 'access' },
-      SECRET,
-    )
+  it('refuses an API token on credential routes with 403', async () => {
     const res = await app.inject({
       method: 'GET',
-      url: '/api/v1/accounts',
-      headers: bearer(access),
+      url: '/api/v1/users/tokens',
+      headers: { authorization: `Bearer ${API_TOKEN}` },
+    })
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('reads the role from the database on every request', async () => {
+    await db.update(schema.users).set({ role: 'admin' }).where(eq(schema.users.id, aliceId))
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/v1/ping',
+      headers: { authorization: `Bearer ${API_TOKEN}` },
     })
     expect(res.json().user.role).toBe('admin')
+    await db.update(schema.users).set({ role: 'user' }).where(eq(schema.users.id, aliceId))
   })
 
-  it('rejects a valid token of a deleted user', async () => {
-    const { app } = buildApp({ users: [] })
-    const access = jwt.sign(
-      { userId: USER_ID, login: 'alice', role: 'admin', type: 'access' },
-      SECRET,
-    )
+  it('rejects a token whose user was deleted', async () => {
+    const ghost = await seedUser({ login: 'ghost' })
+    const token = 'b'.repeat(64)
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    await db.insert(schema.apiTokens).values({ userId: ghost.id, name: 'ghost', tokenHash })
+    await db.delete(schema.users).where(eq(schema.users.id, ghost.id))
     const res = await app.inject({
       method: 'GET',
-      url: '/api/v1/accounts',
-      headers: bearer(access),
+      url: '/api/v1/ping',
+      headers: { authorization: `Bearer ${token}` },
     })
     expect(res.statusCode).toBe(401)
   })
 
-  it('marks API-token requests and lets them read and write finance data', async () => {
-    const { app, queries } = buildApp({
-      apiTokenUsers: [
-        { id: USER_ID, login: 'alice', role: 'admin', language: 'en' },
-      ],
+  it('resolves a better-auth session cookie', async () => {
+    await auth.api.signUpEmail({
+      body: {
+        name: 'carol',
+        email: 'carol@finapp.invalid',
+        username: 'carol',
+        password: 'carol-password-123',
+      },
     })
+    const signIn = await auth.api.signInUsername({
+      body: { username: 'carol', password: 'carol-password-123' },
+      returnHeaders: true,
+    })
+    const cookie = signIn.headers.get('set-cookie').split(';')[0]
     const res = await app.inject({
       method: 'GET',
-      url: '/api/v1/accounts',
-      headers: bearer(API_TOKEN),
+      url: '/api/v1/ping',
+      headers: { cookie },
     })
     expect(res.statusCode).toBe(200)
-    expect(res.json().user).toEqual({
-      userId: USER_ID,
-      login: 'alice',
-      role: 'admin',
-      viaApiToken: true,
-    })
-    expect(
-      queries.find((q) => /FROM api_tokens tok/.test(q.sql)).params,
-    ).toEqual([API_TOKEN_HASH])
+    expect(res.json().user).toMatchObject({ login: 'carol', viaApiToken: false })
   })
 
-  it.each([
-    ['GET', '/api/v1/users/tokens'],
-    ['POST', '/api/v1/users/tokens'],
-    ['GET', '/api/v1/recurring/feed-tokens'],
-    ['PUT', '/api/v1/shares/account/3'],
-    ['GET', '/api/v1/admin/users'],
-    ['POST', '/api/v1/admin/load-demo'],
-  ])('refuses an API token on %s %s with 403', async (method, url) => {
-    const { app } = buildApp({
-      apiTokenUsers: [
-        { id: USER_ID, login: 'alice', role: 'admin', language: 'en' },
-      ],
-    })
-    const res = await app.inject({ method, url, headers: bearer(API_TOKEN) })
-    expect(res.statusCode).toBe(403)
-    expect(res.json().message).toMatch(/API token/)
-  })
-
-  it('still lets an API token read a share configuration', async () => {
-    const { app } = buildApp({
-      apiTokenUsers: [
-        { id: USER_ID, login: 'alice', role: 'user', language: 'en' },
-      ],
-    })
-    const res = await app.inject({
-      method: 'GET',
-      url: '/api/v1/shares/account/3',
-      headers: bearer(API_TOKEN),
-    })
-    expect(res.statusCode).toBe(200)
-  })
-
-  it('lets a browser session reach the routes an API token may not', async () => {
-    const { app } = buildApp({
-      users: [{ id: USER_ID, login: 'alice', role: 'admin', language: 'en' }],
-    })
-    const access = jwt.sign(
-      { userId: USER_ID, login: 'alice', role: 'admin', type: 'access' },
-      SECRET,
-    )
-    const res = await app.inject({
-      method: 'PUT',
-      url: '/api/v1/shares/account/3',
-      headers: bearer(access),
-    })
+  it('lets public routes through without credentials', async () => {
+    const res = await app.inject({ method: 'GET', url: '/public/ping' })
     expect(res.statusCode).toBe(200)
   })
 })
 
 describe('apiTokenForbidden', () => {
-  it('matches route patterns, not concrete urls', () => {
-    expect(apiTokenForbidden('DELETE', '/api/v1/users/tokens/:id')).toBe(true)
-    expect(apiTokenForbidden('POST', '/api/v1/recurring/feed-tokens')).toBe(
-      true,
-    )
-    expect(apiTokenForbidden('POST', '/api/v1/users/change-password')).toBe(
-      true,
-    )
+  it('blocks credential and admin surfaces', () => {
+    expect(apiTokenForbidden('GET', '/api/v1/users/tokens')).toBe(true)
+    expect(apiTokenForbidden('POST', '/api/v1/users/change-password')).toBe(true)
     expect(apiTokenForbidden('POST', '/api/v1/users/logout-all')).toBe(true)
-    expect(apiTokenForbidden('POST', '/api/v1/users/2fa/disable')).toBe(true)
-    expect(apiTokenForbidden('POST', '/api/v1/admin/clear-database')).toBe(true)
-    expect(
-      apiTokenForbidden('PUT', '/api/v1/shares/:entityType/:entityId'),
-    ).toBe(true)
-    expect(
-      apiTokenForbidden('GET', '/api/v1/shares/:entityType/:entityId'),
-    ).toBe(false)
+    expect(apiTokenForbidden('POST', '/api/v1/users/2fa/setup')).toBe(true)
+    expect(apiTokenForbidden('GET', '/api/v1/admin/users')).toBe(true)
+    expect(apiTokenForbidden('DELETE', '/api/v1/recurring/feed-tokens/1')).toBe(true)
+  })
+
+  it('allows ordinary finance reads and writes', () => {
+    expect(apiTokenForbidden('GET', '/api/v1/transactions')).toBe(false)
     expect(apiTokenForbidden('POST', '/api/v1/transactions')).toBe(false)
-    expect(apiTokenForbidden('GET', '/api/v1/users/directory')).toBe(false)
+    expect(apiTokenForbidden('GET', '/api/v1/shares')).toBe(false)
+  })
+
+  it('blocks share mutations but not share reads', () => {
+    expect(apiTokenForbidden('POST', '/api/v1/shares')).toBe(true)
+    expect(apiTokenForbidden('GET', '/api/v1/shares/1')).toBe(false)
   })
 })

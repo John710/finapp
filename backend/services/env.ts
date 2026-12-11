@@ -31,6 +31,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().optional(),
   JWT_ACCESS_TTL: z.string().default("15m"),
   JWT_REFRESH_TTL: z.string().default("30d"),
+  BETTER_AUTH_SECRET: z.string().optional(),
+  BETTER_AUTH_URL: z.string().optional(),
   DEFAULT_LANG: z.string().optional(),
   ENCRYPTION_KEY: z.string().optional(),
   COINGECKO_API_KEY: z.string().optional(),

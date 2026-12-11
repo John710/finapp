@@ -4,12 +4,24 @@ import { pgTable, foreignKey, unique, serial, varchar, text, integer, timestamp,
 
 export const users = pgTable("users", {
 	id: serial().primaryKey().notNull(),
-	login: varchar({ length: 50 }).notNull(),
-	passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+	login: varchar({ length: 50 }).default('').notNull(),
+	passwordHash: varchar("password_hash", { length: 255 }).default('').notNull(),
 	language: varchar({ length: 10 }).default('ru').notNull(),
 	baseCurrency: varchar("base_currency", { length: 10 }).default('USD').notNull(),
 	coingeckoApiKey: varchar("coingecko_api_key", { length: 255 }),
-	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+	// better-auth user fields (username plugin + twoFactor): name/email are
+	// backfilled from login by migration 0001; the login column itself stays
+	// until the legacy drop (stage B6). createdAt/updatedAt are Date-mode
+	// timestamps because the better-auth adapter writes Date objects.
+	name: text().default('').notNull(),
+	email: varchar({ length: 191 }).default('').notNull(),
+	emailVerified: boolean("email_verified").default(false).notNull(),
+	image: text(),
+	username: varchar({ length: 64 }),
+	displayUsername: text("display_username"),
+	twoFactorEnabled: boolean("two_factor_enabled").default(false),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at").defaultNow().notNull(),
 	vapidPublicKey: text("vapid_public_key"),
 	vapidPrivateKey: text("vapid_private_key"),
 	vapidSubject: varchar("vapid_subject", { length: 255 }),
@@ -24,6 +36,8 @@ export const users = pgTable("users", {
 	totpLastStep: bigint("totp_last_step", { mode: "number" }),
 }, (table) => [
 	unique("users_login_key").on(table.login),
+	uniqueIndex("users_email_unique").on(table.email),
+	uniqueIndex("users_username_unique").on(table.username),
 ]);
 
 export const refreshTokens = pgTable("refresh_tokens", {
@@ -83,4 +97,81 @@ export const invites = pgTable("invites", {
 			name: "invites_used_by_fkey"
 		}).onDelete("set null"),
 	unique("invites_code_key").on(table.code),
+]);
+
+/* ── better-auth core tables (models: session, account, verification) plus
+   the twoFactor plugin's table. Timestamps are Date-mode: the adapter
+   writes and reads Date objects. Ids stay serial (numeric) — the app's
+   foreign keys are integers, and better-auth is told to let the database
+   generate them (advanced.database.generateId: "serial"). */
+
+export const session = pgTable("session", {
+	id: serial().primaryKey().notNull(),
+	expiresAt: timestamp("expires_at").notNull(),
+	token: varchar({ length: 255 }).notNull(),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at").defaultNow().notNull(),
+	ipAddress: text("ip_address"),
+	userAgent: text("user_agent"),
+	userId: integer("user_id").notNull(),
+}, (table) => [
+	index("session_user_id_idx").on(table.userId),
+	uniqueIndex("session_token_unique").on(table.token),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "session_user_id_fkey"
+		}).onDelete("cascade"),
+]);
+
+export const account = pgTable("account", {
+	id: serial().primaryKey().notNull(),
+	accountId: text("account_id").notNull(),
+	providerId: text("provider_id").notNull(),
+	userId: integer("user_id").notNull(),
+	accessToken: text("access_token"),
+	refreshToken: text("refresh_token"),
+	idToken: text("id_token"),
+	accessTokenExpiresAt: timestamp("access_token_expires_at"),
+	refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+	scope: text(),
+	password: text(),
+	createdAt: timestamp("created_at").defaultNow().notNull(),
+	updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+	index("account_user_id_idx").on(table.userId),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "account_user_id_fkey"
+		}).onDelete("cascade"),
+]);
+
+export const verification = pgTable("verification", {
+	id: serial().primaryKey().notNull(),
+	identifier: varchar({ length: 255 }).notNull(),
+	value: text().notNull(),
+	expiresAt: timestamp("expires_at").notNull(),
+	createdAt: timestamp("created_at").defaultNow(),
+	updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+	index("verification_identifier_idx").on(table.identifier),
+]);
+
+export const twoFactor = pgTable("two_factor", {
+	id: serial().primaryKey().notNull(),
+	secret: text().notNull(),
+	backupCodes: text("backup_codes").notNull(),
+	userId: integer("user_id").notNull(),
+	verified: boolean().default(true),
+	failedVerificationCount: integer("failed_verification_count").default(0),
+	lockedUntil: timestamp("locked_until"),
+}, (table) => [
+	index("two_factor_secret_idx").on(table.secret),
+	index("two_factor_user_id_idx").on(table.userId),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "two_factor_user_id_fkey"
+		}).onDelete("cascade"),
 ]);

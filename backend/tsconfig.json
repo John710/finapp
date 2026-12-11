@@ -17,11 +17,15 @@
   "include": [
     "db/**/*.ts",
     "services/env.ts",
+    "services/auth.ts",
+    "plugins/auth.ts",
     "plugins/db.ts",
     "plugins/shoutrrr.ts",
     "routes/health.ts",
     "routes/config.ts",
     "routes/version.ts",
+    "routes/auth.ts",
+    "routes/setup.ts",
     "server.ts"
   ]
 }

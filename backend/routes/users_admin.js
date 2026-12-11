@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { createUserAccount } from '../services/auth.ts'
 import { getUserLang, errorBody } from '../services/i18n.js'
 import {
   passwordTooLong,
@@ -47,16 +48,20 @@ async function usersAdminRoutes(fastify, opts) {
         reply.code(400)
         return errorBody('auth.password_too_long', {}, lang)
       }
-      const hash = await bcrypt.hash(password, 12)
       try {
+        const userId = await createUserAccount({
+          login,
+          password,
+          role: role || 'user',
+        })
         const result = await fastify.db.query(
-          'INSERT INTO users (login, password_hash, role) VALUES ($1, $2, $3) RETURNING id, login, role, created_at',
-          [login, hash, role || 'user'],
+          'SELECT id, login, role, created_at FROM users WHERE id = $1',
+          [userId],
         )
         reply.code(201)
         return result.rows[0]
       } catch (err) {
-        if (err.code === '23505') {
+        if (err.code === '23505' || err.status === 409 || err.status === 422) {
           const lang = await getUserLang(fastify.db, request.user.userId)
           reply.code(409)
           return errorBody('errors.login_taken', {}, lang)
@@ -126,9 +131,11 @@ async function usersAdminRoutes(fastify, opts) {
       const fields = []
       const values = []
       let idx = 1
+      let passwordHash = null
       if (password) {
+        passwordHash = await bcrypt.hash(password, 12)
         fields.push(`password_hash = $${idx++}`)
-        values.push(await bcrypt.hash(password, 12))
+        values.push(passwordHash)
       }
       if (role) {
         fields.push(`role = $${idx++}`)
@@ -137,6 +144,7 @@ async function usersAdminRoutes(fastify, opts) {
       if (reset2fa) {
         fields.push(
           'totp_enabled = false',
+          'two_factor_enabled = false',
           'totp_secret = NULL',
           'totp_failed_attempts = 0',
           'totp_locked_until = NULL',
@@ -164,8 +172,17 @@ async function usersAdminRoutes(fastify, opts) {
           reply.code(404)
           return errorBody('errors.user_not_found', {}, lang)
         }
+        if (reset2fa) {
+          await client.query('DELETE FROM two_factor WHERE user_id = $1', [id])
+        }
         if (password) {
-          // Sessions, personal API tokens and calendar feed tokens all go
+          // The credential better-auth verifies against, plus every live
+          // session, personal API token and calendar feed token.
+          await client.query(
+            "UPDATE account SET password = $1 WHERE user_id = $2 AND provider_id = 'credential'",
+            [passwordHash, id],
+          )
+          await client.query('DELETE FROM session WHERE user_id = $1', [id])
           await revokeUserCredentials(client, id)
         } else if (role === 'user') {
           // A demotion already takes effect on the next request (the role is read

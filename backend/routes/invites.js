@@ -1,5 +1,5 @@
-import bcrypt from 'bcryptjs'
 import crypto from 'node:crypto'
+import { createUserAccount } from '../services/auth.ts'
 import { passwordTooLong } from '../services/credentials.js'
 import { getUserLang, errorBody } from '../services/i18n.js'
 import { env } from '../services/env.ts'
@@ -173,32 +173,26 @@ async function inviteRoutes(fastify) {
         return errorBody('errors.invite_invalid', {}, lang)
       }
 
-      const client = await fastify.db.connect()
-      try {
-        await client.query('BEGIN')
-        const hash = await bcrypt.hash(password, 12)
-        const created = await client.query(
-          'INSERT INTO users (login, password_hash, language, role) VALUES ($1, $2, $3, $4) RETURNING id',
-          [login, hash, lang, invite.role === 'admin' ? 'admin' : 'user'],
-        )
-        // The code is taken in the same transaction: two people cannot share one link.
-        const marked = await client.query(
-          'UPDATE invites SET used_at = NOW(), used_by = $1 WHERE id = $2 AND used_at IS NULL RETURNING id',
-          [created.rows[0].id, invite.id],
-        )
-        if (marked.rowCount === 0) {
-          await client.query('ROLLBACK')
-          reply.code(409)
-          return errorBody('errors.invite_used', {}, lang)
-        }
-        await client.query('COMMIT')
-        return { success: true }
-      } catch (err) {
-        await client.query('ROLLBACK')
-        throw err
-      } finally {
-        client.release()
+      // The account is created through better-auth (credential + username);
+      // the invite code is then taken atomically: two people cannot share
+      // one link. Losing that race removes the just-created account again
+      // (its sessions/accounts cascade away with the user row).
+      const userId = await createUserAccount({
+        login,
+        password,
+        language: lang,
+        role: invite.role === 'admin' ? 'admin' : 'user',
+      })
+      const marked = await fastify.db.query(
+        'UPDATE invites SET used_at = NOW(), used_by = $1 WHERE id = $2 AND used_at IS NULL RETURNING id',
+        [userId, invite.id],
+      )
+      if (marked.rowCount === 0) {
+        await fastify.db.query('DELETE FROM users WHERE id = $1', [userId])
+        reply.code(409)
+        return errorBody('errors.invite_used', {}, lang)
       }
+      return { success: true }
     },
   )
 }

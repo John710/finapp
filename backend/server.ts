@@ -10,13 +10,13 @@ import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import Fastify from "fastify";
-import authPlugin from "./plugins/auth.js";
+import authPlugin from "./plugins/auth.ts";
 import cronPlugin from "./plugins/cron.js";
 import dbPlugin from "./plugins/db.ts";
 import shoutrrrPlugin from "./plugins/shoutrrr.ts";
 import accountRoutes from "./routes/accounts.js";
 import attachmentRoutes from "./routes/attachments.js";
-import authRoutes from "./routes/auth.js";
+import authRoutes from "./routes/auth.ts";
 import budgetRoutes from "./routes/budgets.js";
 import categoryRoutes from "./routes/categories.js";
 import configRoutes from "./routes/config.ts";
@@ -34,7 +34,7 @@ import notificationRoutes, { createNotification, sendPushToAll } from "./routes/
 import recurringRoutes from "./routes/recurring.js";
 import reportRoutes from "./routes/reports.js";
 import ruleRoutes from "./routes/rules.js";
-import setupRoutes from "./routes/setup.js";
+import setupRoutes from "./routes/setup.ts";
 import shareRoutes from "./routes/shares.js";
 import tagRoutes from "./routes/tags.js";
 import tokenRoutes from "./routes/tokens.js";
@@ -48,19 +48,6 @@ import { notify } from "./services/notify.js";
 
 // Fail fast if encryption key is missing or invalid
 validateEncryptionKey();
-
-// The auth plugin (still JS until the better-auth stage) stamps the
-// authenticated identity on every API request.
-declare module "fastify" {
-  interface FastifyRequest {
-    user?: {
-      userId: number;
-      login: string;
-      role: string;
-      viaApiToken: boolean;
-    };
-  }
-}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = env.PORT;

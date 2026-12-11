@@ -13,3 +13,9 @@ export const schema = (dialect === "pg"
   : dialect === "mysql"
     ? mysqlSchema
     : sqliteSchema) as unknown as typeof sqliteSchema;
+
+/**
+ * The same tables without the sqlite typing cast: the drizzle adapter of
+ * better-auth needs the schema in the driver's own dialect shape.
+ */
+export const dialectSchema = dialect === "pg" ? pgSchema : dialect === "mysql" ? mysqlSchema : sqliteSchema;
