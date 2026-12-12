@@ -71,7 +71,7 @@
 - **Family Sharing** — share accounts, budgets, debts and recurring rules with the whole family or specific users, with view/edit permissions
 - **Admin User Management** — the first user administers accounts: create members, reset passwords
 - **Two-Factor Authentication** — TOTP codes from any authenticator app
-- **Personal API Tokens** — bearer tokens for external clients
+- **Personal API Tokens** — bearer tokens for external clients; account security, sessions and linked identities require a browser session. Only verified tokens can bypass the mutation Origin guard on supported API routes.
 - **JWT Authentication** — secure app access
 - **Password Encryption** — account protection
 ### Localization
