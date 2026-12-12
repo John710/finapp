@@ -26,6 +26,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // Next's extensionless subpath is a bundler convention, not a Node ESM export.
+    if (specifier === "next/server") return nextResolve("next/server.js", context);
     if (!specifier.startsWith("@/")) return nextResolve(specifier, context);
     const base = path.join(root, "src", specifier.slice(2));
     for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {

@@ -16,6 +16,7 @@ import { db } from "./db/index.ts";
 import { schema } from "./db/schema.ts";
 import { env } from "./env.ts";
 import { errorBody, getReqLang } from "./i18n-server.ts";
+import { requiresCookieAuthority } from "./server/mutation-origin.ts";
 
 export interface SessionUser {
   userId: number;
@@ -45,6 +46,7 @@ function hashToken(token: string): string {
 // full account takeover. `routeUrl` is the matched route pattern.
 export function apiTokenForbidden(method: string, routeUrl: string): boolean {
   const url = String(routeUrl || "");
+  if (requiresCookieAuthority(url)) return true;
   if (url.startsWith("/api/v1/users/tokens")) return true;
   if (url.startsWith("/api/v1/invites")) return true;
   if (url.startsWith("/api/v1/invite/")) return true;

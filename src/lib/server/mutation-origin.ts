@@ -7,8 +7,8 @@
  * sibling deployments) or carry no browser origin at all (a non-browser client).
  * With no trusted origin configured, the request's own host is the origin. Fetch
  * Metadata covers browsers that send no Origin: cross-site and same-site requests
- * without one are refused. Requests bearing an Authorization header (API tokens)
- * are exempt: browsers cannot attach those cross-site, so there is no CSRF surface.
+ * without one are refused. The proxy may exempt an authenticated API-token
+ * identity; an Authorization header alone grants no exemption here.
  */
 import { env } from "../env.ts";
 
@@ -26,9 +26,22 @@ const trusted = new Set(
     .filter(Boolean),
 );
 
+/** These handlers create accounts or delegate authority to a better-auth cookie. */
+export function requiresCookieAuthority(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "");
+  return (
+    path.startsWith("/api/v1/auth/") ||
+    path === "/api/v1/setup" ||
+    path.startsWith("/api/v1/invite/") ||
+    path === "/api/v1/users/logout" ||
+    path === "/api/v1/users/sessions" ||
+    path.startsWith("/api/v1/users/sessions/") ||
+    path === "/api/v1/users/linked-account"
+  );
+}
+
 /** The rejection response, or null when the mutation may proceed. */
 export function rejectUntrustedMutation(request: Request): Response | null {
-  if (request.headers.get("authorization")) return null;
   const origin = request.headers.get("origin");
   const site = request.headers.get("sec-fetch-site");
   let allowed: boolean;

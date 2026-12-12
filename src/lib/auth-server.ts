@@ -17,8 +17,9 @@
  *   accounts need an invite — presented by the invite flow as a header, by
  *   OIDC as a cookie set by the start route), so an OAuth callback cannot
  *   mint an account invite-free. Internal server-side creation (setup,
- *   admin-created users) marks itself with a header only our code sets.
+ *   admin-created users) carries a private async context, never an HTTP header.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
@@ -33,7 +34,9 @@ import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
 import { acquireDbLock } from "./server/db-lock.ts";
 import { consumeInvite, usableInvite } from "./server/invites.ts";
 
-/** The invite code a creation carries: internal header first, then the OIDC invite cookie. */
+const internalCreation = new AsyncLocalStorage<boolean>();
+
+/** The invite code a creation carries: invite header first, then the OIDC invite cookie. */
 function inviteCodeFromHeaders(headers: Headers | undefined): string | null {
   const header = headers?.get("x-finapp-invite")?.trim();
   if (header) return header;
@@ -121,10 +124,9 @@ export function createAuth() {
         create: {
           before: async (userRecord, ctx) => {
             const headers = ctx?.headers;
-            // Internal creation (setup handled by the count below, admin-created
-            // users): our own server code marks it; external requests cannot
-            // set this header on calls our code makes.
-            if (headers?.get("x-finapp-internal")) {
+            // Only createUserAccount can grant this capability. Incoming HTTP
+            // headers cannot authorize internal setup or admin-created users.
+            if (internalCreation.getStore() === true) {
               return { data: userRecord };
             }
             const countUsers = async () => {
@@ -248,16 +250,17 @@ export async function createUserAccount(input: {
 }): Promise<number> {
   const headers = new Headers();
   if (input.inviteCode) headers.set("x-finapp-invite", input.inviteCode);
-  if (input.internalCreate) headers.set("x-finapp-internal", "admin-create");
-  const created = await auth.api.signUpEmail({
-    body: {
-      name: input.login,
-      email: `u${crypto.randomUUID()}@finapp.invalid`,
-      username: input.login,
-      password: input.password,
-    },
-    headers,
-  });
+  const created = await internalCreation.run(input.internalCreate === true, () =>
+    auth.api.signUpEmail({
+      body: {
+        name: input.login,
+        email: `u${crypto.randomUUID()}@finapp.invalid`,
+        username: input.login,
+        password: input.password,
+      },
+      headers,
+    }),
+  );
   const userId = Number(created.user.id);
   const patch: Partial<typeof schema.users.$inferInsert> = {};
   if (input.language) patch.language = input.language;
