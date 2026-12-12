@@ -15,6 +15,7 @@ process.env.BETTER_AUTH_SECRET = "boundary-test-secret-0123456789abcdef";
 process.env.ENCRYPTION_KEY = "ab".repeat(32);
 process.env.BETTER_AUTH_URL = origin;
 process.env.TRUSTED_ORIGINS = "https://trusted.example";
+process.env.TRUSTED_PROXIES = "192.0.2.254";
 process.env.OIDC_ISSUER = "";
 process.env.OIDC_CLIENT_ID = "";
 process.env.OIDC_CLIENT_SECRET = "";

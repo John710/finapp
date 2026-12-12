@@ -136,6 +136,14 @@ its version.
 
 The application does **not** enforce HTTPS or send HSTS headers itself. For production deployments, place FinApp behind a reverse proxy (Traefik, Nginx, Caddy, etc.) and configure TLS and HSTS there. This keeps plain HTTP access working for local development without breaking the app.
 
+Authentication and route rate limits ignore forwarded IP headers until `TRUSTED_PROXIES` lists
+the reverse proxies' IP addresses or CIDR ranges. Configure only those proxies, make the origin
+reachable only through them, and have them overwrite or append the real sender to `X-Forwarded-For`.
+The nearest untrusted address identifies the client; an arbitrary leftmost value or `X-Real-IP`
+does not. With the setting empty, requests share an `unknown` route-limit identity. Route counters
+are bounded to 10,000 active identities per process and reject new identities at capacity without
+evicting existing limits; expired entries are reclaimed automatically.
+
 Example — Caddy:
 
 ```
@@ -208,6 +216,7 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | `ENCRYPTION_KEY` | 64-char hex key for sensitive user data — **required**, the server does not start without it (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Server-wide CoinGecko API key, used when a user has not saved their own in Settings | — |
 | `TRUSTED_ORIGINS` | Additional browser origins allowed to call the mutating API endpoints, comma-separated (the app's own `BETTER_AUTH_URL` origin is always allowed); empty trusts only the site's own host | — |
+| `TRUSTED_PROXIES` | Trusted reverse-proxy IPs/CIDRs, comma-separated; empty ignores forwarded IPs for authentication and route rate limits. Restrict direct access to the origin and configure only proxies that overwrite or append the real sender to `X-Forwarded-For` | — |
 | `PUSH_SEND_TIMEOUT` | Timeout for sending one Web Push notification, in milliseconds | `10000` |
  
 ---

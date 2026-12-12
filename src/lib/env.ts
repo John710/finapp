@@ -26,6 +26,9 @@ const envSchema = z.object({
   // top of BETTER_AUTH_URL; empty trusts only the site's own host (see
   // server/mutation-origin.ts, the HomeHub pattern).
   TRUSTED_ORIGINS: z.string().default(""),
+  // Only proxies that overwrite/append the real sender to X-Forwarded-For.
+  // Empty ignores forwarded IPs for authentication and route rate limits.
+  TRUSTED_PROXIES: z.string().default(""),
   // The issuer base URL of the identity provider; the discovery document URL
   // is derived from it (lib/oidc.ts). All three OIDC values are set together
   // or not at all — checked below, so a half-configured provider fails loudly

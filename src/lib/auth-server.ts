@@ -31,6 +31,7 @@ import { db, dialect } from "./db/index.ts";
 import { dialectSchema, schema } from "./db/schema.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
+import { proxyIpOptions } from "./proxy-ip.ts";
 import { acquireDbLock } from "./server/db-lock.ts";
 import {
   commitInvite,
@@ -249,6 +250,7 @@ export function createAuth() {
       },
     },
     advanced: {
+      ipAddress: proxyIpOptions(env.TRUSTED_PROXIES),
       database: {
         generateId: "serial",
       },
