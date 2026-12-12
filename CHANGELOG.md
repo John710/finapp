@@ -1,6 +1,17 @@
 ## [Unreleased]
 
 ### Fixed
+- Outbound fetches follow the HomeHub redirect rules on every hop: addresses are
+  SSRF-checked at connect time, caller headers never cross an origin boundary, and a
+  request body is never forwarded to another origin — CoinGecko and fiat rates go
+  through the guarded fetch too, instead of bare fetch by @John710
+- Attachment uploads are verified by raster magic bytes (the type stored is the type
+  the bytes carry), and only verified images render inline when served by @John710
+- The first administrator is also claimed in the database: a unique bootstrap key
+  admits exactly one initial admin ever, uniqueness checks live in one suite copy
+  (`db/helpers.ts`), sign-out unsubscribes the browser's push endpoint first, the
+  entrypoint forwards shutdown signals to the server, and CI runs the notification
+  sender's Go tests by @John710
 - Notification delivery follows the HomeHub model: push is sent through the SSRF-guarded
   transport with a real abort deadline, a notification's success flag reflects actual
   delivery, duplicates are claimed atomically by a unique key instead of a check-then-insert,

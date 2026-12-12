@@ -1,6 +1,13 @@
 version: 2
 
 updates:
+  - package-ecosystem: gomod
+    directory: /tools/shoutrrr
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

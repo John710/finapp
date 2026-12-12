@@ -42,11 +42,14 @@ export const users = mysqlTable(
     notificationPrefs: text("notification_prefs"),
     // mediumtext: the API accepts avatar data URLs up to 700k characters, past text's 64 KiB.
     avatar: mediumtext(),
+    /** The one-time "initial-admin" marker: the unique index admits a single first administrator ever (the HomeHub pattern). */
+    bootstrapKey: varchar("bootstrap_key", { length: 64 }),
     role: varchar({ length: 10 }).default("user").notNull(),
   },
   (table) => [
     uniqueIndex("users_email_unique").on(table.email),
     uniqueIndex("users_username_unique").on(table.username),
+    uniqueIndex("users_bootstrap_unique").on(table.bootstrapKey),
   ],
 );
 

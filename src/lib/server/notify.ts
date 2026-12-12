@@ -8,7 +8,7 @@ import { and, desc, eq } from "drizzle-orm";
 import pLimit from "p-limit";
 import { generateRequestDetails } from "web-push";
 import { decrypt } from "../crypto.ts";
-import { insertReturning } from "../db/helpers.ts";
+import { insertReturning, isUniqueViolation } from "../db/helpers.ts";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 import { env } from "../env.ts";
@@ -17,33 +17,6 @@ import { isNotificationEnabled, parseNotificationPrefs } from "./notify-types.ts
 import { sendShoutrrr } from "./shoutrrr.ts";
 
 const pushLimit = pLimit(5);
-
-/**
- * Whether a driver error is a unique-constraint violation on any dialect — the
- * auth-session check, kept local: importing auth-session would drag next/server
- * into this module (and its unit tests).
- */
-function isDuplicateError(err: unknown): boolean {
-  if (typeof err !== "object" || err === null) return false;
-  let current: unknown = err;
-  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
-    const e = current as { code?: unknown; errno?: unknown };
-    const code = String(e.code ?? "");
-    if (
-      code === "23505" ||
-      code === "ER_DUP_ENTRY" ||
-      code === "SQLITE_CONSTRAINT_UNIQUE" ||
-      code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
-      e.errno === 1062
-    ) {
-      return true;
-    }
-    current = (current as { cause?: unknown }).cause;
-  }
-  return /unique constraint|duplicate entry/i.test(
-    err instanceof Error ? err.message : String(err),
-  );
-}
 
 export interface NotificationData {
   entity_id?: string | number;
@@ -257,7 +230,7 @@ export async function notify(
   } catch (err) {
     // A lost dedupe claim: the matching notification is still unread, so this
     // repeat raises nothing on any channel.
-    if (dedupeKey && isDuplicateError(err)) return result;
+    if (dedupeKey && isUniqueViolation(err)) return result;
     console.warn(err, "Bell notification failed");
   }
 

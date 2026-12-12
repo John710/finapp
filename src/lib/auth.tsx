@@ -111,6 +111,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback<AuthValue["signOut"]>(async () => {
+    // Unsubscribe this browser's push endpoint first (the HomeHub pattern): the row
+    // belongs to this account, and a later different account in the same browser
+    // reassigns it on subscribe either way.
+    try {
+      if ("serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) {
+          await api("/unsubscribe", { method: "POST", body: { endpoint: subscription.endpoint } });
+          await subscription.unsubscribe();
+        }
+      }
+    } catch {
+      // Signing out must remain possible when push is unavailable.
+    }
     try {
       await api("/users/logout", { method: "POST" });
     } finally {

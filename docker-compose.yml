@@ -26,6 +26,8 @@ services:
         condition: service_healthy
     security_opt:
       - no-new-privileges:true
+    init: true
+    stop_grace_period: 30s
     restart: unless-stopped
     ports:
       - "${PORT:-6253}:${PORT:-6253}"

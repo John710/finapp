@@ -61,4 +61,7 @@ const server = spawn(process.execPath, [path.join(process.cwd(), "server.js")], 
   stdio: "inherit",
   env: process.env,
 });
-server.on("exit", (code) => process.exit(code ?? 0));
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.on(signal, () => server.kill(signal));
+}
+server.on("exit", (code, signal) => process.exit(code ?? (signal === "SIGTERM" ? 143 : 1)));

@@ -1,14 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  isDuplicateError,
-  jsonError,
-  parseIdParam,
-  resolveUser,
-  toSnakeKeys,
-} from "@/lib/auth-session";
-import { deleteReturning, updateReturning } from "@/lib/db/helpers";
+import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { deleteReturning, isUniqueViolation, updateReturning } from "@/lib/db/helpers";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { catalogAdminResponse } from "@/lib/server/catalog";
@@ -37,7 +30,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
     return NextResponse.json(toSnakeKeys(updated));
   } catch (err) {
-    if (isDuplicateError(err)) {
+    if (isUniqueViolation(err)) {
       return NextResponse.json(errorBody("errors.duplicate", {}, lang), { status: 409 });
     }
     throw err;

@@ -1,14 +1,8 @@
 import { asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  isDuplicateError,
-  jsonError,
-  resolveUser,
-  toSnakeKeys,
-} from "@/lib/auth-session";
-import { insertReturning } from "@/lib/db/helpers";
+import { getUserLang, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { insertReturning, isUniqueViolation } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -66,7 +60,7 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json(toSnakeKeys(created), { status: 201 });
   } catch (err) {
-    if (isDuplicateError(err)) {
+    if (isUniqueViolation(err)) {
       return NextResponse.json(errorBody("errors.duplicate", {}, lang), { status: 409 });
     }
     throw err;

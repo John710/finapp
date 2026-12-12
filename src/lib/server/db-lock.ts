@@ -10,35 +10,13 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, lt } from "drizzle-orm";
+import { isUniqueViolation } from "../db/helpers.ts";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 
 /** The storage timestamp format (as in auth-session storageNow, kept local to avoid a cycle). */
 function storageNow(offsetMs = 0): string {
   return new Date(Date.now() + offsetMs).toISOString().slice(0, 19).replace("T", " ");
-}
-
-/** Whether a driver error is a unique-constraint violation on any dialect (auth-session's check). */
-function isDuplicateError(err: unknown): boolean {
-  if (typeof err !== "object" || err === null) return false;
-  let current: unknown = err;
-  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
-    const e = current as { code?: unknown; errno?: unknown };
-    const code = String(e.code ?? "");
-    if (
-      code === "23505" ||
-      code === "ER_DUP_ENTRY" ||
-      code === "SQLITE_CONSTRAINT_UNIQUE" ||
-      code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
-      e.errno === 1062
-    ) {
-      return true;
-    }
-    current = (current as { cause?: unknown }).cause;
-  }
-  return /unique constraint|duplicate entry/i.test(
-    err instanceof Error ? err.message : String(err),
-  );
 }
 
 /** How long a holder may go silent before its lease is taken over. */
@@ -65,7 +43,7 @@ export async function acquireDbLock(resource: string): Promise<() => Promise<voi
         updatedAt: storageNow(),
       });
     } catch (error) {
-      if (!isDuplicateError(error)) throw error;
+      if (!isUniqueViolation(error)) throw error;
       await db
         .update(schema.notificationState)
         .set({ valueJson: token, updatedAt: storageNow() })

@@ -1,13 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  isDuplicateError,
-  jsonError,
-  resolveUser,
-  storageNow,
-} from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { isUniqueViolation } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { assertUrlAllowed } from "@/lib/server/ssrf";
@@ -75,7 +70,7 @@ export async function POST(request: NextRequest) {
       });
     } catch (err) {
       // A parallel subscribe of the same endpoint landed first: take the row over.
-      if (!isDuplicateError(err)) throw err;
+      if (!isUniqueViolation(err)) throw err;
       await db
         .update(schema.pushSubscriptions)
         .set({ userId: resolved.user.userId, p256Dh: sub.keys.p256dh, auth: sub.keys.auth })

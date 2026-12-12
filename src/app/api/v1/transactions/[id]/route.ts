@@ -2,14 +2,8 @@ import Decimal from "decimal.js";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  isDuplicateError,
-  resolveUser,
-  storageNow,
-  toSnakeKeys,
-} from "@/lib/auth-session";
-import { insertReturning, updateReturning } from "@/lib/db/helpers";
+import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { insertReturning, isUniqueViolation, updateReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -164,7 +158,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     });
   } catch (err) {
     if (
-      isDuplicateError(err) &&
+      isUniqueViolation(err) &&
       String((err as Error).message).includes("transactions_recurring_occ_uniq")
     ) {
       return NextResponse.json(

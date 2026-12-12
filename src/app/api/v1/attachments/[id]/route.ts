@@ -6,6 +6,7 @@ import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-se
 import { deleteReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
+import { rasterContentType } from "@/lib/server/image-content";
 
 /** GET /api/v1/attachments/:id — the file bytes with cache validators. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -27,14 +28,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const data = Buffer.isBuffer(att.data) ? att.data : Buffer.from(att.data as Uint8Array);
   const etag = `"${crypto.createHash("md5").update(data).digest("hex")}"`;
   const asciiName = att.filename.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "");
+  // Only bytes that verify as the raster type they claim may render inline
+  // (the HomeHub pattern); anything else — including a legacy spoofed image —
+  // downloads as opaque bytes.
+  const isImage = att.mime.startsWith("image/");
+  const verifiedImage = isImage && rasterContentType(data) === att.mime;
+  const serveType = isImage && !verifiedImage ? "application/octet-stream" : att.mime;
   // Images and PDFs may render inline; everything else downloads. The stored type
   // is asserted with nosniff and a sandboxing CSP whatever it is, as in Familee.
-  const inline = /^image\//.test(att.mime) || att.mime === "application/pdf";
+  const inline = verifiedImage || att.mime === "application/pdf";
   return new NextResponse(new Uint8Array(data), {
     headers: {
       ETag: etag,
       "Cache-Control": "private, no-cache",
-      "Content-Type": att.mime,
+      "Content-Type": serveType,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(att.filename)}`,

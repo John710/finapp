@@ -37,11 +37,14 @@ export const users = sqliteTable(
     shoutrrrUrl: text("shoutrrr_url"),
     notificationPrefs: text("notification_prefs"),
     avatar: text(),
+    /** The one-time "initial-admin" marker: the unique index admits a single first administrator ever (the HomeHub pattern). */
+    bootstrapKey: text("bootstrap_key"),
     role: text().default("user").notNull(),
   },
   (table) => [
     uniqueIndex("users_email_unique").on(table.email),
     uniqueIndex("users_username_unique").on(table.username),
+    uniqueIndex("users_bootstrap_unique").on(table.bootstrapKey),
   ],
 );
 

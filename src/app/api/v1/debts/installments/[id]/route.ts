@@ -2,13 +2,8 @@ import Decimal from "decimal.js";
 import { and, eq, ne } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  isDuplicateError,
-  parseIdParam,
-  resolveUser,
-  storageNow,
-} from "@/lib/auth-session";
+import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
+import { isUniqueViolation } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
@@ -98,7 +93,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       .set(patch)
       .where(eq(schema.debtInstallments.id, installment.id));
   } catch (err) {
-    if (isDuplicateError(err)) {
+    if (isUniqueViolation(err)) {
       return NextResponse.json(
         abortBody("installment_date_taken", lang, { date: body.due_date ?? "" }),
         { status: 409 },

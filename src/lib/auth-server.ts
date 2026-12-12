@@ -154,7 +154,7 @@ export function createAuth() {
                     message: "Setup requires a request context",
                   });
                 }
-                return { data: { ...userRecord, role: "admin" } };
+                return { data: { ...userRecord, role: "admin", bootstrapKey: "initial-admin" } };
               }
             }
             const code = inviteCodeFromHeaders(headers);
@@ -212,6 +212,7 @@ export function createAuth() {
           defaultValue: "user",
           input: false,
         },
+        bootstrapKey: { type: "string", required: false, input: false, returned: false },
       },
     },
     advanced: {
@@ -242,6 +243,8 @@ export async function createUserAccount(input: {
   role?: string;
   inviteCode?: string;
   internalCreate?: boolean;
+  /** Marks the account with the one-time bootstrap key (first-run setup). */
+  bootstrap?: boolean;
 }): Promise<number> {
   const headers = new Headers();
   if (input.inviteCode) headers.set("x-finapp-invite", input.inviteCode);
@@ -259,6 +262,7 @@ export async function createUserAccount(input: {
   const patch: Partial<typeof schema.users.$inferInsert> = {};
   if (input.language) patch.language = input.language;
   if (input.role) patch.role = input.role;
+  if (input.bootstrap) patch.bootstrapKey = "initial-admin";
   if (Object.keys(patch).length > 0) {
     await db.update(schema.users).set(patch).where(eq(schema.users.id, userId));
   }

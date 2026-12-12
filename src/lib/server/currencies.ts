@@ -11,6 +11,7 @@ import { schema } from "../db/schema.ts";
 import { env } from "../env.ts";
 import { FALLBACK_CRYPTO_LIST } from "./crypto-fallback.ts";
 import fiatCurrencies from "./fiatCurrencies.json" with { type: "json" };
+import { guardedFetch } from "./http-fetch.ts";
 
 export interface CryptoCoin {
   id: string;
@@ -67,7 +68,7 @@ async function coingeckoFetch(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const res = await fetch(url, {
+      const res = await guardedFetch(url, {
         headers: buildHeaders(apiKey),
         signal: AbortSignal.timeout(15000),
       });
@@ -187,7 +188,7 @@ export async function updateExchangeRates(
   // All external HTTP calls happen BEFORE any writes: with retries they can
   // take a minute or more, and holding connections for that long starves
   // the rest of the app.
-  const fiatRes = await fetch(FAWAZAHMED0_URL, {
+  const fiatRes = await guardedFetch(FAWAZAHMED0_URL, {
     headers: { Accept: "application/json", "User-Agent": "FinApp/1.0" },
     signal: AbortSignal.timeout(15000),
   });

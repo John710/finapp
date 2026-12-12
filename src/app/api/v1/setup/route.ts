@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
       language: lang,
       role: "admin",
       internalCreate: true,
+      bootstrap: true,
     });
     return NextResponse.json({ success: true });
   });

@@ -5,6 +5,7 @@ import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-se
 import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
+import { rasterContentType } from "@/lib/server/image-content";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 const ALLOWED_MIME = [/^image\/(png|jpe?g|webp|gif)$/, /^application\/pdf$/, /^text\/plain$/];
@@ -42,13 +43,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (file.size > MAX_ATTACHMENT_SIZE) {
     return jsonError("errors.attachment_too_large", lang, 400);
   }
-  const mime = file.type || "application/octet-stream";
-  if (!ALLOWED_MIME.some((re) => re.test(mime))) {
+  const declaredMime = file.type || "application/octet-stream";
+  if (!ALLOWED_MIME.some((re) => re.test(declaredMime))) {
     return jsonError("errors.attachment_invalid_type", lang, 400);
   }
   const buffer = Buffer.from(await file.arrayBuffer());
   if (buffer.length > MAX_ATTACHMENT_SIZE) {
     return jsonError("errors.attachment_too_large", lang, 400);
+  }
+  // An image is stored under the type its bytes actually carry (the HomeHub
+  // pattern): a declared image/png whose bytes are not PNG is refused, never
+  // relabeled. Non-image types keep their declared type.
+  let mime = declaredMime;
+  if (declaredMime.startsWith("image/")) {
+    const detected = rasterContentType(buffer);
+    if (detected === null) {
+      return jsonError("errors.attachment_invalid_type", lang, 400);
+    }
+    mime = detected;
   }
 
   const created = await insertReturning(

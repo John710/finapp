@@ -9,6 +9,20 @@ import {
 } from "drizzle-orm";
 import { db, dialect } from "./index.ts";
 
+/** Recognize only uniqueness conflicts, including errors wrapped by Drizzle (the HomeHub pattern). */
+export function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const value = error as { code?: string; errno?: number; cause?: unknown };
+  return (
+    value.code === "23505" ||
+    value.code === "ER_DUP_ENTRY" ||
+    value.code === "SQLITE_CONSTRAINT_UNIQUE" ||
+    value.code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
+    value.errno === 1062 ||
+    (value.cause !== error && isUniqueViolation(value.cause))
+  );
+}
+
 /**
  * FinApp — dialect-agnostic write helpers for the sites that used
  * `INSERT/UPDATE ... RETURNING`, which MySQL does not support.
