@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
+
 ### Fixed
 - Outbound fetches follow the HomeHub redirect rules on every hop: addresses are
   SSRF-checked at connect time, caller headers never cross an origin boundary, and a

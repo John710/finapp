@@ -360,3 +360,7 @@ fails when `src/locales/en.json` and `ru.json` stop carrying the same keys.
 ## 📄 License
  
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Development conventions
+
+The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.
