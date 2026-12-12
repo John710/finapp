@@ -17,8 +17,12 @@ export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 /** The page of the newest release, which GitHub keeps at this address. */
 export const LATEST_RELEASE_URL = `${REPOSITORY_URL}/releases/latest`;
 
-/** The version of this build (read from package.json), shown in the footer. */
-export const APP_VERSION: string = pkg.version;
+/**
+ * The version of this build, shown in the footer. Normally package.json's; CI passes the git
+ * tag number (beta suffix included) as a build argument, so a beta image's footer says
+ * "1.6.0-beta.2" instead of pretending to be the release.
+ */
+export const APP_VERSION: string = process.env.NEXT_PUBLIC_APP_VERSION || pkg.version;
 
 /**
  * The numbers of a version: "1.5.1" and "v1.5.1" both read as [1, 5, 1]. A tag that is not a plain
@@ -28,9 +32,11 @@ export function parseVersion(text: string | null | undefined): number[] | null {
   if (typeof text !== "string") return null;
 
   const tag = text.trim().replace(/^v/i, "");
-  if (!/^\d+(\.\d+)*$/.test(tag)) return null;
+  // A prerelease suffix reads past to the release numbers ("1.6.0-beta.2" as 1.6.0).
+  const core = tag.split("-")[0] ?? "";
+  if (!/^\d+(\.\d+)*$/.test(core)) return null;
 
-  return tag.split(".").map(Number);
+  return core.split(".").map(Number);
 }
 
 /**
