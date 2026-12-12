@@ -25,11 +25,10 @@ interface AcceptInviteBody {
 /**
  * POST /api/v1/invite/:code — public: the account is created here; signing in
  * happens afterwards with the usual form. The code is presented to the
- * create-user hook (see auth-server.ts), which takes it atomically before
+ * create-user hook (see auth-server.ts), which reserves it atomically before
  * inserting: two people cannot share one link, and if the race is lost the
- * refusal surfaces here as invite_used. (If account creation then fails for
- * another reason — say a taken login — the invite stays consumed; the link
- * was spent on the attempt.)
+ * refusal surfaces here as invite_used. Failed user creation releases the
+ * reservation for a retry; once the user exists the invitation stays consumed.
  */
 export async function POST(
   request: NextRequest,

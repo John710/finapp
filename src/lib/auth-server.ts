@@ -24,7 +24,7 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { count, eq } from "drizzle-orm";
 import { db, dialect } from "./db/index.ts";
@@ -32,9 +32,20 @@ import { dialectSchema, schema } from "./db/schema.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
 import { acquireDbLock } from "./server/db-lock.ts";
-import { consumeInvite, usableInvite } from "./server/invites.ts";
+import {
+  commitInvite,
+  type InviteClaim,
+  releaseInvite,
+  reserveInvite,
+  usableInvite,
+} from "./server/invites.ts";
 
 const internalCreation = new AsyncLocalStorage<boolean>();
+
+type CreationContext = {
+  finappInviteClaim?: InviteClaim;
+  finappSetupRelease?: () => Promise<void>;
+};
 
 /** The invite code a creation carries: invite header first, then the OIDC invite cookie. */
 function inviteCodeFromHeaders(headers: Headers | undefined): string | null {
@@ -119,6 +130,21 @@ export function createAuth() {
         requireLocalEmailVerified: false,
       },
     },
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        const bag = ctx.context as CreationContext;
+        // Runs for both email signup and OAuth callbacks. Successful user
+        // creation already committed/deleted its claim in the database hook.
+        if (bag.finappInviteClaim) {
+          await releaseInvite(bag.finappInviteClaim);
+          delete bag.finappInviteClaim;
+        }
+        if (bag.finappSetupRelease) {
+          await bag.finappSetupRelease();
+          delete bag.finappSetupRelease;
+        }
+      }),
+    },
     databaseHooks: {
       user: {
         create: {
@@ -144,9 +170,7 @@ export function createAuth() {
                 // Another process won the setup while we waited; nothing to serialize.
                 await release();
               } else {
-                const bag = ctx?.context as
-                  | { finappSetupRelease?: () => Promise<void> }
-                  | undefined;
+                const bag = ctx?.context as CreationContext | undefined;
                 if (bag) {
                   bag.finappSetupRelease = release;
                 } else {
@@ -170,16 +194,23 @@ export function createAuth() {
                 message: "Registration is closed: an invitation is required",
               });
             }
-            if (!(await consumeInvite(inv.id))) {
+            const bag = ctx?.context as CreationContext | undefined;
+            const claim = bag ? await reserveInvite(inv.id) : null;
+            if (!claim || !bag) {
               throw APIError.from("FORBIDDEN", {
                 code: "REGISTRATION_CLOSED",
                 message: "Registration is closed: an invitation is required",
               });
             }
+            bag.finappInviteClaim = claim;
             return { data: { ...userRecord, role: inv.role === "admin" ? "admin" : "user" } };
           },
-          after: async (_createdUser, ctx) => {
-            const bag = ctx?.context as { finappSetupRelease?: () => Promise<void> } | undefined;
+          after: async (createdUser, ctx) => {
+            const bag = ctx?.context as CreationContext | undefined;
+            if (bag?.finappInviteClaim) {
+              await commitInvite(bag.finappInviteClaim, Number(createdUser.id));
+              delete bag.finappInviteClaim;
+            }
             if (bag?.finappSetupRelease) {
               await bag.finappSetupRelease();
               delete bag.finappSetupRelease;

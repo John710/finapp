@@ -80,6 +80,8 @@ export const invites = sqliteTable(
     expiresAt: text("expires_at"),
     usedAt: text("used_at"),
     usedBy: integer("used_by"),
+    reservationToken: text("reservation_token"),
+    reservedUntil: text("reserved_until"),
   },
   (table) => [
     index("invites_code_idx").on(table.code),

@@ -3,6 +3,7 @@
 - Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
 
 ### Fixed
+- Invitations are reserved for two minutes and consumed only after account creation, recording the new user ID. Failed user inserts release their reservation for retry; expired reservations can be reclaimed without allowing stale requests to release or consume another request's lease.
 - Account creation trusts a private server context instead of a forgeable internal header; setup, administrator creation and invitation checks remain supported.
 - Mutation Origin checks use the authenticated identity rather than the presence of an Authorization header. Personal API tokens cannot authorize cookie-backed session or linked-account operations, including requests carrying another user's cookie. Covered by 34 new authentication boundary regressions.
 - Outbound fetches follow the HomeHub redirect rules on every hop: addresses are

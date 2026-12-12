@@ -85,6 +85,8 @@ export const invites = mysqlTable(
     expiresAt: datetime("expires_at", { mode: "string" }),
     usedAt: datetime("used_at", { mode: "string" }),
     usedBy: int("used_by"),
+    reservationToken: varchar("reservation_token", { length: 64 }),
+    reservedUntil: datetime("reserved_until", { mode: "string" }),
   },
   (table) => [
     index("invites_code_idx").on(table.code),

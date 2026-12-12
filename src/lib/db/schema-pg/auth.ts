@@ -83,6 +83,8 @@ export const invites = pgTable(
     expiresAt: timestamp("expires_at", { mode: "string" }),
     usedAt: timestamp("used_at", { mode: "string" }),
     usedBy: integer("used_by"),
+    reservationToken: text("reservation_token"),
+    reservedUntil: timestamp("reserved_until", { mode: "string" }),
   },
   (table) => [
     index("invites_code_idx").on(table.code),
