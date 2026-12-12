@@ -30,6 +30,7 @@ import { db, dialect } from "./db/index.ts";
 import { dialectSchema, schema } from "./db/schema.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
+import { acquireDbLock } from "./server/db-lock.ts";
 import { consumeInvite, usableInvite } from "./server/invites.ts";
 
 /** The invite code a creation carries: internal header first, then the OIDC invite cookie. */
@@ -126,9 +127,35 @@ export function createAuth() {
             if (headers?.get("x-finapp-internal")) {
               return { data: userRecord };
             }
-            const [{ value: userCount }] = await db.select({ value: count() }).from(schema.users);
+            const countUsers = async () => {
+              const [row] = await db.select({ value: count() }).from(schema.users);
+              return row?.value ?? 0;
+            };
+            let userCount = await countUsers();
             if (userCount === 0) {
-              return { data: { ...userRecord, role: "admin" } };
+              // The first-admin claim is serialized in the database (server/db-lock.ts,
+              // the HomeHub pattern): hold the lease from the re-count until the after
+              // hook releases it, so two racing first sign-ins cannot both be admins.
+              const release = await acquireDbLock("initial-setup");
+              userCount = await countUsers();
+              if (userCount > 0) {
+                // Another process won the setup while we waited; nothing to serialize.
+                await release();
+              } else {
+                const bag = ctx?.context as
+                  | { finappSetupRelease?: () => Promise<void> }
+                  | undefined;
+                if (bag) {
+                  bag.finappSetupRelease = release;
+                } else {
+                  await release();
+                  throw APIError.from("FORBIDDEN", {
+                    code: "REGISTRATION_CLOSED",
+                    message: "Setup requires a request context",
+                  });
+                }
+                return { data: { ...userRecord, role: "admin" } };
+              }
             }
             const code = inviteCodeFromHeaders(headers);
             const inv = code ? await usableInvite(code) : null;
@@ -148,6 +175,13 @@ export function createAuth() {
               });
             }
             return { data: { ...userRecord, role: inv.role === "admin" ? "admin" : "user" } };
+          },
+          after: async (_createdUser, ctx) => {
+            const bag = ctx?.context as { finappSetupRelease?: () => Promise<void> } | undefined;
+            if (bag?.finappSetupRelease) {
+              await bag.finappSetupRelease();
+              delete bag.finappSetupRelease;
+            }
           },
         },
       },

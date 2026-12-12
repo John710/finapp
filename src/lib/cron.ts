@@ -11,7 +11,7 @@ import { getUserLang, storageNow } from "./auth-session.ts";
 import { db } from "./db/index.ts";
 import { schema } from "./db/schema.ts";
 import { t } from "./i18n-server.ts";
-import { checkDuplicateNotification, notify } from "./server/notify.ts";
+import { notify } from "./server/notify.ts";
 import { loadOccurrenceFlags, serverTodayText } from "./server/recurring-rules";
 import { bookDueRules } from "./server/recurring-run";
 import { shiftDays } from "./server/recurring-schedule.ts";
@@ -138,13 +138,6 @@ export function scheduleJobs(): void {
     for (const rule of rules) {
       if (!rule.nextDate) continue;
       if (String(rule.nextDate) !== shiftDays(today, rule.notifyDaysBefore ?? 0)) continue;
-      const dup = await checkDuplicateNotification({
-        userId: rule.userId,
-        type: "recurring_due_soon",
-        entityId: rule.id,
-        hours: 24,
-      });
-      if (dup) continue;
       const lang = await getUserLang(rule.userId);
       await notify(rule.userId, {
         type: "recurring_due_soon",
@@ -161,6 +154,7 @@ export function scheduleJobs(): void {
         ),
         data: { entity_id: rule.id, url: "/recurring" },
         channels: ["bell", "push", "shoutrrr"],
+        dedupeKey: `recurring_due_soon:${rule.id}`,
       });
     }
   });
@@ -181,13 +175,6 @@ export function scheduleJobs(): void {
       const nextDate = String(rule.nextDate);
       if (paid.get(rule.id)?.has(nextDate)) continue;
       if (skipped.get(rule.id)?.has(nextDate)) continue;
-      const dup = await checkDuplicateNotification({
-        userId: rule.userId,
-        type: "recurring_overdue",
-        entityId: rule.id,
-        hours: 24,
-      });
-      if (dup) continue;
       const lang = await getUserLang(rule.userId);
       await notify(rule.userId, {
         type: "recurring_overdue",
@@ -204,6 +191,7 @@ export function scheduleJobs(): void {
         ),
         data: { entity_id: rule.id, url: "/recurring" },
         channels: ["bell", "push", "shoutrrr"],
+        dedupeKey: `recurring_overdue:${rule.id}`,
       });
     }
   });
@@ -223,13 +211,6 @@ export function scheduleJobs(): void {
         ),
       );
     for (const debt of debts) {
-      const dup = await checkDuplicateNotification({
-        userId: debt.userId,
-        type: "debt_due_soon",
-        entityId: debt.id,
-        hours: 24,
-      });
-      if (dup) continue;
       const lang = await getUserLang(debt.userId);
       await notify(debt.userId, {
         type: "debt_due_soon",
@@ -241,6 +222,7 @@ export function scheduleJobs(): void {
         ),
         data: { entity_id: debt.id, url: "/debts" },
         channels: ["bell", "push", "shoutrrr"],
+        dedupeKey: `debt_due_soon:${debt.id}`,
       });
     }
   });

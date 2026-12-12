@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   if (!resolved.user) return resolved.response;
   await db
     .update(schema.notifications)
-    .set({ isRead: true })
+    .set({ isRead: true, activeDedupeKey: null })
     .where(
       and(
         eq(schema.notifications.userId, resolved.user.userId),

@@ -6,16 +6,44 @@
  */
 import { and, desc, eq } from "drizzle-orm";
 import pLimit from "p-limit";
-import { sendNotification } from "web-push";
+import { generateRequestDetails } from "web-push";
 import { decrypt } from "../crypto.ts";
 import { insertReturning } from "../db/helpers.ts";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 import { env } from "../env.ts";
+import { guardedFetch } from "./http-fetch.ts";
 import { isNotificationEnabled, parseNotificationPrefs } from "./notify-types.ts";
 import { sendShoutrrr } from "./shoutrrr.ts";
 
 const pushLimit = pLimit(5);
+
+/**
+ * Whether a driver error is a unique-constraint violation on any dialect — the
+ * auth-session check, kept local: importing auth-session would drag next/server
+ * into this module (and its unit tests).
+ */
+function isDuplicateError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  let current: unknown = err;
+  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
+    const e = current as { code?: unknown; errno?: unknown };
+    const code = String(e.code ?? "");
+    if (
+      code === "23505" ||
+      code === "ER_DUP_ENTRY" ||
+      code === "SQLITE_CONSTRAINT_UNIQUE" ||
+      code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
+      e.errno === 1062
+    ) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return /unique constraint|duplicate entry/i.test(
+    err instanceof Error ? err.message : String(err),
+  );
+}
 
 export interface NotificationData {
   entity_id?: string | number;
@@ -29,6 +57,8 @@ export async function createNotification(input: {
   title: string;
   message: string;
   data?: NotificationData;
+  /** While set (and unread), a repeat notification for the same key is refused. */
+  activeDedupeKey?: string | null;
 }) {
   return insertReturning(
     schema.notifications,
@@ -38,11 +68,17 @@ export async function createNotification(input: {
       title: input.title,
       message: input.message,
       data: (input.data ?? {}) as Record<string, unknown>,
+      activeDedupeKey: input.activeDedupeKey ?? null,
     },
     schema.notifications.id,
   );
 }
 
+/**
+ * The pre-check half of duplicate suppression, kept for callers that want to skip
+ * work early. The atomic guard is the activeDedupeKey claim inside notify() — this
+ * read alone races a parallel writer, so new callers pass dedupeKey to notify().
+ */
 export async function checkDuplicateNotification(input: {
   userId: number;
   type: string;
@@ -109,34 +145,48 @@ export async function sendPushToAll(
   await Promise.all(
     subs.map((sub) =>
       pushLimit(async () => {
-        let timer: ReturnType<typeof setTimeout> | null = null;
         try {
-          await Promise.race([
-            sendNotification(
-              {
-                endpoint: sub.endpoint,
-                keys: { p256dh: sub.p256dh, auth: sub.auth },
+          // The endpoint is user-supplied, so the encrypted request web-push builds
+          // travels through the guarded fetch (the HomeHub pattern): the address is
+          // SSRF-checked at connect time, redirects are not followed (a push endpoint
+          // is an opaque capability and must not bounce the payload elsewhere), and
+          // the timeout aborts the socket itself — not just the awaiting promise.
+          if (new URL(sub.endpoint).protocol !== "https:") {
+            throw new Error("Push endpoint must use HTTPS");
+          }
+          const request = generateRequestDetails(
+            {
+              endpoint: sub.endpoint,
+              keys: { p256dh: sub.p256dh, auth: sub.auth },
+            },
+            payload,
+            {
+              vapidDetails: {
+                subject: user.subject || "mailto:admin@localhost",
+                publicKey: user.publicKey as string,
+                privateKey: privateKey as string,
               },
-              payload,
-              {
-                vapidDetails: {
-                  subject: user.subject || "mailto:admin@localhost",
-                  publicKey: user.publicKey as string,
-                  privateKey: privateKey as string,
-                },
-              },
+            },
+          );
+          const res = await guardedFetch(sub.endpoint, {
+            method: "POST",
+            headers: Object.fromEntries(
+              Object.entries(request.headers).map(([key, value]) => [key, String(value)]),
             ),
-            new Promise((_, reject) => {
-              timer = setTimeout(() => reject(new Error("Push send timeout")), PUSH_TIMEOUT);
-            }),
-          ]);
+            body: request.body ? new Uint8Array(request.body) : undefined,
+            redirect: "manual",
+            signal: AbortSignal.timeout(PUSH_TIMEOUT),
+          });
+          await res.body?.cancel().catch(() => {});
+          if (res.status < 200 || res.status >= 300) {
+            throw Object.assign(new Error("Push service rejected delivery"), {
+              statusCode: res.status,
+            });
+          }
           sent++;
         } catch (err) {
           const e = err as { statusCode?: number; message?: string };
-          console.warn(
-            { endpoint: sub.endpoint, statusCode: e.statusCode, message: e.message },
-            "Push send failed",
-          );
+          console.warn({ statusCode: e.statusCode, message: e.message }, "Push send failed");
           if (e.statusCode === 410 || e.statusCode === 404) {
             try {
               await db
@@ -152,8 +202,6 @@ export async function sendPushToAll(
             }
           }
           failed++;
-        } finally {
-          if (timer) clearTimeout(timer);
         }
       }),
     ),
@@ -169,12 +217,19 @@ export async function notify(
     message,
     data = {},
     channels = [],
+    dedupeKey = null,
   }: {
     type: string;
     title: string;
     message: string;
     data?: NotificationData;
     channels?: string[];
+    /**
+     * Collapses repeats while a matching notification is still unread: the bell
+     * insert claims the key atomically (unique index), and a lost claim skips
+     * every channel — no check-then-insert race (the HomeHub pattern).
+     */
+    dedupeKey?: string | null;
   },
 ): Promise<{ bell: boolean; push: boolean; shoutrrr: boolean }> {
   if (!channels.length) return { bell: false, push: false, shoutrrr: false };
@@ -196,10 +251,13 @@ export async function notify(
 
   try {
     if (channels.includes("bell")) {
-      await createNotification({ userId, type, title, message, data });
+      await createNotification({ userId, type, title, message, data, activeDedupeKey: dedupeKey });
       result.bell = true;
     }
   } catch (err) {
+    // A lost dedupe claim: the matching notification is still unread, so this
+    // repeat raises nothing on any channel.
+    if (dedupeKey && isDuplicateError(err)) return result;
     console.warn(err, "Bell notification failed");
   }
 
@@ -211,8 +269,8 @@ export async function notify(
         tag: `${type}-${data.entity_id || Date.now()}`,
         data: { url: data.url || "/" },
       });
-      await sendPushToAll(userId, payload);
-      result.push = true;
+      const delivery = await sendPushToAll(userId, payload);
+      result.push = delivery.sent > 0;
     }
   } catch (err) {
     console.warn(err, "Push notification failed");

@@ -5,6 +5,7 @@ import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { t } from "@/lib/i18n-server";
+import { rateLimited } from "@/lib/rate-limit";
 import { sendPushToAll } from "@/lib/server/notify";
 
 /** POST /api/v1/send-test — sends a test push to the caller's devices. */
@@ -13,6 +14,9 @@ export async function POST(request: NextRequest) {
   if (!resolved.user) return resolved.response;
   const userId = resolved.user.userId;
   const lang = await getUserLang(userId);
+  if (rateLimited(`send-test:${userId}`, 5)) {
+    return jsonError("errors.too_many_requests", lang, 429);
+  }
   const body = (await request.json().catch(() => ({}))) as { message?: string };
 
   const rows = await db

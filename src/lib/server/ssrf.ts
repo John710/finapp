@@ -198,6 +198,36 @@ export function assertAddressAllowed(addr: string, hostname: string): void {
 }
 
 /**
+ * Resolves a host and returns one allowed address — every address it answers
+ * with must pass, so the caller (the notification gateway) can pin exactly the
+ * checked address for its connection. Throws SsrfError otherwise.
+ */
+export async function resolveAllowedAddress(hostname: string): Promise<string> {
+  const host = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "")
+    .replace(/\.$/, "");
+
+  let addresses: string[];
+  if (net.isIP(host)) {
+    addresses = [host];
+  } else {
+    try {
+      addresses = (await dns.lookup(host, { all: true })).map((r) => r.address);
+    } catch {
+      throw new SsrfError(`Could not resolve host ${host}`);
+    }
+  }
+  if (addresses.length === 0) {
+    throw new SsrfError(`Host ${host} does not resolve to an address`);
+  }
+  for (const addr of addresses) {
+    assertAddressAllowed(addr, host);
+  }
+  return addresses[0] as string;
+}
+
+/**
  * Checks a URL before the request: resolves the host and asserts every
  * address it answers with. Throws SsrfError if the address is forbidden.
  * Resolution failure is an error here (fail closed) — callers with

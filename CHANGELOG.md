@@ -1,5 +1,23 @@
 ## [Unreleased]
 
+### Fixed
+- Notification delivery follows the HomeHub model: push is sent through the SSRF-guarded
+  transport with a real abort deadline, a notification's success flag reflects actual
+  delivery, duplicates are claimed atomically by a unique key instead of a check-then-insert,
+  and the shoutrrr sender dials only through the checked CONNECT gateway (built from
+  `tools/shoutrrr`), so a target cannot rebind to a private address; multiple shoutrrr
+  targets split on newlines or scheme commas only, keeping commas inside one target (e.g.
+  Telegram chats) intact by @John710
+- MySQL column sizes match the API limits: push endpoints hold 768 characters, avatars are
+  `mediumtext`, and transaction attachments are `mediumblob` (the 5 MiB upload cap fits);
+  the redundant per-user endpoint unique is dropped, and a browser endpoint signing into
+  another account reassigns its subscription instead of failing by @John710
+- First-run setup and the first OIDC sign-in claim the administrator slot under a
+  database lease, and mutating API calls from browsers are origin-checked
+  (`TRUSTED_ORIGINS` extends the trusted set) by @John710
+- Conditional updates on MySQL return no row when the condition matched nothing, so
+  invite consumption and the other guarded writes hold on every dialect by @John710
+
 ## [1.6.0] - 2026-12-12
 
 ### Added

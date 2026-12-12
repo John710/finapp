@@ -1,22 +1,26 @@
 /**
  * FinApp — shoutrrr notifications (webhooks and the shoutrrr CLI services).
  * Ported from the former Fastify plugin; the SSRF guard and secret redaction
- * rules are unchanged.
+ * rules are the suite standard from HomeHub.
+ *
+ * The user's encrypted shoutrrr value may hold several targets (newlines, or
+ * legacy commas before another scheme — a comma inside one target's query,
+ * e.g. Telegram `chats=a,b`, never splits). http(s) webhooks are POSTed through
+ * the guarded fetch, which re-checks the exact address at connect time; every
+ * other service goes through the finapp-shoutrrr helper, whose dialer reaches
+ * the destination only via the CONNECT gateway in notification-gateway.ts —
+ * the gateway resolves and SSRF-checks the host and pins the checked address,
+ * so the CLI cannot be rebinding-redirected to a private target.
  */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { decrypt } from "../crypto.ts";
 import { guardedFetch } from "./http-fetch.ts";
-import { assertShoutrrrTargetAllowed } from "./ssrf.ts";
+import { notificationGateway } from "./notification-gateway.ts";
+import { splitShoutrrrTargets } from "./notify-types.ts";
+import { assertUrlAllowed } from "./ssrf.ts";
 
 const execFileAsync = promisify(execFile);
-
-// Notification targets are user-supplied URLs, so every one passes the SSRF
-// guard (ssrf.ts, the suite standard from HomeHub): loopback/link-local are
-// always refused; private targets need ALLOW_PRIVATE_NETWORKS or an
-// ALLOWED_HOSTS entry (e.g. a self-hosted Gotify behind split-horizon DNS).
-// http(s) webhooks additionally fetch through the guarded dispatcher, which
-// re-checks the exact address at connect time, redirects included.
 
 // Errors from this path can surface in API responses; never include the full
 // URL — Shoutrrr URLs embed bot tokens and API keys in userinfo/query.
@@ -78,23 +82,14 @@ export async function sendShoutrrr(
     throw new Error("Shoutrrr URL is required");
   }
 
-  const urls = String(url)
-    .split(",")
-    .map((u: string) => u.trim())
-    .filter(Boolean);
+  const urls = splitShoutrrrTargets(String(url));
   const errors: string[] = [];
 
   for (const u of urls) {
-    try {
-      await assertShoutrrrTargetAllowed(u);
-    } catch {
-      console.warn({ url: maskUrl(u) }, "Shoutrrr target on a private address blocked");
-      errors.push(`Target ${maskUrl(u)} is on a private network address, which is not allowed`);
-      continue;
-    }
     if (u.startsWith("http://") || u.startsWith("https://")) {
       // Generic webhook fallback, through the connect-time-guarded fetch
       try {
+        await assertUrlAllowed(u);
         const res = await guardedFetch(u, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -117,13 +112,22 @@ export async function sendShoutrrr(
       continue;
     }
 
-    // Use shoutrrr CLI for all other services (gotify, discord, telegram, slack, email, etc.)
+    // Use the finapp-shoutrrr helper for all other services (gotify, discord,
+    // telegram, slack, email, etc.): it dials only through the CONNECT gateway.
+    const gateway = await notificationGateway();
     try {
       const args = ["send", "--url", u, "--message", message];
       if (title) {
         args.push("--title", title);
       }
-      await execFileAsync("shoutrrr", args, { timeout: 30000 });
+      await execFileAsync("finapp-shoutrrr", args, {
+        timeout: 30000,
+        env: {
+          ...process.env,
+          FINAPP_NOTIFICATION_GATEWAY: gateway.address,
+          FINAPP_NOTIFICATION_GATEWAY_TOKEN: gateway.token,
+        },
+      });
     } catch (err) {
       const e = err as { stderr?: unknown };
       console.warn(
@@ -131,6 +135,8 @@ export async function sendShoutrrr(
         "Shoutrrr CLI failed",
       );
       errors.push(`Shoutrrr (${maskUrl(u)}) failed`);
+    } finally {
+      await gateway.close();
     }
   }
 

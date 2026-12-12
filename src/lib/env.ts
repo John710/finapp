@@ -22,6 +22,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default("file:./data/finapp.db"),
   BETTER_AUTH_SECRET: z.string().optional(),
   BETTER_AUTH_URL: z.string().optional(),
+  // Additional browser origins allowed to call the mutating API (comma-separated), on
+  // top of BETTER_AUTH_URL; empty trusts only the site's own host (see
+  // server/mutation-origin.ts, the HomeHub pattern).
+  TRUSTED_ORIGINS: z.string().default(""),
   // The issuer base URL of the identity provider; the discovery document URL
   // is derived from it (lib/oidc.ts). All three OIDC values are set together
   // or not at all — checked below, so a half-configured provider fails loudly

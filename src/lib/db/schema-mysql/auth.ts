@@ -7,6 +7,7 @@ import {
   foreignKey,
   index,
   int,
+  mediumtext,
   mysqlTable,
   text,
   unique,
@@ -39,7 +40,8 @@ export const users = mysqlTable(
     vapidSubject: varchar("vapid_subject", { length: 255 }),
     shoutrrrUrl: text("shoutrrr_url"),
     notificationPrefs: text("notification_prefs"),
-    avatar: text(),
+    // mediumtext: the API accepts avatar data URLs up to 700k characters, past text's 64 KiB.
+    avatar: mediumtext(),
     role: varchar({ length: 10 }).default("user").notNull(),
   },
   (table) => [

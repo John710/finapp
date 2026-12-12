@@ -23,6 +23,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
+import { isValidShoutrrrTarget, splitShoutrrrTargets } from "@/lib/server/notify-types";
 
 interface Session {
   id: number;
@@ -334,14 +335,25 @@ export default function ProfilePage() {
    */
   function shoutrrrUrlProblem(url: string, editing: boolean): string {
     if (!editing || !url) return "";
-    const normalized = normalizeShoutrrrUrl(url).toLowerCase();
+    // Every target in the field must be usable and match the picked provider;
+    // a comma inside one target (Telegram chats) does not split it.
+    const targets = splitShoutrrrTargets(url).map((target) => normalizeShoutrrrUrl(target));
+    if (targets.length === 0 || !targets.every(isValidShoutrrrTarget)) {
+      return t("settings.shoutrrr_url_invalid");
+    }
     if (!shoutrrrProvider) return t("settings.shoutrrr_provider_required");
     if (shoutrrrProvider === "custom") {
-      const http = normalized.startsWith("http://") || normalized.startsWith("https://");
+      const http = targets.every(
+        (target) => target.startsWith("http://") || target.startsWith("https://"),
+      );
       return http ? "" : t("settings.shoutrrr_url_invalid");
     }
     const prefix = shoutrrrProvider;
-    const matches = normalized.startsWith(`${prefix}://`) || normalized.startsWith(`${prefix}+`);
+    const matches = targets.every(
+      (target) =>
+        target.toLowerCase().startsWith(`${prefix}://`) ||
+        target.toLowerCase().startsWith(`${prefix}+`),
+    );
     return matches
       ? ""
       : t("settings.shoutrrr_url_invalid_provider", {
@@ -536,7 +548,10 @@ export default function ProfilePage() {
 
   async function saveShoutrrr(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const url = normalizeShoutrrrUrl(shoutrrrUrl.trim());
+    // Normalize each target on its own and store one per line (the HomeHub pattern).
+    const url = splitShoutrrrTargets(shoutrrrUrl)
+      .map((target) => normalizeShoutrrrUrl(target))
+      .join("\n");
     setShoutrrrUrl(url);
     if (!url || shoutrrrError) return;
     setShoutrrrSaving(true);

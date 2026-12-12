@@ -7,7 +7,6 @@ import {
   integer,
   sqliteTable,
   text,
-  unique,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { users } from "./auth.ts";
@@ -21,6 +20,8 @@ export const notifications = sqliteTable(
     message: text().notNull(),
     data: text({ mode: "json" }).default({}),
     isRead: integer("is_read", { mode: "boolean" }).default(false).notNull(),
+    /** Set while the notification is unread, so a repeat raises nothing (the HomeHub pattern). */
+    activeDedupeKey: text("active_dedupe_key"),
     createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
     userId: integer("user_id"),
   },
@@ -35,6 +36,7 @@ export const notifications = sqliteTable(
       table.type,
       table.createdAt,
     ),
+    uniqueIndex("notification_active_dedupe_unique").on(table.userId, table.activeDedupeKey),
     foreignKey({
       columns: [table.userId],
       foreignColumns: [users.id],
@@ -61,6 +63,17 @@ export const pushSubscriptions = sqliteTable(
       foreignColumns: [users.id],
       name: "push_subscriptions_user_id_fkey",
     }).onDelete("cascade"),
-    unique("push_subscriptions_user_id_endpoint_unique").on(table.endpoint, table.userId),
   ],
+);
+
+/** A lease row (lib/db-lock.ts, the HomeHub pattern): the unique key admits one holder. */
+export const notificationState = sqliteTable(
+  "notification_state",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    stateKey: text("state_key").notNull(),
+    valueJson: text("value_json").notNull(),
+    updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  },
+  (table) => [uniqueIndex("notification_state_key_unique").on(table.stateKey)],
 );

@@ -271,15 +271,27 @@ export function storageNow(offsetMs = 0): string {
 /** Whether a driver error is a unique-constraint violation on any dialect. */
 export function isDuplicateError(err: unknown): boolean {
   if (typeof err !== "object" || err === null) return false;
-  const e = err as {
-    code?: unknown;
-    errno?: unknown;
-    cause?: { code?: unknown; message?: unknown };
-  };
-  const code = String(e.code ?? e.cause?.code ?? "");
-  if (code === "23505" || e.errno === 1062) return true;
-  const message = String(e.cause?.message ?? (err instanceof Error ? err.message : ""));
-  return /unique constraint|duplicate entry/i.test(message);
+  // Walk the cause chain (the HomeHub pattern): Drizzle wraps the driver error,
+  // and each dialect names the violation differently — PG 23505, MySQL
+  // ER_DUP_ENTRY/1062, SQLite SQLITE_CONSTRAINT_UNIQUE/PRIMARYKEY.
+  let current: unknown = err;
+  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
+    const e = current as { code?: unknown; errno?: unknown };
+    const code = String(e.code ?? "");
+    if (
+      code === "23505" ||
+      code === "ER_DUP_ENTRY" ||
+      code === "SQLITE_CONSTRAINT_UNIQUE" ||
+      code === "SQLITE_CONSTRAINT_PRIMARYKEY" ||
+      e.errno === 1062
+    ) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  const causeMessage = (err as { cause?: { message?: unknown } }).cause?.message;
+  return /unique constraint|duplicate entry/i.test(String(causeMessage ?? message));
 }
 
 /**

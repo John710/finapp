@@ -27,12 +27,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const data = Buffer.isBuffer(att.data) ? att.data : Buffer.from(att.data as Uint8Array);
   const etag = `"${crypto.createHash("md5").update(data).digest("hex")}"`;
   const asciiName = att.filename.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "");
+  // Images and PDFs may render inline; everything else downloads. The stored type
+  // is asserted with nosniff and a sandboxing CSP whatever it is, as in Familee.
+  const inline = /^image\//.test(att.mime) || att.mime === "application/pdf";
   return new NextResponse(new Uint8Array(data), {
     headers: {
       ETag: etag,
       "Cache-Control": "private, no-cache",
       "Content-Type": att.mime,
-      "Content-Disposition": `inline; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(att.filename)}`,
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(att.filename)}`,
     },
   });
 }

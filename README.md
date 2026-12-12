@@ -207,6 +207,7 @@ The `/health` endpoint returns HTTP 503 when the database connection is lost —
 | `DEFAULT_LANG` | Default language for new users (`ru` or `en`) | `en` |
 | `ENCRYPTION_KEY` | 64-char hex key for sensitive user data — **required**, the server does not start without it (`openssl rand -hex 32`) | — |
 | `COINGECKO_API_KEY` | Server-wide CoinGecko API key, used when a user has not saved their own in Settings | — |
+| `TRUSTED_ORIGINS` | Additional browser origins allowed to call the mutating API endpoints, comma-separated (the app's own `BETTER_AUTH_URL` origin is always allowed); empty trusts only the site's own host | — |
 | `PUSH_SEND_TIMEOUT` | Timeout for sending one Web Push notification, in milliseconds | `10000` |
  
 ---

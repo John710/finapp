@@ -6,6 +6,7 @@ import { encrypt } from "@/lib/crypto";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
+import { shoutrrrTargetsValid } from "@/lib/server/notify-types";
 
 interface SettingsBody {
   language?: string;
@@ -47,7 +48,9 @@ export async function PATCH(request: NextRequest) {
     }
     if (body.shoutrrr_url !== undefined) {
       if (isMaskedSecret(body.shoutrrr_url)) sawMasked = true;
-      else patch.shoutrrrUrl = encrypt((body.shoutrrr_url || "").trim() || null);
+      else if (body.shoutrrr_url && !shoutrrrTargetsValid(body.shoutrrr_url)) {
+        return jsonError("errors.invalid_request", lang, 400);
+      } else patch.shoutrrrUrl = encrypt((body.shoutrrr_url || "").trim() || null);
     }
     // A form saved with its masked previews untouched changes nothing and is
     // accepted as a no-op (the settings UI sends the mask back verbatim).

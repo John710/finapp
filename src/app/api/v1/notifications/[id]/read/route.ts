@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
   await db
     .update(schema.notifications)
-    .set({ isRead: true })
+    .set({ isRead: true, activeDedupeKey: null })
     .where(
       and(eq(schema.notifications.id, id), eq(schema.notifications.userId, resolved.user.userId)),
     );

@@ -7,7 +7,7 @@ import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody, t } from "@/lib/i18n-server";
-import { checkDuplicateNotification, notify } from "@/lib/server/notify";
+import { notify } from "@/lib/server/notify";
 import { applyRulesToTransaction } from "@/lib/server/rule-service";
 import { parseDate } from "@/lib/server/statement-amounts";
 import { creditedTransferAmount, signedAmount } from "@/lib/server/transfers";
@@ -48,12 +48,6 @@ async function notifyOverdrawn(
 ): Promise<void> {
   if (!new Decimal(account.balance).lt(0)) return;
   const lang = await getUserLang(ownerId);
-  const dup = await checkDuplicateNotification({
-    userId: ownerId,
-    type: "account_overdrawn",
-    entityId: account.id,
-  });
-  if (dup) return;
   await notify(ownerId, {
     type: "account_overdrawn",
     title: t("notifications.account_overdrawn", {}, lang),
@@ -64,6 +58,7 @@ async function notifyOverdrawn(
     ),
     data: { entity_id: account.id, url: "/accounts" },
     channels: ["bell", "push", "shoutrrr"],
+    dedupeKey: `account_overdrawn:${account.id}`,
   });
 }
 
@@ -500,43 +495,31 @@ async function checkBudgetNotifications(categoryId: number, ownerId: number): Pr
     const limit = new Decimal(budget.amount);
     const pct = limit.gt(0) ? spent.div(limit).toNumber() : 0;
     if (spent.gt(limit)) {
-      const dup = await checkDuplicateNotification({
-        userId: ownerId,
+      await notify(ownerId, {
         type: "budget_exceeded",
-        entityId: budget.id,
+        title: t("notifications.budget_exceeded", {}, lang),
+        message: t(
+          "notifications.budget_exceeded_body",
+          { category: categoryName, amount: limit.toString() },
+          lang,
+        ),
+        data: { entity_id: budget.id, url: "/budgets" },
+        channels: ["bell", "push", "shoutrrr"],
+        dedupeKey: `budget_exceeded:${budget.id}`,
       });
-      if (!dup) {
-        await notify(ownerId, {
-          type: "budget_exceeded",
-          title: t("notifications.budget_exceeded", {}, lang),
-          message: t(
-            "notifications.budget_exceeded_body",
-            { category: categoryName, amount: limit.toString() },
-            lang,
-          ),
-          data: { entity_id: budget.id, url: "/budgets" },
-          channels: ["bell", "push", "shoutrrr"],
-        });
-      }
     } else if (pct >= 0.8 && pct < 1.0) {
-      const dup = await checkDuplicateNotification({
-        userId: ownerId,
+      await notify(ownerId, {
         type: "budget_warning",
-        entityId: budget.id,
+        title: t("notifications.budget_warning", {}, lang),
+        message: t(
+          "notifications.budget_warning_body",
+          { category: categoryName, percent: Math.round(pct * 100) },
+          lang,
+        ),
+        data: { entity_id: budget.id, url: "/budgets" },
+        channels: ["bell", "push"],
+        dedupeKey: `budget_warning:${budget.id}`,
       });
-      if (!dup) {
-        await notify(ownerId, {
-          type: "budget_warning",
-          title: t("notifications.budget_warning", {}, lang),
-          message: t(
-            "notifications.budget_warning_body",
-            { category: categoryName, percent: Math.round(pct * 100) },
-            lang,
-          ),
-          data: { entity_id: budget.id, url: "/budgets" },
-          channels: ["bell", "push"],
-        });
-      }
     }
   }
 }
@@ -563,18 +546,13 @@ async function checkGoalNotifications(accountId: number, ownerId: number): Promi
     const balance = new Decimal(goal.balance).toString();
     const target = new Decimal(goal.targetAmount).toString();
     if (!new Decimal(balance).gte(target)) continue;
-    const dup = await checkDuplicateNotification({
-      userId: ownerId,
-      type: "goal_reached",
-      entityId: goal.id,
-    });
-    if (dup) continue;
     await notify(ownerId, {
       type: "goal_reached",
       title: t("notifications.goal_reached", {}, lang),
       message: t("notifications.goal_reached_body", { name: goal.name, balance, target }, lang),
       data: { entity_id: goal.id, url: `/accounts/${goal.id}` },
       channels: ["bell", "push", "shoutrrr"],
+      dedupeKey: `goal_reached:${goal.id}`,
     });
   }
 }

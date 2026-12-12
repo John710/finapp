@@ -27,10 +27,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return jsonError("errors.transaction_not_found", lang, 404);
   }
 
+  // Refuse an oversized body before it is buffered: the declared length plus a
+  // allowance for the multipart framing around the file itself.
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (declared > MAX_ATTACHMENT_SIZE + 1024 * 1024) {
+    return jsonError("errors.attachment_too_large", lang, 400);
+  }
+
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) {
     return jsonError("errors.no_file_uploaded", lang, 400);
+  }
+  if (file.size > MAX_ATTACHMENT_SIZE) {
+    return jsonError("errors.attachment_too_large", lang, 400);
   }
   const mime = file.type || "application/octet-stream";
   if (!ALLOWED_MIME.some((re) => re.test(mime))) {
@@ -46,7 +56,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     {
       userId,
       transactionId,
-      filename: file.name || "file",
+      filename: (file.name || "file").slice(0, 255),
       mime,
       size: buffer.length,
       data: buffer,

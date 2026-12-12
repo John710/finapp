@@ -96,10 +96,13 @@ export async function updateReturning<T extends Table>(
       .update(table as never)
       .set(patch as never)
       .where(cond as never);
+    // Read back with the full condition, not just the id (the HomeHub pattern):
+    // a conditional claim that matched no row must come back undefined, or the
+    // caller cannot tell a won race from a lost one.
     const rows = await d
       .select()
       .from(table as never)
-      .where(eq(idColumn, id) as never);
+      .where(cond as never);
     return rows[0] as InferSelectModel<T> | undefined;
   }
   const rows = await d

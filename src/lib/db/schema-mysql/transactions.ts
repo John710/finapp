@@ -22,7 +22,8 @@ import { recurringRules } from "./recurring.ts";
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
-    return "blob";
+    // mediumblob: attachments are capped at 5 MiB, far past plain blob's 64 KiB.
+    return "mediumblob";
   },
 });
 

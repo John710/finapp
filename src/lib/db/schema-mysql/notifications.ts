@@ -10,7 +10,6 @@ import {
   json,
   mysqlTable,
   text,
-  unique,
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
@@ -25,6 +24,8 @@ export const notifications = mysqlTable(
     message: text().notNull(),
     data: json().default({}),
     isRead: boolean("is_read").default(false).notNull(),
+    /** Set while the notification is unread, so a repeat raises nothing (the HomeHub pattern). */
+    activeDedupeKey: varchar("active_dedupe_key", { length: 191 }),
     createdAt: datetime("created_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),
     userId: int("user_id"),
   },
@@ -39,6 +40,7 @@ export const notifications = mysqlTable(
       table.type,
       table.createdAt,
     ),
+    uniqueIndex("notification_active_dedupe_unique").on(table.userId, table.activeDedupeKey),
     foreignKey({
       columns: [table.userId],
       foreignColumns: [users.id],
@@ -51,9 +53,9 @@ export const pushSubscriptions = mysqlTable(
   "push_subscriptions",
   {
     id: int().autoincrement().primaryKey(),
-    // 191, not the sqlite/pg 768: under utf8mb4 the indexed column must fit
-    // MySQL's 3072-byte key limit together with user_id.
-    endpoint: varchar({ length: 191 }).notNull(),
+    // 768 like the route's cap: under utf8mb4 that is exactly MySQL's 3072-byte
+    // single-column key limit, which the endpoint-only unique index needs.
+    endpoint: varchar({ length: 768 }).notNull(),
     p256Dh: text().notNull(),
     auth: text().notNull(),
     createdAt: datetime("created_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),
@@ -67,6 +69,17 @@ export const pushSubscriptions = mysqlTable(
       foreignColumns: [users.id],
       name: "push_subscriptions_user_id_fkey",
     }).onDelete("cascade"),
-    unique("push_subscriptions_user_id_endpoint_unique").on(table.endpoint, table.userId),
   ],
+);
+
+/** A lease row (lib/db-lock.ts, the HomeHub pattern): the unique key admits one holder. */
+export const notificationState = mysqlTable(
+  "notification_state",
+  {
+    id: int().autoincrement().primaryKey(),
+    stateKey: varchar("state_key", { length: 191 }).notNull(),
+    valueJson: text("value_json").notNull(),
+    updatedAt: datetime("updated_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+  },
+  (table) => [uniqueIndex("notification_state_key_unique").on(table.stateKey)],
 );
