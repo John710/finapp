@@ -374,4 +374,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Development conventions
 
+Conditional write helpers verify affected-row counts and retain ownership predicates for readback. State transitions that change their own predicate use explicit claims instead; MySQL readback is not atomic `RETURNING`.
+
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.

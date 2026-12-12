@@ -7,6 +7,7 @@ import {
   type SQL,
   type Table,
 } from "drizzle-orm";
+import { affectedRows } from "../db-result.ts";
 import { db, dialect } from "./index.ts";
 
 /** Recognize only uniqueness conflicts, including errors wrapped by Drizzle (the HomeHub pattern). */
@@ -89,7 +90,8 @@ export async function deleteReturning<T extends Table>(
       .from(table as never)
       .where(cond as never);
     if (rows.length === 0) return undefined;
-    await d.delete(table as never).where(cond as never);
+    const result = await d.delete(table as never).where(cond as never);
+    if (affectedRows(result) === 0) return undefined;
     return rows[0] as InferSelectModel<T>;
   }
   const rows = await d.delete(table as never).where(cond as never).returning!();
@@ -106,10 +108,11 @@ export async function updateReturning<T extends Table>(
   const d = runnableDb();
   const cond = extraWhere ? and(eq(idColumn, id), extraWhere) : eq(idColumn, id);
   if (dialect === "mysql") {
-    await d
+    const result = await d
       .update(table as never)
       .set(patch as never)
       .where(cond as never);
+    if (affectedRows(result) === 0) return undefined;
     // Read back with the full condition, not just the id (the HomeHub pattern):
     // a conditional claim that matched no row must come back undefined, or the
     // caller cannot tell a won race from a lost one.

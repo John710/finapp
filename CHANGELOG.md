@@ -3,6 +3,7 @@
 - Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
 
 ### Fixed
+- Conditional MySQL writes verify affected rows while preserving ownership filters; a concurrent zero-row delete no longer returns the row read before the race. Shared result-shape and ownership regressions cover SQLite/PostgreSQL/MySQL driver conventions.
 - Credential rate-limit counters have bounded memory and expire inactive identities without evicting active limits. Authentication and route limits ignore forwarded IP headers unless `TRUSTED_PROXIES` explicitly lists the reverse proxies; trusted chains use the nearest untrusted client address.
 - Invitations are reserved for two minutes and consumed only after account creation, recording the new user ID. Failed user inserts release their reservation for retry; expired reservations can be reclaimed without allowing stale requests to release or consume another request's lease.
 - Account creation trusts a private server context instead of a forgeable internal header; setup, administrator creation and invitation checks remain supported.
