@@ -376,4 +376,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 Conditional write helpers verify affected-row counts and retain ownership predicates for readback. State transitions that change their own predicate use explicit claims instead; MySQL readback is not atomic `RETURNING`.
 
+Calendar feed-token revocation checks the conditional write count, retaining the owner's scope and returning not-found for an already revoked token.
+
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.
