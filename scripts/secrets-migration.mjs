@@ -22,6 +22,14 @@ export async function migrateSecrets(adapter, manifest, key, apply = false) {
     let unchanged = 0;
     for (const target of manifest.targets) {
       const rows = await adapter.read(target.table, target.columns, apply);
+      // On MySQL, locking the table's rows also holds its metadata lock while
+      // inspecting actual column capacities. Never rely on sql_mode to reject truncation.
+      if (adapter.dialect === "mysql" && !adapter.columnLimits) {
+        throw new Error("Missing storage capacity metadata");
+      }
+      const limits = adapter.columnLimits
+        ? await adapter.columnLimits(target)
+        : (target.limits ?? {});
       for (const row of rows) {
         for (const column of target.columns) {
           const value = row[column];
@@ -37,7 +45,7 @@ export async function migrateSecrets(adapter, manifest, key, apply = false) {
           else if (value.split(":").length === 3) plaintext = decryptLegacyFinapp(value, key);
           else plaintext = value;
           const next = encryptVersionedSecret(plaintext, key);
-          const limit = target.limits?.[column];
+          const limit = limits[column];
           if (adapter.dialect !== "sqlite" && limit && next.length > limit) {
             throw new Error("A migrated secret exceeds the storage column capacity");
           }
@@ -47,6 +55,9 @@ export async function migrateSecrets(adapter, manifest, key, apply = false) {
     }
     // Nothing is written until every cell has passed authentication and capacity checks.
     if (apply) {
+      // Recheck engines after all locking reads: metadata locks now fence an
+      // ALTER ENGINE that could have raced the early non-transactional-table check.
+      await adapter.assertTransactional?.(manifest.targets);
       for (const change of changes) {
         if ((await adapter.update(change)) !== 1) throw new Error("Concurrent secret update");
       }
@@ -96,11 +107,47 @@ export async function openSecretsDatabase(url, apply, drivers = {}) {
       return /^SELECT/.test(sql) ? statement.all(...params) : statement.run(...params);
     }
     if (dialect === "pg") return connection.query(sql, params);
-    const [result] = await connection.execute(sql, params);
+    // MySQL's prepared-statement protocol does not support transaction control.
+    const [result] = /^(BEGIN|COMMIT|ROLLBACK)$/.test(sql)
+      ? await connection.query(sql)
+      : await connection.execute(sql, params);
     return result;
   };
   return {
     dialect,
+    async columnLimits(target) {
+      if (dialect !== "mysql") return dialect === "sqlite" ? {} : (target.limits ?? {});
+      const metadata = await execute(
+        "SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, CHARACTER_OCTET_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
+        [target.table],
+      );
+      const limits = {};
+      for (const column of target.columns) {
+        const matches = metadata.filter((row) => row.COLUMN_NAME === column);
+        const entry = matches[0];
+        if (
+          matches.length !== 1 ||
+          !["char", "varchar", "tinytext", "text", "mediumtext", "longtext"].includes(
+            entry.DATA_TYPE,
+          )
+        ) {
+          throw new Error("Missing or unsupported secret storage column");
+        }
+        const characters = Number(entry.CHARACTER_MAXIMUM_LENGTH);
+        const bytes = Number(entry.CHARACTER_OCTET_LENGTH);
+        if (
+          !Number.isSafeInteger(characters) ||
+          characters <= 0 ||
+          !Number.isSafeInteger(bytes) ||
+          bytes <= 0
+        ) {
+          throw new Error("Missing or unsupported secret storage capacity");
+        }
+        // Versioned envelopes are ASCII, so both character and byte bounds apply directly.
+        limits[column] = Math.min(characters, bytes);
+      }
+      return limits;
+    },
     async assertTransactional(targets) {
       if (dialect !== "mysql") return;
       for (const target of targets) {

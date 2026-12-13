@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createCipheriv } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -211,6 +212,157 @@ describe("explicit secrets migration", () => {
 });
 
 describe("PostgreSQL and MySQL migration driver contracts", () => {
+  it("rechecks table engines under metadata locks before the first write", async () => {
+    let checks = 0;
+    const calls: string[] = [];
+    const adapter = await openSecretsDatabase("mysql://dummy/fixture", true, {
+      mysql: async () => ({
+        query: async (sql: string) => {
+          calls.push(sql);
+          return [{ affectedRows: 0 }];
+        },
+        execute: async (sql: string) => {
+          calls.push(sql);
+          if (sql.includes("information_schema.TABLES"))
+            return [[{ ENGINE: ++checks === 1 ? "InnoDB" : "MyISAM" }]];
+          if (sql.includes("information_schema.COLUMNS"))
+            return [
+              [
+                {
+                  COLUMN_NAME: "value",
+                  DATA_TYPE: "text",
+                  CHARACTER_MAXIMUM_LENGTH: 65535,
+                  CHARACTER_OCTET_LENGTH: 65535,
+                },
+              ],
+            ];
+          return [[{ id: 1, value: "plain" }]];
+        },
+        end: async () => {},
+      }),
+    });
+    try {
+      await assert.rejects(
+        migrateSecrets(adapter, { ...manifest, legacy: "finapp" }, key, true),
+        /InnoDB/,
+      );
+      assert.equal(checks, 2);
+      assert.ok(calls.includes("ROLLBACK"));
+      assert.ok(!calls.includes("COMMIT"));
+      assert.ok(!calls.some((sql) => sql.startsWith("UPDATE")));
+    } finally {
+      await adapter.close();
+    }
+  });
+  it("MySQL preflights actual TEXT capacity before non-strict drivers can truncate ciphertext", async () => {
+    const iv = Buffer.alloc(12, 3);
+    const cipher = createCipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
+    const body = Buffer.concat([cipher.update("a".repeat(49114)), cipher.final()]);
+    const homehubLegacy = Buffer.concat([iv, body, cipher.getAuthTag()]).toString("base64");
+    assert.ok(homehubLegacy.length < 65535);
+    for (const [legacy, value] of [
+      ["homehub", homehubLegacy],
+      ["finapp", "p".repeat(50000)],
+    ]) {
+      const calls: string[] = [];
+      let stored = value;
+      const adapter = await openSecretsDatabase("mysql://dummy/fixture", true, {
+        mysql: async () => ({
+          query: async (sql: string) => {
+            calls.push(sql);
+            return [{ affectedRows: 0 }];
+          },
+          execute: async (sql: string, params: unknown[]) => {
+            assert.doesNotMatch(sql, /^(BEGIN|COMMIT|ROLLBACK)$/);
+            calls.push(sql);
+            if (sql.includes("information_schema.TABLES")) return [[{ ENGINE: "InnoDB" }]];
+            if (sql.includes("information_schema.COLUMNS"))
+              return [
+                [
+                  {
+                    COLUMN_NAME: "value",
+                    DATA_TYPE: "text",
+                    CHARACTER_MAXIMUM_LENGTH: 65535,
+                    CHARACTER_OCTET_LENGTH: 65535,
+                  },
+                ],
+              ];
+            if (sql.startsWith("SELECT")) return [[{ id: 1, value: stored }]];
+            // Simulate non-strict MySQL: a too-long assignment succeeds after silent truncation.
+            if (sql.startsWith("UPDATE")) {
+              stored = String(params[0]).slice(0, 65535);
+              return [{ affectedRows: 1 }];
+            }
+            return [{ affectedRows: 0 }];
+          },
+          end: async () => {},
+        }),
+      });
+      try {
+        await assert.rejects(
+          migrateSecrets(adapter, { ...manifest, legacy }, key, true),
+          /capacity/,
+        );
+        assert.equal(stored, value);
+        assert.ok(calls.includes("ROLLBACK"));
+        assert.ok(!calls.includes("COMMIT"));
+        assert.ok(!calls.some((sql) => sql.startsWith("UPDATE")));
+      } finally {
+        await adapter.close();
+      }
+    }
+  });
+  for (const metadata of [
+    [],
+    [
+      {
+        COLUMN_NAME: "value",
+        DATA_TYPE: "blob",
+        CHARACTER_MAXIMUM_LENGTH: null,
+        CHARACTER_OCTET_LENGTH: null,
+      },
+    ],
+    [
+      {
+        COLUMN_NAME: "value",
+        DATA_TYPE: "text",
+        CHARACTER_MAXIMUM_LENGTH: 65535,
+        CHARACTER_OCTET_LENGTH: null,
+      },
+    ],
+  ]) {
+    it("MySQL fails closed for missing columns or unsupported capacity metadata", async () => {
+      const calls: string[] = [];
+      const adapter = await openSecretsDatabase("mysql://dummy/fixture", true, {
+        mysql: async () => ({
+          query: async (sql: string) => {
+            calls.push(sql);
+            return [{ affectedRows: 0 }];
+          },
+          execute: async (sql: string) => {
+            assert.doesNotMatch(sql, /^(BEGIN|COMMIT|ROLLBACK)$/);
+            calls.push(sql);
+            if (sql.includes("information_schema.TABLES")) return [[{ ENGINE: "InnoDB" }]];
+            if (sql.includes("information_schema.COLUMNS")) return [metadata];
+            if (sql.startsWith("SELECT")) return [[{ id: 1, value: "plain" }]];
+            return [{ affectedRows: 0 }];
+          },
+          end: async () => {},
+        }),
+      });
+      try {
+        await assert.rejects(
+          migrateSecrets(adapter, { ...manifest, legacy: "finapp" }, key, true),
+          /storage/,
+        );
+        assert.ok(calls.includes("ROLLBACK"));
+        assert.ok(!calls.includes("COMMIT"));
+        assert.ok(!calls.some((sql) => sql.startsWith("UPDATE")));
+      } finally {
+        await adapter.close();
+      }
+    });
+  }
   it("rejects non-transactional MySQL tables before beginning or changing rows", async () => {
     const calls: string[] = [];
     const adapter = await openSecretsDatabase("mysql://dummy/fixture", true, {
@@ -236,7 +388,16 @@ describe("PostgreSQL and MySQL migration driver contracts", () => {
       let closed = false;
       const query = async (sql: string, params: unknown[] = []) => {
         calls.push({ sql, params });
-        if (sql.includes("information_schema")) return [{ ENGINE: "InnoDB" }];
+        if (sql.includes("information_schema.TABLES")) return [{ ENGINE: "InnoDB" }];
+        if (sql.includes("information_schema.COLUMNS"))
+          return [
+            {
+              COLUMN_NAME: "value",
+              DATA_TYPE: "text",
+              CHARACTER_MAXIMUM_LENGTH: 65535,
+              CHARACTER_OCTET_LENGTH: 65535,
+            },
+          ];
         if (sql.startsWith("SELECT")) return [{ id: 7, value: "plain" }];
         return { rowCount: 1, affectedRows: 1 };
       };
@@ -256,7 +417,11 @@ describe("PostgreSQL and MySQL migration driver contracts", () => {
             }
           : {
               mysql: async () => ({
-                execute: async (sql: string, params: unknown[]) => [await query(sql, params)],
+                query: async (sql: string) => [await query(sql)],
+                execute: async (sql: string, params: unknown[]) => {
+                  assert.doesNotMatch(sql, /^(BEGIN|COMMIT|ROLLBACK)$/);
+                  return [await query(sql, params)];
+                },
                 end: async () => {
                   closed = true;
                 },
