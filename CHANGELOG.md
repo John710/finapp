@@ -2,6 +2,8 @@
 
 - Move the database layer to `src/db` and its lock adapter to `src/lib/db-lock.ts`; update imports, test fixtures and runtime migration paths without compatibility re-exports.
 
+- Share database lease/write/error/key orchestration with schema and ID adapters; add real SQLite/PostgreSQL/MySQL driver contracts. Preserve ownership predicates, affected-row checks and migration bytes.
+
 - Keep dropdown Escape handling inside its owning overlay scope, including nested dialogs and palettes; background menus cannot outrank a newly opened sibling modal. Tooltips also follow deeper overlay levels.
 
 - Share accessible modal/focus/scroll-lock behavior, overlay layers, portal tooltips and a sequential confirmation queue across the suite. Pending confirmations cancel on teardown, and repeated events cannot answer the next queued request.

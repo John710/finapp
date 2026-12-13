@@ -1,12 +1,13 @@
 import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser, toSnakeKeys } from "@/lib/auth-session";
-import { insertReturning, isUniqueViolation } from "@/db/helpers";
+import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { getUserLang, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { errorBody } from "@/lib/i18n-server";
 import { visibleAccountIds } from "@/lib/server/visibility";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 /**
  * GET /api/v1/tags — every tag (global), with usage counts covering only the

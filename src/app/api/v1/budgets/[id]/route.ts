@@ -1,11 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
-import { deleteReturning, isUniqueViolation, updateReturning } from "@/db/helpers";
+import { deleteReturning, updateReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
 import { errorBody } from "@/lib/i18n-server";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 interface BudgetBody {
   category_id?: number | null;

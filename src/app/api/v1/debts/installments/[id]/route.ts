@@ -2,10 +2,9 @@ import Decimal from "decimal.js";
 import { and, eq, ne } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
-import { isUniqueViolation } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { errorBody } from "@/lib/i18n-server";
 import { installmentView } from "@/lib/server/debt-payments";
 import {
@@ -14,6 +13,7 @@ import {
   scheduleTotal,
 } from "@/lib/server/debt-schedule";
 import { lockInstallment } from "@/lib/server/debts";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 function abortBody(key: string, lang: string, params: Record<string, string | number> = {}) {
   return { ...errorBody(`errors.${key}`, params, lang), code: key };
