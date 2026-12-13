@@ -60,9 +60,9 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/src/locales ./messages
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
-COPY --from=build /app/src/lib/db/migrations-sqlite ./src/lib/db/migrations-sqlite
-COPY --from=build /app/src/lib/db/migrations-pg ./src/lib/db/migrations-pg
-COPY --from=build /app/src/lib/db/migrations-mysql ./src/lib/db/migrations-mysql
+COPY --from=build /app/src/db/migrations-sqlite ./src/db/migrations-sqlite
+COPY --from=build /app/src/db/migrations-pg ./src/db/migrations-pg
+COPY --from=build /app/src/db/migrations-mysql ./src/db/migrations-mysql
 # The migrator's driver trees, staged in the deps stage (see there).
 COPY --from=deps /drivers ./node_modules/
 VOLUME /app/data

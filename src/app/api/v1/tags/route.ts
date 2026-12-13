@@ -2,9 +2,9 @@ import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, resolveUser, toSnakeKeys } from "@/lib/auth-session";
-import { insertReturning, isUniqueViolation } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
+import { insertReturning, isUniqueViolation } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { visibleAccountIds } from "@/lib/server/visibility";
 

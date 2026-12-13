@@ -1,10 +1,10 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, resolveUser, storageNow } from "@/lib/auth-session";
-import { insertReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { goalView, loadContext, resolveTracking } from "@/lib/server/goals";
 

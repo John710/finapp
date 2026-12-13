@@ -2,9 +2,9 @@ import { and, desc, eq, gte, lte } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import Papa from "papaparse";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { resolveUser } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { serverTodayText } from "@/lib/server/recurring-rules";
 
 // Guard against CSV formula injection: a note/category that begins with

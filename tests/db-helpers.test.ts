@@ -31,7 +31,7 @@ it("keeps MySQL ownership checks and reports actual write outcomes", async (test
   Object.assign(globalThis, { [key]: driver });
   const hook = registerHooks({
     resolve(specifier, context, nextResolve) {
-      if (specifier === "./index.ts" && context.parentURL?.endsWith("/src/lib/db/helpers.ts")) {
+      if (specifier === "./index.ts" && context.parentURL?.endsWith("/src/db/helpers.ts")) {
         return {
           url: `data:text/javascript,${encodeURIComponent(`export const dialect = "mysql"; export const db = globalThis[${JSON.stringify(key)}];`)}`,
           shortCircuit: true,
@@ -41,7 +41,7 @@ it("keeps MySQL ownership checks and reports actual write outcomes", async (test
     },
   });
   try {
-    const { updateReturning, deleteReturning } = await import("@/lib/db/helpers");
+    const { updateReturning, deleteReturning } = await import("@/db/helpers");
     assert.equal(
       await updateReturning(
         objects,

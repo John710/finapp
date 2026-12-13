@@ -25,8 +25,8 @@ process.env.OIDC_ISSUER = "";
 process.env.OIDC_CLIENT_ID = "";
 process.env.OIDC_CLIENT_SECRET = "";
 
-let db: typeof import("../src/lib/db/index.ts").db;
-let schema: typeof import("../src/lib/db/schema.ts").schema;
+let db: typeof import("../src/db/index.ts").db;
+let schema: typeof import("../src/db/schema.ts").schema;
 let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAccount;
 let authPost: typeof import("../src/app/api/auth/[...all]/route.ts").POST;
 let invites: typeof import("../src/lib/server/invites.ts");
@@ -78,8 +78,8 @@ async function user(login: string) {
 
 before(async () => {
   await migrateTestDb();
-  ({ db } = await import("../src/lib/db/index.ts"));
-  ({ schema } = await import("../src/lib/db/schema.ts"));
+  ({ db } = await import("../src/db/index.ts"));
+  ({ schema } = await import("../src/db/schema.ts"));
   ({ createUserAccount } = await import("../src/lib/auth-server.ts"));
   ({ POST: authPost } = await import("../src/app/api/auth/[...all]/route.ts"));
   invites = await import("../src/lib/server/invites.ts");
@@ -344,7 +344,7 @@ describe("invite schema upgrade", () => {
   it("preserves used/unused invitations and user IDs when upgrading through 0006", () => {
     const folder = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
-      "../src/lib/db/migrations-sqlite",
+      "../src/db/migrations-sqlite",
     );
     const baseline = mkdtempSync(path.join(os.tmpdir(), "finapp-invite-baseline-"));
     const journal = JSON.parse(readFileSync(path.join(folder, "meta/_journal.json"), "utf8"));

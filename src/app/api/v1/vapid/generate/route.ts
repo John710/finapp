@@ -2,11 +2,11 @@ import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { generateVAPIDKeys } from "web-push";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
 import { encrypt } from "@/lib/crypto";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
-import { withDbLock } from "@/lib/server/db-lock";
+import { withDbLock } from "@/lib/db-lock";
 
 /** POST /api/v1/vapid/generate {subject} — fresh VAPID keys; old subscriptions go. */
 export async function POST(request: NextRequest) {

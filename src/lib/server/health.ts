@@ -4,8 +4,8 @@
  * 503). It reports only whether the database answers.
  */
 import { sql } from "drizzle-orm";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 
 export async function checkHealth(): Promise<"ok" | "error"> {
   try {

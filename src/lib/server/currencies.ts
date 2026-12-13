@@ -4,10 +4,10 @@
  * currencies route; provider URLs, retry shape and fallbacks are unchanged.
  */
 import { and, eq } from "drizzle-orm";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { storageNow } from "../auth-session.ts";
 import { decrypt } from "../crypto.ts";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
 import { env } from "../env.ts";
 import { FALLBACK_CRYPTO_LIST } from "./crypto-fallback.ts";
 import fiatCurrencies from "./fiatCurrencies.json" with { type: "json" };

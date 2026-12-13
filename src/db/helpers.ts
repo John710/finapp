@@ -7,7 +7,7 @@ import {
   type SQL,
   type Table,
 } from "drizzle-orm";
-import { affectedRows } from "../db-result.ts";
+import { affectedRows } from "../lib/db-result.ts";
 import { db, dialect } from "./index.ts";
 
 /** Recognize only uniqueness conflicts, including errors wrapped by Drizzle (the HomeHub pattern). */

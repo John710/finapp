@@ -1,8 +1,8 @@
 /**
  * Runtime migrator: applies SQL migrations on container start — without drizzle-kit and
  * without installed dev dependencies. The folder follows the DATABASE_URL dialect:
- * sqlite -> src/lib/db/migrations-sqlite/, postgres -> src/lib/db/migrations-pg/,
- * mysql -> src/lib/db/migrations-mysql/.
+ * sqlite -> src/db/migrations-sqlite/, postgres -> src/db/migrations-pg/,
+ * mysql -> src/db/migrations-mysql/.
  *
  * Run: node scripts/migrate.mjs
  */
@@ -48,7 +48,7 @@ async function migrateWithRetry(apply, label) {
   }
 }
 
-const dbDir = path.join(import.meta.dirname, "..", "src", "lib", "db");
+const dbDir = path.join(import.meta.dirname, "..", "src", "db");
 
 // A database created by the pre-Drizzle migration history (node-pg-migrate)
 // already carries the 0000 schema but no drizzle journal: applying 0000

@@ -49,15 +49,15 @@ describe("isNotificationEnabled / resolveNotificationPrefs", () => {
 
 describe("notify() respects the switches", () => {
   let notify: typeof import("../src/lib/server/notify.ts").notify;
-  let db: typeof import("../src/lib/db/index.ts").db;
-  let schema: typeof import("../src/lib/db/schema.ts").schema;
+  let db: typeof import("../src/db/index.ts").db;
+  let schema: typeof import("../src/db/schema.ts").schema;
   let userId: number;
 
   before(async () => {
     await migrateTestDb();
     notify = (await import("../src/lib/server/notify.ts")).notify;
-    db = (await import("../src/lib/db/index.ts")).db;
-    schema = (await import("../src/lib/db/schema.ts")).schema;
+    db = (await import("../src/db/index.ts")).db;
+    schema = (await import("../src/db/schema.ts")).schema;
     const [user] = await db
       .insert(schema.users)
       .values({

@@ -7,8 +7,8 @@
  * categorized the same way.
  */
 import { and, asc, eq } from "drizzle-orm";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { applyRules, type RuleLike, type TxLike } from "./rule-engine.ts";
 
 /** The active rules of one person, in the order they run. */

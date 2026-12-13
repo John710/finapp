@@ -3,9 +3,9 @@ import { and, eq, ne } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
-import { isUniqueViolation } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
+import { isUniqueViolation } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { installmentView } from "@/lib/server/debt-payments";
 import {

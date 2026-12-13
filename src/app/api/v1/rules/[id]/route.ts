@@ -1,6 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { deleteReturning, updateReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import {
   getUserLang,
   jsonError,
@@ -9,9 +12,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/auth-session";
-import { deleteReturning, updateReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { validateRule } from "@/lib/server/rule-validation";
 
 /** PATCH /api/v1/rules/:id — partial update (only sent fields bind). */

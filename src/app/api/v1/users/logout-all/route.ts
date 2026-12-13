@@ -1,10 +1,10 @@
 import { and, eq, ne } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { auth } from "@/lib/auth-server";
 import { resolveUser, toWebHeaders } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 
 /** Ends every session except the current one. */
 export async function POST(request: NextRequest) {

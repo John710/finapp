@@ -7,9 +7,9 @@
 import Decimal from "decimal.js";
 import { eq, inArray } from "drizzle-orm";
 import type { NextResponse } from "next/server";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { jsonError, toSnakeKeys } from "../auth-session.ts";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
 import { currencyDigits } from "./debt-schedule.ts";
 import {
   dueOccurrence,

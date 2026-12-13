@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/auth-session";
-import { deleteReturning, isUniqueViolation, updateReturning } from "@/lib/db/helpers";
-import { schema } from "@/lib/db/schema";
+import { deleteReturning, isUniqueViolation, updateReturning } from "@/db/helpers";
+import { schema } from "@/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { catalogAdminResponse } from "@/lib/server/catalog";
 

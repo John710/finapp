@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
-import { insertReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { getReqLang } from "@/lib/i18n-server";
 
 /** GET /api/v1/recurring/feed-tokens — the caller's feed tokens (metadata). */

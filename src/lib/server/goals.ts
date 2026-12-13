@@ -6,9 +6,9 @@
  */
 import Decimal from "decimal.js";
 import { and, eq, gte, inArray, isNull } from "drizzle-orm";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { toSnakeKeys } from "../auth-session.ts";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
 import { convertAmountDecimal, type ExchangeRate, loadRates } from "./currency.ts";
 import { paidInDebtCurrency } from "./debt-payments.ts";
 import { monthIndex, monthKeyOf, projectGoal } from "./goal-projection.ts";

@@ -6,8 +6,8 @@
  * owner_id still owns the account, and the most permissive grant wins).
  */
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 
 type ShareRow = typeof schema.entityShares.$inferSelect;
 
