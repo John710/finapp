@@ -252,7 +252,10 @@ Every user keeps **private finances by default**. Anything can additionally be s
    (`/invite?code=...`); one link creates one account, and each member then signs in with their own
    credentials. A failed account creation leaves the invitation available for another attempt.
    Concurrent attempts reserve the link for up to two minutes; interrupted reservations expire
-   automatically. Once the account exists, the invitation is consumed even if session creation fails.
+   automatically. The lease state machine is shared with HomeHub and Familee. A resumed stale
+   request cannot retain a second account: only its own fresh account without credentials, sessions
+   or financial/domain references can be removed. Failed credential creation permits a retry;
+   once a credential exists, the invitation stays consumed even if session creation fails.
 2. Open an account, budget, debt or recurring rule and press **Share**. Grant access to the **whole family** or to **specific users**, with either permission:
    - **Can view** — the entity and its history appear in the grantee's lists, dashboards and reports
    - **Can edit** — additionally lets the grantee work with the data: add transactions to a shared account (transfers included), record payments on a shared debt

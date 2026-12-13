@@ -11,6 +11,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { NextRequest } from "next/server";
 import { migrateTestDb } from "./helpers.ts";
+import { pauseInsert } from "./invite-pause.mjs";
 
 const directory = mkdtempSync(path.join(os.tmpdir(), "finapp-invites-"));
 const origin = "https://finapp.example";
@@ -174,6 +175,61 @@ describe("invitation reservation lifecycle", () => {
 });
 
 describe("real HTTP account-creation failures", () => {
+  it("fences a resumed stale INSERT before credentials and preserves the successor", async () => {
+    const row = await insertInvite("stalled-http");
+    const pause = pauseInsert(
+      db,
+      schema.users,
+      (record: { username?: string }) => record.username === "stalledold",
+    );
+    const old = signup("stalledold", row.code);
+    try {
+      await pause.waiting;
+      await db
+        .update(schema.invites)
+        .set({ reservedUntil: "2000-01-01 00:00:00" })
+        .where(eq(schema.invites.id, row.id));
+      assert.equal((await signup("stalledwinner", row.code)).status, 200);
+      const winner = await user("stalledwinner");
+      assert.ok(winner);
+      const receipt = await readInvite(row.id);
+      pause.resume();
+      assert.equal((await old).status, 403);
+      assert.equal(await user("stalledold"), undefined);
+      assert.deepEqual(await readInvite(row.id), receipt);
+      assert.equal(receipt.usedBy, winner.id);
+      const orphans = sqlite
+        .prepare(
+          "SELECT count(*) AS n FROM account a LEFT JOIN users u ON u.id=a.user_id WHERE u.id IS NULL UNION ALL SELECT count(*) FROM session s LEFT JOIN users u ON u.id=s.user_id WHERE u.id IS NULL",
+        )
+        .all() as { n: number }[];
+      assert.deepEqual(
+        orphans.map((entry) => entry.n),
+        [0, 0],
+      );
+    } finally {
+      pause.resume();
+      pause.restore();
+    }
+  });
+
+  it("undoes early consumption after credential INSERT failure and accepts retry", async () => {
+    const row = await insertInvite("credential-failure");
+    sqlite.exec(
+      "CREATE TRIGGER fail_credential BEFORE INSERT ON account BEGIN SELECT RAISE(ABORT, 'fixture credential failure'); END;",
+    );
+    try {
+      assert.equal((await signup("credentialretry", row.code)).status, 500);
+      assert.equal(await user("credentialretry"), undefined);
+      const released = await readInvite(row.id);
+      assert.equal(released.usedAt, null);
+      assert.equal(released.usedBy, null);
+      assert.equal(released.reservationToken, null);
+    } finally {
+      sqlite.exec("DROP TRIGGER fail_credential;");
+    }
+    assert.equal((await signup("credentialretry", row.code)).status, 200);
+  });
   for (const cookie of [false, true]) {
     it(`releases a failed user insert and accepts retry with ${cookie ? "OIDC cookie" : "invite header"}`, async () => {
       const code = cookie ? "retry-cookie" : "retry-header";

@@ -9,6 +9,7 @@
 - Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
 
 ### Fixed
+- Share invitation lease orchestration with HomeHub and Familee. Fence credentials/session creation against stale leases, undo failed credential creation under a retained token guard, and compensate only this request's fresh account without auth or financial/domain references.
 - Calendar feed-token revocation reports successful conditional writes correctly on MySQL while keeping owner and already-revoked checks.
 - Conditional MySQL writes verify affected rows while preserving ownership filters; a concurrent zero-row delete no longer returns the row read before the race. Shared result-shape and ownership regressions cover SQLite/PostgreSQL/MySQL driver conventions.
 - Credential rate-limit counters have bounded memory and expire inactive identities without evicting active limits. Authentication and route limits ignore forwarded IP headers unless `TRUSTED_PROXIES` explicitly lists the reverse proxies; trusted chains use the nearest untrusted client address.
