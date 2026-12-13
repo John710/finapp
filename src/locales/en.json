@@ -1030,5 +1030,36 @@
   },
   "feed": {
     "calendar_name": "FinApp payments"
+  },
+  "shell": {
+    "profile": "Profile",
+    "settings": "Settings",
+    "star": "Star on GitHub",
+    "reportIssue": "Report an issue",
+    "help": "Help",
+    "language": "Language",
+    "signOut": "Sign out",
+    "navigation": "Navigation",
+    "theme": "Theme",
+    "lightTheme": "Light",
+    "darkTheme": "Dark",
+    "systemTheme": "System",
+    "project": "Open the project on GitHub",
+    "updateAvailable": "Update available:",
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "documentation": "Documentation",
+    "helpNavigation": "Navigation",
+    "helpActions": "Actions",
+    "paletteShortcut": "Open search",
+    "helpShortcut": "Show help",
+    "closeShortcut": "Close the current window",
+    "notifications": "Notifications",
+    "emptyNotifications": "No notifications",
+    "readAll": "Mark all as read",
+    "retry": "Try again",
+    "birthdays": "Upcoming birthdays",
+    "settingsHint": "Manage your account preferences and application access.",
+    "footerNote": "Your data stays on your own server."
   }
 }

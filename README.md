@@ -385,3 +385,8 @@ Dropdowns inherit their overlay keyboard scope: Escape closes an open menu befor
 Modal dialogs, tooltips, dropdown keyboard handling and confirmation queues use the same suite core. Dialogs keep focus and page scroll locked across nested windows; confirmations are answered in order and pending requests resolve as cancelled on teardown.
 
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.
+
+
+## Shared application controls
+
+The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.

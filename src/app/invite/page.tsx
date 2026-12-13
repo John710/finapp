@@ -92,7 +92,7 @@ function InviteForm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center p-4">
+    <div className="flex flex-1 items-center justify-center p-4">
       <div className="w-full max-w-sm rounded-box border border-base-300 bg-base-100 p-6 shadow-lg">
         <div className="mb-6 flex flex-col items-center gap-2">
           <Wallet className="size-8 text-primary" />

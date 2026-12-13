@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- Share header/navigation, profile/language/theme controls, help, notification states and footer across the suite. Add shared React/DOM regression contracts and reuse the modal test fixture.
+- Keep the selected language across sign-out, and retain the current account when logout fails so the shared menu can offer a retry.
+
 - Keep dropdown Escape handling inside its owning overlay scope, including nested dialogs and palettes; background menus cannot outrank a newly opened sibling modal. Tooltips also follow deeper overlay levels.
 
 - Share accessible modal/focus/scroll-lock behavior, overlay layers, portal tooltips and a sequential confirmation queue across the suite. Pending confirmations cancel on teardown, and repeated events cannot answer the next queued request.

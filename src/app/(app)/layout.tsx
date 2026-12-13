@@ -11,8 +11,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { AppHeader } from "@/components/layout/app-header";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { useAuth } from "@/lib/auth";
 
@@ -43,10 +42,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
+    <div className="flex min-h-0 flex-1 flex-col">
+      <AppHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-      <SiteFooter />
     </div>
   );
 }

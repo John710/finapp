@@ -1,78 +1,114 @@
 "use client";
-
-/**
- * FinApp web — the top bar.
- *
- * The same shape as the other apps of the household: the logo on the left (it opens the dashboard),
- * the sections beside it, and on the right the search, the notifications, the account (which carries
- * the language) and the theme — the theme stays rightmost, where the hand expects it.
- */
-
-import { Wallet } from "lucide-react";
+/** Shared suite header, navigation geometry and action order. Brand and domain links are data. */
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CommandPalette } from "@/components/layout/command-palette";
-import { NotificationBell } from "@/components/layout/notification-bell";
-import { ProfileMenu } from "@/components/layout/profile-menu";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n";
-
-// The dashboard is reached through the logo, so it is not listed here (as in HomeHub).
-const NAV = [
-  { href: "/transactions", key: "nav.transactions" },
-  { href: "/accounts", key: "nav.accounts" },
-  { href: "/budgets", key: "nav.budgets" },
-  { href: "/goals", key: "nav.goals" },
-  { href: "/debts", key: "nav.debts" },
-  { href: "/recurring", key: "nav.recurring" },
-  { href: "/reports", key: "nav.reports" },
-  { href: "/tags", key: "nav.tags" },
-  { href: "/categories", key: "nav.categories" },
-  { href: "/rules", key: "nav.rules" },
-];
-
-export function SiteHeader() {
-  const t = useT();
+import { type ReactNode, useRef } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Tooltip } from "@/components/tooltip";
+import type { ShellLabels } from "@/lib/shell-types";
+import { useDismissable } from "@/lib/use-dismissable";
+export interface HeaderLink {
+  href: string;
+  label: string;
+}
+export function SiteHeader({
+  name,
+  homeHref,
+  icon,
+  links,
+  labels,
+  search,
+  bell,
+  account,
+  children,
+}: {
+  name: string;
+  homeHref: string;
+  icon: ReactNode;
+  links: readonly HeaderLink[];
+  labels: ShellLabels;
+  search?: ReactNode;
+  bell?: ReactNode;
+  account: ReactNode;
+  children?: ReactNode;
+}) {
   const pathname = usePathname();
-
-  const active = (href: string) => pathname.startsWith(href);
-
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useDismissable(() => trigger.current?.focus());
+  const active = (href: string) =>
+    pathname === href || (href !== homeHref && pathname.startsWith(`${href}/`));
+  const linkClass = (href: string) =>
+    `shrink-0 rounded-field px-2 py-1 text-sm transition-colors ${active(href) ? "bg-base-200 font-medium" : "text-base-content/70 hover:bg-base-200/60 hover:text-base-content"}`;
   return (
-    <header className="sticky top-0 z-20 border-base-300 border-b bg-base-100/85 backdrop-blur">
+    <header className="border-base-300 bg-base-100/85 sticky top-0 z-20 border-b backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3">
         <Link
-          href="/"
-          className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-field px-1 py-1 font-semibold font-serif text-lg leading-none"
+          href={homeHref}
+          className="group rounded-field flex min-w-0 shrink-0 items-center gap-2.5 px-1 py-1 font-serif text-lg leading-none font-semibold"
         >
-          <Wallet className="size-5 shrink-0 text-primary transition-transform group-hover:-rotate-6" />
-          <span className="truncate">FinApp</span>
+          <span className="text-primary transition-transform group-hover:-rotate-6">{icon}</span>
+          <span className="truncate">{name}</span>
         </Link>
-
-        <nav className="hidden min-w-0 items-center gap-0.5 overflow-x-auto md:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "shrink-0 rounded-field px-2 py-1 text-sm transition-colors",
-                active(item.href)
-                  ? "bg-base-200 font-medium"
-                  : "text-base-content/70 hover:bg-base-200/60 hover:text-base-content",
-              )}
+        {links.length > 0 && (
+          <>
+            <nav
+              aria-label={labels.navigation}
+              className="hidden min-w-0 items-center gap-0.5 overflow-x-auto md:flex"
             >
-              {t(item.key)}
-            </Link>
-          ))}
-        </nav>
-
+              {links.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active(item.href) ? "page" : undefined}
+                  className={linkClass(item.href)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div ref={menu.ref} className="relative md:hidden">
+              <Tooltip label={labels.navigation}>
+                <button
+                  ref={trigger}
+                  type="button"
+                  className="btn btn-ghost btn-sm btn-circle"
+                  aria-label={labels.navigation}
+                  aria-expanded={menu.open}
+                  onClick={menu.toggle}
+                >
+                  <Menu className="size-4" aria-hidden />
+                </button>
+              </Tooltip>
+              {menu.open && (
+                <nav
+                  aria-label={labels.navigation}
+                  className="card card-border bg-base-100 absolute left-0 z-30 mt-2 flex max-h-80 w-64 max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto p-2 shadow-lg"
+                >
+                  {links.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active(item.href) ? "page" : undefined}
+                      className={linkClass(item.href)}
+                      onClick={menu.close}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+            </div>
+          </>
+        )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <CommandPalette />
-          <NotificationBell />
-          <ProfileMenu />
-          <ThemeToggle />
+          {search}
+          {bell}
+          {account}
+          <ThemeToggle labels={labels} />
         </div>
       </div>
+      {children}
     </header>
   );
 }

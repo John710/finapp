@@ -1,63 +1,9 @@
 /** Shared React/DOM contracts for suite modal, tooltip, dropdown and confirmation behavior. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire, registerHooks } from "node:module";
-import { after, afterEach, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
-import { transformSync } from "esbuild";
+import { describe, it } from "node:test";
 import React, { act, type ReactNode, useEffect, useRef, useState } from "react";
+import { button, dialog, dom, h, key, mount, opener } from "./dom-fixture.mjs";
 
-const { JSDOM } = createRequire(import.meta.url)("jsdom");
-const dom = new JSDOM("<!doctype html><body></body>", { url: "https://suite.example" });
-for (const name of [
-  "window",
-  "document",
-  "navigator",
-  "Node",
-  "Element",
-  "HTMLElement",
-  "Event",
-  "MouseEvent",
-  "KeyboardEvent",
-  "FocusEvent",
-]) {
-  Object.defineProperty(globalThis, name, {
-    value: dom.window[name],
-    configurable: true,
-    writable: true,
-  });
-}
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, SUITE_UI_TEST_PATH: "/" });
-const hooks = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "next/navigation")
-      return {
-        url: "data:text/javascript,export const usePathname=()=>globalThis.SUITE_UI_TEST_PATH;",
-        shortCircuit: true,
-      };
-    if (specifier === "next-intl" || specifier === "@/lib/i18n")
-      return {
-        url: "data:text/javascript,export const useTranslations=()=>key=>key;export const useT=()=>key=>key;",
-        shortCircuit: true,
-      };
-    return next(specifier, context);
-  },
-  load(url, context, next) {
-    if (url.endsWith(".tsx"))
-      return {
-        format: "module",
-        source: transformSync(readFileSync(fileURLToPath(url), "utf8"), {
-          loader: "tsx",
-          jsx: "automatic",
-          format: "esm",
-          target: "esnext",
-        }).code,
-        shortCircuit: true,
-      };
-    return next(url, context);
-  },
-});
-const { createRoot } = await import("react-dom/client");
 const { DialogShell } = await import("@/components/ui/dialog-shell");
 const { Modal } = await import("@/components/modal");
 const { Tooltip } = await import("@/components/tooltip");
@@ -65,76 +11,8 @@ const { SharedConfirmProvider, useConfirm } = await import("@/components/ui/conf
 const { useBodyScrollLock, useEscapeLayer, useFocusTrap } = await import("@/lib/focus-trap");
 const { OverlayLayerContext, UI_LAYERS, useOverlayLayer } = await import("@/lib/ui-layers");
 const { useDismissable } = await import("@/lib/use-dismissable");
-const h = React.createElement;
-const mounts: Array<{ unmount: () => Promise<void> }> = [];
-async function mount(node: ReactNode) {
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  let live = true;
-  const instance = {
-    container,
-    async render(next: ReactNode) {
-      await act(async () => {
-        root.render(next);
-      });
-    },
-    async unmount() {
-      if (live) {
-        live = false;
-        await act(async () => root.unmount());
-        container.remove();
-      }
-    },
-  };
-  mounts.push(instance);
-  await instance.render(node);
-  return instance;
-}
-afterEach(async () => {
-  for (const instance of mounts.splice(0).reverse()) await instance.unmount();
-  assert.notEqual(document.body.style.overflow, "hidden", "every body lock must be released");
-  document.body.replaceChildren();
-  document.body.style.overflow = "";
-  Object.assign(globalThis, { SUITE_UI_TEST_PATH: "/" });
-});
-after(() => {
-  hooks.deregister();
-  dom.window.close();
-});
-const button = (text: string, props: Record<string, unknown> = {}) =>
-  h("button", { type: "button", ...props }, text);
 const shell = (title: string, children: ReactNode, onClose = () => {}) =>
   h(DialogShell, { title, closeLabel: "Close", onClose, children });
-function dialog(title: string): HTMLElement {
-  const result = Array.from(
-    document.querySelectorAll<HTMLElement>('[role="dialog"],[role="alertdialog"]'),
-  ).find(
-    (element) =>
-      document.getElementById(element.getAttribute("aria-labelledby") ?? "")?.textContent === title,
-  );
-  assert.ok(result, title);
-  return result;
-}
-async function key(keyName: string, shiftKey = false) {
-  const event = new dom.window.KeyboardEvent("keydown", {
-    key: keyName,
-    shiftKey,
-    bubbles: true,
-    cancelable: true,
-  });
-  await act(async () => {
-    window.dispatchEvent(event);
-  });
-  return event;
-}
-function opener() {
-  const element = document.createElement("button");
-  element.textContent = "Opener";
-  document.body.append(element);
-  element.focus();
-  return element;
-}
 
 function EmptyTrapFixture() {
   const ref = useRef<HTMLDivElement>(null);
