@@ -374,6 +374,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Development conventions
 
+Environment numbers are whole decimal integers: blank values use their documented defaults, and invalid, zero, negative or out-of-range values are refused without logging them. The container validates and normalizes its internal `PORT` (1–65535) before generating secrets, migrating or starting the server. Optional OIDC settings are trimmed; issuer/client ID/client secret must be supplied together, with an HTTP(S) issuer. Signing and encryption secret bytes are not normalized. Web responses use the shared nosniff/frame/referrer/permissions baseline; domain CSP and route exceptions remain explicit.
+
 Conditional write helpers verify affected-row counts and retain ownership predicates for readback. State transitions that change their own predicate use explicit claims instead; MySQL readback is not atomic `RETURNING`.
 
 Calendar feed-token revocation checks the conditional write count, retaining the owner's scope and returning not-found for an already revoked token.

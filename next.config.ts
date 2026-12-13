@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { suiteSecurityHeaders } from "./src/lib/security-headers.mjs";
 
 /**
  * FinApp — one Next.js application (the suite standard, as in HomeHub and
@@ -18,8 +19,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
+          ...suiteSecurityHeaders(),
           {
             key: "Content-Security-Policy",
             value: [
@@ -34,11 +34,6 @@ const nextConfig: NextConfig = {
               "form-action 'self'",
               "frame-ancestors 'none'",
             ].join("; "),
-          },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
         ],
       },

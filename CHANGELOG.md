@@ -4,6 +4,8 @@
 
 - Share accessible modal/focus/scroll-lock behavior, overlay layers, portal tooltips and a sequential confirmation queue across the suite. Pending confirmations cancel on teardown, and repeated events cannot answer the next queued request.
 
+- Share strict environment parsers and baseline response headers; normalize optional OIDC settings and validate the internal port before startup side effects while preserving domain CSP and data formats.
+
 - Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.
 
 ### Fixed

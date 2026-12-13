@@ -59,6 +59,7 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/src/locales ./messages
 COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 COPY --from=build /app/src/lib/db/migrations-sqlite ./src/lib/db/migrations-sqlite
 COPY --from=build /app/src/lib/db/migrations-pg ./src/lib/db/migrations-pg
 COPY --from=build /app/src/lib/db/migrations-mysql ./src/lib/db/migrations-mysql
@@ -67,6 +68,6 @@ COPY --from=deps /drivers ./node_modules/
 VOLUME /app/data
 EXPOSE 6253
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD curl -sf http://localhost:${PORT:-6253}/health || exit 1
+  CMD node -e "const port=process.env.PORT?.trim()||'6253';fetch('http://localhost:'+port+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "scripts/entrypoint.mjs"]
