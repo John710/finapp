@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Keep dropdown Escape handling inside its owning overlay scope, including nested dialogs and palettes; background menus cannot outrank a newly opened sibling modal. Tooltips also follow deeper overlay levels.
+
 - Share accessible modal/focus/scroll-lock behavior, overlay layers, portal tooltips and a sequential confirmation queue across the suite. Pending confirmations cancel on teardown, and repeated events cannot answer the next queued request.
 
 - Align the suite text/binary Git attributes so Windows checkouts keep LF without changing binary assets.

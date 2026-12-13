@@ -378,6 +378,8 @@ Conditional write helpers verify affected-row counts and retain ownership predic
 
 Calendar feed-token revocation checks the conditional write count, retaining the owner's scope and returning not-found for an already revoked token.
 
+Dropdowns inherit their overlay keyboard scope: Escape closes an open menu before its dialog or palette, while a newly opened modal keeps priority over background menus.
+
 Modal dialogs, tooltips, dropdown keyboard handling and confirmation queues use the same suite core. Dialogs keep focus and page scroll locked across nested windows; confirmations are answered in order and pending requests resolve as cancelled on teardown.
 
 The suite uses the same `.gitattributes`: text files use LF on every platform, while binary assets remain byte-for-byte unchanged.

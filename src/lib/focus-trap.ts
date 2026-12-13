@@ -1,16 +1,21 @@
 "use client";
 
 /** Shared suite keyboard layers, focus restoration and reference-counted body locks. */
-import { type RefObject, useEffect, useRef } from "react";
-import { UI_LAYERS } from "@/lib/ui-layers";
+import { type RefObject, useContext, useEffect, useRef } from "react";
+import { OverlayLayerContext, type OverlayScope } from "@/lib/ui-layers";
 
-type EscapeLayer = { token: symbol; level: number };
+type EscapeLayer = { token: symbol; level: number; scopeOrder: number };
 const escapeLayers: EscapeLayer[] = [];
-type Trap = { root: HTMLElement; previous: HTMLElement | null; level: number };
+type Trap = { root: HTMLElement; previous: HTMLElement | null; level: number; scopeOrder: number };
 const traps: Trap[] = [];
-function top<T extends { level: number }>(layers: T[]): T | undefined {
+function top<T extends { level: number; scopeOrder: number }>(layers: T[]): T | undefined {
   return layers.reduce<T | undefined>(
-    (current, next) => (!current || next.level >= current.level ? next : current),
+    (current, next) =>
+      !current ||
+      next.level > current.level ||
+      (next.level === current.level && next.scopeOrder >= current.scopeOrder)
+        ? next
+        : current,
     undefined,
   );
 }
@@ -19,15 +24,19 @@ const scrollLocks = new WeakMap<Document, { count: number; previous: string }>()
 export function useEscapeLayer(
   open: boolean,
   onEscape: () => void,
-  level: number = UI_LAYERS.dialog,
+  level?: number,
+  scope?: OverlayScope,
 ): void {
+  const inherited = useContext(OverlayLayerContext);
+  const actualLevel = level ?? (scope ?? inherited).level;
+  const scopeOrder = (scope ?? inherited).order;
   const latest = useRef(onEscape);
   useEffect(() => {
     latest.current = onEscape;
   }, [onEscape]);
   useEffect(() => {
     if (!open) return;
-    const layer = { token: Symbol("escape-layer"), level };
+    const layer = { token: Symbol("escape-layer"), level: actualLevel, scopeOrder };
     escapeLayers.push(layer);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || top(escapeLayers) !== layer) return;
@@ -40,7 +49,7 @@ export function useEscapeLayer(
       const index = escapeLayers.indexOf(layer);
       if (index >= 0) escapeLayers.splice(index, 1);
     };
-  }, [open, level]);
+  }, [open, actualLevel, scopeOrder]);
 }
 
 export function useBodyScrollLock(open: boolean): void {
@@ -89,8 +98,12 @@ function focusFirst(root: HTMLElement): void {
 export function useFocusTrap(
   ref: RefObject<HTMLElement | null>,
   open: boolean,
-  level: number = UI_LAYERS.dialog,
+  level?: number,
+  scope?: OverlayScope,
 ): void {
+  const inherited = useContext(OverlayLayerContext);
+  const actualLevel = level ?? (scope ?? inherited).level;
+  const scopeOrder = (scope ?? inherited).order;
   const wasOpen = useRef(false);
   const openingFocus = useRef<HTMLElement | null>(null);
   if (open && !wasOpen.current)
@@ -102,7 +115,7 @@ export function useFocusTrap(
   useEffect(() => {
     const root = ref.current;
     if (!open || !root) return;
-    const trap: Trap = { root, previous: openingFocus.current, level };
+    const trap: Trap = { root, previous: openingFocus.current, level: actualLevel, scopeOrder };
     const hadTabIndex = root.hasAttribute("tabindex");
     if (!hadTabIndex) root.tabIndex = -1;
     traps.push(trap);
@@ -148,5 +161,5 @@ export function useFocusTrap(
         trap.previous.focus();
       else if (current) focusFirst(current.root);
     };
-  }, [ref, open, level]);
+  }, [ref, open, actualLevel, scopeOrder]);
 }

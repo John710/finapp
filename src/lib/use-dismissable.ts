@@ -1,6 +1,6 @@
 "use client";
 
-/** Shared suite dropdowns: navigation, outside click and only the top Escape layer. */
+/** Shared suite dropdowns: navigation, outside click and Escape within the owning overlay scope. */
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscapeLayer } from "@/lib/focus-trap";

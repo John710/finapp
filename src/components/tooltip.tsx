@@ -7,13 +7,14 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  useContext,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { UI_LAYERS } from "@/lib/ui-layers";
+import { OverlayLayerContext, UI_LAYERS } from "@/lib/ui-layers";
 export function Tooltip({
   label,
   children,
@@ -24,6 +25,7 @@ export function Tooltip({
   className?: string;
 }) {
   const trigger = useRef<HTMLSpanElement>(null);
+  const scope = useContext(OverlayLayerContext);
   const tip = useRef<HTMLSpanElement>(null);
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -78,7 +80,11 @@ export function Tooltip({
             ref={tip}
             id={id}
             role="tooltip"
-            style={{ left: position.x, top: position.y, zIndex: UI_LAYERS.tooltip }}
+            style={{
+              left: position.x,
+              top: position.y,
+              zIndex: Math.max(UI_LAYERS.tooltip, scope.level + 1),
+            }}
             className={`rounded-box border-base-300 bg-base-100 pointer-events-none fixed max-w-[calc(100vw-1rem)] -translate-x-1/2 border px-2 py-1 text-xs whitespace-normal shadow-lg ${position.bottom ? "" : "-translate-y-full"}`}
           >
             {label}

@@ -2,10 +2,10 @@
 
 /** Shared suite modal geometry; applications supply translated labels, never their own behavior. */
 import { X } from "lucide-react";
-import { createContext, type ReactNode, useContext, useId, useRef } from "react";
+import { type ReactNode, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
-import { UI_LAYERS } from "@/lib/ui-layers";
+import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 export interface DialogShellProps {
   open?: boolean;
   title: string;
@@ -16,7 +16,6 @@ export interface DialogShellProps {
   layer?: number;
   role?: "dialog" | "alertdialog";
 }
-const DialogLayerContext = createContext(0);
 export function DialogShell({
   open = true,
   title,
@@ -27,20 +26,19 @@ export function DialogShell({
   layer,
   role = "dialog",
 }: DialogShellProps) {
-  const parentLayer = useContext(DialogLayerContext);
-  const effectiveLayer = Math.max(layer ?? UI_LAYERS.dialog, parentLayer + 1);
+  const scope = useOverlayLayer(open, layer ?? UI_LAYERS.dialog);
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
-  useEscapeLayer(open, onClose, effectiveLayer);
-  useFocusTrap(box, open, effectiveLayer);
+  useEscapeLayer(open, onClose, scope.level, scope);
+  useFocusTrap(box, open, scope.level, scope);
   useBodyScrollLock(open);
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <DialogLayerContext.Provider value={effectiveLayer}>
+    <OverlayLayerContext.Provider value={scope}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: clicking the backdrop dismisses this modal */}
       <div
         className="widget-no-drag fixed inset-0 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center"
-        style={{ zIndex: effectiveLayer }}
+        style={{ zIndex: scope.level }}
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
@@ -70,7 +68,7 @@ export function DialogShell({
           {children}
         </div>
       </div>
-    </DialogLayerContext.Provider>,
+    </OverlayLayerContext.Provider>,
     document.body,
   );
 }

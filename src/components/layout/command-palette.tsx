@@ -42,7 +42,7 @@ import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-tra
 import { useT } from "@/lib/i18n";
 import { clampSelection, isPaletteShortcut, moveSelection, selectedItem } from "@/lib/palette";
 import { matchesQuery } from "@/lib/search";
-import { UI_LAYERS } from "@/lib/ui-layers";
+import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 
 /** Quick actions, above the sections in the results. */
 const ACTIONS = [{ href: "/transactions?new=1", key: "command_palette.new_transaction" }];
@@ -143,8 +143,9 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   useBodyScrollLock(open);
-  useFocusTrap(boxRef, open, UI_LAYERS.palette);
-  useEscapeLayer(open, () => setOpen(false), UI_LAYERS.palette);
+  const scope = useOverlayLayer(open, UI_LAYERS.palette);
+  useFocusTrap(boxRef, open, scope.level, scope);
+  useEscapeLayer(open, () => setOpen(false), scope.level, scope);
   const requestRef = useRef(0);
 
   // The shortcut works on every page (KeyK by physical position, so it also
@@ -320,102 +321,106 @@ export function CommandPalette() {
 
       {open &&
         createPortal(
-          // biome-ignore lint/a11y/noStaticElementInteractions: the backdrop closes the window
-          <div
-            style={{ zIndex: UI_LAYERS.palette }}
-            className="fixed inset-0 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setOpen(false);
-            }}
-          >
+          <OverlayLayerContext.Provider value={scope}>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: the backdrop closes the window */}
             <div
-              ref={boxRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("common.search")}
-              className="card card-border relative w-full max-w-lg gap-0 bg-base-100 p-0 shadow-xl"
+              style={{ zIndex: scope.level }}
+              className="fixed inset-0 flex items-start justify-center bg-black/40 p-4 pt-[10vh]"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
+              }}
             >
-              <div className="flex items-center gap-3 border-base-300 border-b px-4 py-3">
-                {loading ? (
-                  <span
-                    className="loading loading-spinner loading-xs shrink-0"
-                    aria-hidden="true"
+              <div
+                ref={boxRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("common.search")}
+                className="card card-border relative w-full max-w-lg gap-0 bg-base-100 p-0 shadow-xl"
+              >
+                <div className="flex items-center gap-3 border-base-300 border-b px-4 py-3">
+                  {loading ? (
+                    <span
+                      className="loading loading-spinner loading-xs shrink-0"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Search className="size-4 shrink-0 text-base-content/60" aria-hidden="true" />
+                  )}
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setIndex(0);
+                    }}
+                    onKeyDown={onFieldKey}
+                    placeholder={t("command_palette.placeholder")}
+                    aria-label={t("command_palette.placeholder")}
+                    autoComplete="off"
+                    className="w-full bg-transparent outline-none"
                   />
-                ) : (
-                  <Search className="size-4 shrink-0 text-base-content/60" aria-hidden="true" />
-                )}
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setIndex(0);
-                  }}
-                  onKeyDown={onFieldKey}
-                  placeholder={t("command_palette.placeholder")}
-                  aria-label={t("command_palette.placeholder")}
-                  autoComplete="off"
-                  className="w-full bg-transparent outline-none"
-                />
-              </div>
+                </div>
 
-              <div className="max-h-[60vh] overflow-y-auto p-2">
-                {nothingFound && (
-                  <p className="px-3 py-6 text-center text-base-content/60 text-sm">
-                    {t("common.empty")}
-                  </p>
-                )}
-
-                {trimmed === "" && (
-                  <p className="px-3 pt-2 pb-1 text-base-content/60 text-xs">{t("search.hint")}</p>
-                )}
-
-                {sections.map((section) => (
-                  <div key={section.key} className="flex flex-col">
-                    <p className="px-3 pt-2 pb-1 font-medium text-[10px] text-base-content/45 uppercase tracking-wide">
-                      {section.label}
+                <div className="max-h-[60vh] overflow-y-auto p-2">
+                  {nothingFound && (
+                    <p className="px-3 py-6 text-center text-base-content/60 text-sm">
+                      {t("common.empty")}
                     </p>
-                    <ul className="flex flex-col">
-                      {section.items.map((item) => {
-                        const flatIndex = flat.findIndex((one) => one.key === item.key);
-                        const isSelected = selected?.key === item.key;
-                        const Icon = item.icon;
-                        return (
-                          <li key={item.key}>
-                            <button
-                              type="button"
-                              onMouseEnter={() => setIndex(flatIndex)}
-                              onClick={() => activate(item)}
-                              className={`flex w-full items-center gap-2.5 rounded-field px-3 py-2 text-left ${
-                                isSelected ? "bg-base-200" : ""
-                              }`}
-                            >
-                              {Icon && (
-                                <span className="shrink-0 text-base-content/50">
-                                  <Icon className="size-4" />
-                                </span>
-                              )}
-                              <span className="flex min-w-0 flex-1 flex-col">
-                                <span className="truncate font-medium text-sm">
-                                  {highlight(item.label)}
-                                </span>
-                                {item.sublabel && (
-                                  <span className="truncate text-base-content/50 text-xs">
-                                    {item.sublabel}
+                  )}
+
+                  {trimmed === "" && (
+                    <p className="px-3 pt-2 pb-1 text-base-content/60 text-xs">
+                      {t("search.hint")}
+                    </p>
+                  )}
+
+                  {sections.map((section) => (
+                    <div key={section.key} className="flex flex-col">
+                      <p className="px-3 pt-2 pb-1 font-medium text-[10px] text-base-content/45 uppercase tracking-wide">
+                        {section.label}
+                      </p>
+                      <ul className="flex flex-col">
+                        {section.items.map((item) => {
+                          const flatIndex = flat.findIndex((one) => one.key === item.key);
+                          const isSelected = selected?.key === item.key;
+                          const Icon = item.icon;
+                          return (
+                            <li key={item.key}>
+                              <button
+                                type="button"
+                                onMouseEnter={() => setIndex(flatIndex)}
+                                onClick={() => activate(item)}
+                                className={`flex w-full items-center gap-2.5 rounded-field px-3 py-2 text-left ${
+                                  isSelected ? "bg-base-200" : ""
+                                }`}
+                              >
+                                {Icon && (
+                                  <span className="shrink-0 text-base-content/50">
+                                    <Icon className="size-4" />
                                   </span>
                                 )}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))}
+                                <span className="flex min-w-0 flex-1 flex-col">
+                                  <span className="truncate font-medium text-sm">
+                                    {highlight(item.label)}
+                                  </span>
+                                  {item.sublabel && (
+                                    <span className="truncate text-base-content/50 text-xs">
+                                      {item.sublabel}
+                                    </span>
+                                  )}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>,
+          </OverlayLayerContext.Provider>,
           document.body,
         )}
     </>

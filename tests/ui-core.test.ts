@@ -62,7 +62,8 @@ const { DialogShell } = await import("@/components/ui/dialog-shell");
 const { Modal } = await import("@/components/modal");
 const { Tooltip } = await import("@/components/tooltip");
 const { SharedConfirmProvider, useConfirm } = await import("@/components/ui/confirm-dialog");
-const { useFocusTrap } = await import("@/lib/focus-trap");
+const { useBodyScrollLock, useEscapeLayer, useFocusTrap } = await import("@/lib/focus-trap");
+const { OverlayLayerContext, UI_LAYERS, useOverlayLayer } = await import("@/lib/ui-layers");
 const { useDismissable } = await import("@/lib/use-dismissable");
 const h = React.createElement;
 const mounts: Array<{ unmount: () => Promise<void> }> = [];
@@ -140,7 +141,15 @@ function EmptyTrapFixture() {
   useFocusTrap(ref, true);
   return h("div", { ref, id: "empty" });
 }
-function NestedFixture({ onInner, onOuter }: { onInner: () => void; onOuter: () => void }) {
+function NestedFixture({
+  onInner,
+  onOuter,
+  innerChildren,
+}: {
+  onInner: () => void;
+  onOuter: () => void;
+  innerChildren?: ReactNode;
+}) {
   const [inner, setInner] = useState(true);
   return shell(
     "Outer",
@@ -155,7 +164,7 @@ function NestedFixture({ onInner, onOuter }: { onInner: () => void; onOuter: () 
               onInner();
               setInner(false);
             },
-            children: button("Inner control"),
+            children: innerChildren ?? button("Inner control"),
           })
         : null,
     ],
@@ -169,6 +178,32 @@ function MenuFixture() {
     { ref: menu.ref },
     button("Toggle", { id: "toggle", onClick: menu.toggle }),
     menu.open ? h("span", { id: "menu" }, "Menu") : null,
+  );
+}
+function PaletteScopeFixture({ onClose }: { onClose: () => void }) {
+  const [open, setOpen] = useState(true);
+  const ref = useRef<HTMLDivElement>(null);
+  const scope = useOverlayLayer(open, UI_LAYERS.palette);
+  useBodyScrollLock(open);
+  useFocusTrap(ref, open, scope.level, scope);
+  useEscapeLayer(
+    open,
+    () => {
+      setOpen(false);
+      onClose();
+    },
+    scope.level,
+    scope,
+  );
+  if (!open) return null;
+  return h(
+    OverlayLayerContext.Provider,
+    { value: scope },
+    h(
+      "div",
+      { ref, role: "dialog", "aria-label": "Palette", style: { zIndex: scope.level } },
+      h(MenuFixture),
+    ),
   );
 }
 let confirm: ReturnType<typeof useConfirm>;
@@ -326,6 +361,93 @@ describe("shared suite modal behavior", () => {
     assert.equal(trigger.getAttribute("aria-describedby"), `existing ${tip.id}`);
     await act(async () => trigger.blur());
     assert.equal(document.querySelector('[role="tooltip"]'), null);
+  });
+
+  it("gives a dropdown inside a simultaneously nested dialog the first Escape", async () => {
+    let inner = 0;
+    let outer = 0;
+    await mount(
+      h(NestedFixture, {
+        onInner() {
+          inner++;
+        },
+        onOuter() {
+          outer++;
+        },
+        innerChildren: h(MenuFixture),
+      }),
+    );
+    await act(async () => (document.getElementById("toggle") as HTMLButtonElement).click());
+    await key("Escape");
+    assert.equal(document.getElementById("menu"), null);
+    assert.equal(inner, 0);
+    assert.equal(outer, 0);
+    assert.ok(dialog("Inner"));
+    await key("Escape");
+    assert.equal(inner, 1);
+    assert.equal(outer, 0);
+    await key("Escape");
+    assert.equal(outer, 1);
+  });
+
+  it("lets a palette's dropdown close before the palette and its underlying modal", async () => {
+    let palette = 0;
+    let underlying = 0;
+    await mount(
+      shell(
+        "Under palette",
+        h(PaletteScopeFixture, {
+          onClose() {
+            palette++;
+          },
+        }),
+        () => underlying++,
+      ),
+    );
+    await act(async () => (document.getElementById("toggle") as HTMLButtonElement).click());
+    await key("Escape");
+    assert.equal(document.getElementById("menu"), null);
+    assert.equal(palette, 0);
+    assert.equal(underlying, 0);
+    await key("Escape");
+    assert.equal(palette, 1);
+    assert.equal(underlying, 0);
+    await key("Escape");
+    assert.equal(underlying, 1);
+  });
+
+  it("does not promote a background menu above a newly opened sibling modal", async () => {
+    let background = 0;
+    let foreground = 0;
+    await mount(shell("Background", h(MenuFixture), () => background++));
+    await act(async () => (document.getElementById("toggle") as HTMLButtonElement).click());
+    const front = await mount(shell("Foreground", button("Top"), () => foreground++));
+    await key("Escape");
+    assert.equal(foreground, 1);
+    assert.equal(background, 0);
+    assert.ok(document.getElementById("menu"));
+    await front.unmount();
+    await key("Escape");
+    assert.equal(document.getElementById("menu"), null);
+    assert.equal(background, 0);
+    await key("Escape");
+    assert.equal(background, 1);
+  });
+
+  it("keeps tooltips above dialogs even beyond the normal overlay depth", async () => {
+    await mount(
+      h(DialogShell, {
+        title: "Deep",
+        closeLabel: "Close",
+        onClose() {},
+        layer: UI_LAYERS.tooltip + 5,
+        children: h(Tooltip, { label: "Deep hint", children: button("Hint", { id: "deep-hint" }) }),
+      }),
+    );
+    await act(async () => document.getElementById("deep-hint")?.focus());
+    const tip = document.querySelector<HTMLElement>('[role="tooltip"]');
+    assert.ok(tip);
+    assert.ok(Number(tip.style.zIndex) > Number(dialog("Deep").parentElement?.style.zIndex));
   });
 });
 
