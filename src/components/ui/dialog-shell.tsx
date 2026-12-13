@@ -10,6 +10,7 @@ export interface DialogShellProps {
   open?: boolean;
   title: string;
   closeLabel: string;
+  descriptionId?: string;
   size?: "md" | "lg";
   onClose: () => void;
   children: ReactNode;
@@ -20,6 +21,7 @@ export function DialogShell({
   open = true,
   title,
   closeLabel,
+  descriptionId,
   size = "md",
   onClose,
   children,
@@ -49,6 +51,7 @@ export function DialogShell({
           role={role}
           aria-modal="true"
           aria-labelledby={titleId}
+          aria-describedby={descriptionId}
           tabIndex={-1}
           className={`rounded-box border-base-300 bg-base-100 my-auto flex w-full flex-col gap-4 border p-5 shadow-lg ${size === "lg" ? "max-w-lg" : "max-w-md"}`}
         >

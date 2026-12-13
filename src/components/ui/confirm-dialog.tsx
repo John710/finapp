@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -34,6 +35,7 @@ export function SharedConfirmProvider({
   children: ReactNode;
   labels: { confirm: string; cancel: string; close: string };
 }) {
+  const descriptionId = useId();
   const pending = useRef<Request[]>([]);
   const serial = useRef(0);
   const mounted = useRef(true);
@@ -71,11 +73,14 @@ export function SharedConfirmProvider({
           key={current.id}
           title={current.options.title ?? labels.confirm}
           closeLabel={labels.close}
+          descriptionId={descriptionId}
           onClose={() => answer(false)}
           layer={UI_LAYERS.confirm}
           role="alertdialog"
         >
-          <p className="text-base-content/70 text-sm">{current.options.description}</p>
+          <p id={descriptionId} className="text-base-content/70 text-sm">
+            {current.options.description}
+          </p>
           <div className="flex justify-end gap-2">
             <button type="button" className="btn btn-ghost" onClick={() => answer(false)}>
               {current.options.cancelLabel ?? labels.cancel}

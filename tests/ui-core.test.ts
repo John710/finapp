@@ -526,6 +526,9 @@ describe("shared suite confirmation queue", () => {
       });
     });
     const box = dialog("Delete");
+    const descriptionId = box.getAttribute("aria-describedby");
+    assert.ok(descriptionId);
+    assert.equal(document.getElementById(descriptionId)?.textContent, "Danger");
     assert.equal(box.querySelector(".btn-error")?.textContent, "Delete permanently");
     assert.match(box.textContent ?? "", /Keep/);
     await act(async () =>
