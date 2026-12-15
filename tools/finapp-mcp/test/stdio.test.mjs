@@ -23,6 +23,7 @@ async function startStubApi() {
   const posts = [];
   const cardTermsByAccount = new Map();
   const cardStatements = [];
+  let loanTermsRow = null;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://stub");
     const send = (status, body) => {
@@ -107,6 +108,97 @@ async function startStubApi() {
       const index = cardStatements.findIndex((row) => row.id === Number(statementMatch[2]));
       if (index >= 0) cardStatements.splice(index, 1);
       return send(204);
+    }
+    if (req.method === "GET" && url.pathname === "/api/v1/debts") {
+      return send(200, [{ id: 5, name: "Loan", amount: "120000" }]);
+    }
+    if (req.method === "GET" && /^\/api\/v1\/accounts\/\d+\/card-debt$/.test(url.pathname)) {
+      return send(200, {
+        as_of: "2026-12-15",
+        anchor_statement_id: null,
+        total_debt: "0",
+        pending_holds: "0",
+        available_limit: "10000",
+        accrued_interest_estimate: "0",
+        grace_at_risk: "0",
+        next_payment: null,
+        latest_reconciliation: null,
+      });
+    }
+    if (
+      req.method === "GET" &&
+      /^\/api\/v1\/accounts\/\d+\/card-statements\/\d+\/reconciliation$/.test(url.pathname)
+    ) {
+      return send(200, {
+        statement_id: 41,
+        expected_closing_debt: "0",
+        bank_closing_debt: "0",
+        variance: "0",
+        opening_variance: "0",
+        interest_variance: "0",
+        fees_variance: "0",
+        status: "matched",
+      });
+    }
+    const loanTermsMatch = /^\/api\/v1\/debts\/5\/loan-terms$/.exec(url.pathname);
+    if (loanTermsMatch && req.method === "GET") return send(200, loanTermsRow);
+    if (loanTermsMatch && req.method === "PUT") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      loanTermsRow = { id: 7, debt_id: 5, ...JSON.parse(raw) };
+      return send(200, loanTermsRow);
+    }
+    if (loanTermsMatch && req.method === "DELETE") {
+      loanTermsRow = null;
+      return send(204);
+    }
+    if (req.method === "GET" && url.pathname === "/api/v1/debts/5/loan-schedule") {
+      return send(200, {
+        source: "projection",
+        rows: [
+          {
+            position: 1,
+            due_date: "2026-02-01",
+            amount: "10661.85",
+            principal_part: "9438.84",
+            interest_part: "1223.01",
+            balance_after: "110561.16",
+          },
+        ],
+        total_interest: "100",
+        total_payments: "120100",
+        total_principal: "120000",
+      });
+    }
+    if (req.method === "POST" && url.pathname === "/api/v1/debts/5/loan-schedule") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const body = JSON.parse(raw);
+      posts.push({ __generate: body });
+      return send(200, {
+        source: body.apply ? "stored" : "projection",
+        applied: Boolean(body.apply),
+        rows: [{ position: 1, due_date: "2026-02-01", amount: "10661.85", principal_part: "9438.84", interest_part: "1223.01", balance_after: "110561.16" }],
+        total_interest: "100",
+        total_payments: "120100",
+        total_principal: "120000",
+      });
+    }
+    if (
+      req.method === "POST" &&
+      url.pathname === "/api/v1/debts/5/loan-schedule/early-repayment"
+    ) {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const body = JSON.parse(raw);
+      posts.push({ __early: body });
+      return send(200, {
+        applied: Boolean(body.apply),
+        paid_through_position: 1,
+        interest_paid: "0",
+        principal_paid: "20000",
+        rows: [{ position: 2, due_date: "2026-03-01", amount: "10661.85", principal_part: "10000", interest_part: "661.85", balance_after: "80561.16" }],
+      });
     }
     return send(404, { error: "not_found", message: "No stub route" });
   });
@@ -333,6 +425,83 @@ test("stdio server: initialize, tools/list, calls with name resolution", async (
       method: "tools/call",
       params: { name: "delete_card_terms", arguments: { account_name: "Card" } },
     },
+    {
+      jsonrpc: "2.0",
+      id: 18,
+      method: "tools/call",
+      params: { name: "get_card_debt", arguments: { account_name: "Card" } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 19,
+      method: "tools/call",
+      params: {
+        name: "reconcile_card_statement",
+        arguments: { account_name: "Card", statement_id: 41 },
+      },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 20,
+      method: "tools/call",
+      params: { name: "list_debts", arguments: {} },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 21,
+      method: "tools/call",
+      params: { name: "get_loan_terms", arguments: { debt_id: 5 } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 22,
+      method: "tools/call",
+      params: {
+        name: "set_loan_terms",
+        arguments: {
+          debt_id: 5,
+          annual_rate_bps: 1200,
+          term_months: 12,
+          payment_type: "annuity",
+          start_date: "2026-01-01",
+          first_payment_date: "2026-02-01",
+          contract_payment: "11000",
+        },
+      },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 23,
+      method: "tools/call",
+      params: { name: "list_loan_schedule", arguments: { debt_id: 5 } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 24,
+      method: "tools/call",
+      params: { name: "generate_loan_schedule", arguments: { debt_id: 5, apply: true } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 25,
+      method: "tools/call",
+      params: {
+        name: "early_repay_loan",
+        arguments: {
+          debt_id: 5,
+          date: "2026-02-01",
+          amount: "20000",
+          mode: "reduce_term",
+          paid_through_position: 1,
+        },
+      },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 26,
+      method: "tools/call",
+      params: { name: "delete_loan_terms", arguments: { debt_id: 5 } },
+    },
   ]);
 
   assert.equal(responses.get(1).result.serverInfo.name, "finapp");
@@ -353,6 +522,15 @@ test("stdio server: initialize, tools/list, calls with name resolution", async (
     "create_card_statement",
     "update_card_statement",
     "delete_card_statement",
+    "get_card_debt",
+    "reconcile_card_statement",
+    "list_debts",
+    "get_loan_terms",
+    "set_loan_terms",
+    "delete_loan_terms",
+    "list_loan_schedule",
+    "generate_loan_schedule",
+    "early_repay_loan",
   ]) {
     assert.ok(toolNames.includes(expected), `missing tool ${expected}`);
   }
@@ -435,6 +613,41 @@ test("stdio server: initialize, tools/list, calls with name resolution", async (
   const deletedTerms = responses.get(17).result;
   assert.notEqual(deletedTerms.isError, true, JSON.stringify(deletedTerms));
   assert.equal(deletedTerms.structuredContent.deleted_card_terms_account_id, 1);
+
+  const debtSnapshot = responses.get(18).result;
+  assert.notEqual(debtSnapshot.isError, true, JSON.stringify(debtSnapshot));
+  assert.equal(debtSnapshot.structuredContent.total_debt, "0");
+  assert.equal(debtSnapshot.structuredContent.available_limit, "10000");
+
+  const reconciliation = responses.get(19).result;
+  assert.equal(reconciliation.structuredContent.status, "matched");
+
+  const debts = responses.get(20).result;
+  assert.equal(debts.structuredContent.items[0].id, 5);
+
+  const noLoanTerms = responses.get(21).result;
+  assert.equal(noLoanTerms.structuredContent.terms, null);
+
+  const loanTerms = responses.get(22).result;
+  assert.notEqual(loanTerms.isError, true, JSON.stringify(loanTerms));
+  assert.equal(loanTerms.structuredContent.annual_rate_bps, 1200);
+  assert.equal(loanTerms.structuredContent.contract_payment, 11000);
+
+  const schedule = responses.get(23).result;
+  assert.equal(schedule.structuredContent.source, "projection");
+
+  const generated = responses.get(24).result;
+  assert.notEqual(generated.isError, true, JSON.stringify(generated));
+  assert.equal(generated.structuredContent.applied, true);
+  assert.equal(stub.posts.find((body) => body.__generate)?.__generate.apply, true);
+
+  const early = responses.get(25).result;
+  assert.notEqual(early.isError, true, JSON.stringify(early));
+  assert.equal(early.structuredContent.principal_paid, "20000");
+  assert.equal(stub.posts.find((body) => body.__early)?.__early.mode, "reduce_term");
+
+  const deletedLoanTerms = responses.get(26).result;
+  assert.equal(deletedLoanTerms.structuredContent.deleted_loan_terms_debt_id, 5);
 });
 
 test("stdio server refuses to start without credentials, stdout stays clean", async (t) => {

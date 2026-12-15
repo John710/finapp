@@ -75,6 +75,24 @@ const currencySchema = z
   .regex(/^[A-Z]{3,10}$/, "Currency is an uppercase code such as RUB, USD or EUR")
   .describe("Currency code, e.g. RUB.");
 
+const operationKind = z
+  .enum([
+    "regular",
+    "purchase",
+    "cash_withdrawal",
+    "fee",
+    "interest_charge",
+    "refund",
+    "repayment",
+    "principal_payment",
+    "interest_payment",
+  ])
+  .describe("Movement kind for card-debt tracking; regular is the default.");
+
+const postingStatus = z
+  .enum(["posted", "pending"])
+  .describe("Pending is a hold: it does not change the balance or the debt yet.");
+
 function todayLocal() {
   const now = new Date();
   const pad = (part) => String(part).padStart(2, "0");
@@ -584,6 +602,9 @@ export function registerFinappTools(server, client) {
         note: z.string().nullable().optional(),
         tag_ids: z.array(idSchema).optional(),
         tag_names: z.array(z.string().min(1)).optional(),
+        operation_kind: operationKind.optional(),
+        posting_date: dateString.nullable().optional(),
+        posting_status: postingStatus.optional(),
       }),
       annotations: CREATE,
     },
@@ -602,6 +623,9 @@ export function registerFinappTools(server, client) {
         date: args.date ?? todayLocal(),
         note: args.note ?? null,
         tags: tagIds,
+        operation_kind: args.operation_kind,
+        posting_date: args.posting_date ?? null,
+        posting_status: args.posting_status,
       });
       const balance = await balanceAfter(client, account.id);
       return okResult(
@@ -627,6 +651,8 @@ export function registerFinappTools(server, client) {
         amount: amountString,
         date: dateString.optional(),
         note: z.string().nullable().optional(),
+        operation_kind: operationKind.optional(),
+        posting_date: dateString.nullable().optional(),
       }),
       annotations: CREATE,
     },
@@ -647,6 +673,8 @@ export function registerFinappTools(server, client) {
         date: args.date ?? todayLocal(),
         note: args.note ?? null,
         transfer_to_account_id: to.id,
+        operation_kind: args.operation_kind,
+        posting_date: args.posting_date ?? null,
       });
       const rows = await client.listAccounts().catch(() => []);
       const pick = (account) => {
@@ -685,6 +713,9 @@ export function registerFinappTools(server, client) {
             }),
           )
           .min(1),
+        operation_kind: operationKind.optional(),
+        posting_date: dateString.nullable().optional(),
+        posting_status: postingStatus.optional(),
       }),
       annotations: CREATE,
     },
@@ -710,6 +741,9 @@ export function registerFinappTools(server, client) {
         date: args.date ?? todayLocal(),
         note: args.note ?? null,
         splits,
+        operation_kind: args.operation_kind,
+        posting_date: args.posting_date ?? null,
+        posting_status: args.posting_status,
       });
       const balance = await balanceAfter(client, account.id);
       return okResult(
@@ -741,6 +775,9 @@ export function registerFinappTools(server, client) {
         transfer_to_account_name: z.string().min(1).optional(),
         tag_ids: z.array(idSchema).optional(),
         tag_names: z.array(z.string().min(1)).optional(),
+        operation_kind: operationKind.optional(),
+        posting_date: dateString.nullable().optional(),
+        posting_status: postingStatus.optional(),
       }),
       annotations: UPDATE,
     },
@@ -799,6 +836,10 @@ export function registerFinappTools(server, client) {
         note: args.note !== undefined ? args.note : current.note,
         transfer_to_account_id: transferToAccountId,
         tags: tagIds,
+        operation_kind: args.operation_kind ?? current.operation_kind ?? "regular",
+        posting_date:
+          args.posting_date !== undefined ? args.posting_date : (current.posting_date ?? null),
+        posting_status: args.posting_status ?? current.posting_status ?? "posted",
       });
       const balance = await balanceAfter(client, account.id);
       return okResult(
@@ -1063,6 +1104,211 @@ export function registerFinappTools(server, client) {
           account_id: account.id,
         },
         `Deleted statement ${args.statement_id} from "${account.name ?? account.id}".`,
+      );
+    },
+  );
+
+  tool(
+    "get_card_debt",
+    {
+      title: "Get credit card debt snapshot",
+      description:
+        "Calculates the current card debt from the last statement anchor plus posted movements after it, the pending holds, the available limit, the next due payment and an interest estimate from the stored terms. as_of defaults to today.",
+      inputSchema: z.object({
+        ...cardAccountRef,
+        as_of: dateString.optional(),
+      }),
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      const account = await resolveAccount(client, args);
+      const snapshot = await client.getCardDebt(account.id, args.as_of);
+      return okResult(
+        snapshot,
+        `Card debt for "${account.name ?? account.id}" at ${snapshot.as_of}: ${snapshot.total_debt}` +
+          (snapshot.available_limit ? ` available ${snapshot.available_limit}` : "") +
+          (snapshot.next_payment ? `; next due ${snapshot.next_payment.due_date}` : "") +
+          ".",
+      );
+    },
+  );
+
+  tool(
+    "reconcile_card_statement",
+    {
+      title: "Reconcile card statement",
+      description:
+        "Compares one statement's closing debt, interest and fees with what the ledger movements explain. Status is matched, rounding (within one kopeck), or discrepancy.",
+      inputSchema: z.object({ ...cardAccountRef, statement_id: idSchema }),
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      const account = await resolveAccount(client, args);
+      const result = await client.reconcileCardStatement(account.id, args.statement_id);
+      return okResult(
+        result,
+        `Statement ${args.statement_id} reconciliation: ${result.status}, variance ${result.variance}.`,
+      );
+    },
+  );
+
+  tool(
+    "list_debts",
+    {
+      title: "List debts",
+      description:
+        "Lists debts (loans and IOUs) visible to the user, with amounts and statuses. Use it to resolve debt ids for loan tools.",
+      annotations: READ_ONLY,
+    },
+    async () => okResult(await client.listDebts()),
+  );
+
+  const loanTermsFields = [
+    "annual_rate_bps",
+    "term_months",
+    "payment_type",
+    "start_date",
+    "first_payment_date",
+    "day_count",
+    "rounding",
+    "note",
+  ];
+
+  tool(
+    "get_loan_terms",
+    {
+      title: "Get loan terms",
+      description:
+        "Returns the stored loan terms for a debt (rate in basis points, term, payment type, start and first payment dates, contract payment), or an empty result when unset.",
+      inputSchema: z.object({ debt_id: idSchema }),
+      annotations: READ_ONLY,
+    },
+    async ({ debt_id }) => {
+      const terms = await client.getLoanTerms(debt_id);
+      return terms
+        ? okResult(terms)
+        : okResult(
+            { debt_id, terms: null },
+            `No loan terms are set for debt ${debt_id}.`,
+          );
+    },
+  );
+
+  tool(
+    "set_loan_terms",
+    {
+      title: "Set loan terms",
+      description:
+        "Replaces the whole loan terms row for a debt (upsert). annual_rate_bps is in basis points (1% = 100 bps). Generate the schedule afterwards with generate_loan_schedule.",
+      inputSchema: z.object({
+        debt_id: idSchema,
+        annual_rate_bps: z.number().int().min(0).max(100000),
+        term_months: z.number().int().min(1).max(600),
+        payment_type: z.enum(["annuity", "differentiated"]).optional(),
+        start_date: dateString,
+        first_payment_date: dateString,
+        contract_payment: nonNegativeAmountString.nullable().optional(),
+        day_count: z.enum(["actual365", "actualActual"]).optional(),
+        rounding: z.enum(["half_up", "down", "up"]).optional(),
+        note: z.string().nullable().optional(),
+      }),
+      annotations: UPDATE,
+    },
+    async (args) => {
+      const body = pickDefined(args, loanTermsFields);
+      if (args.contract_payment !== undefined && args.contract_payment !== null) {
+        body.contract_payment = toApiNumber(args.contract_payment);
+      } else if (args.contract_payment === null) body.contract_payment = null;
+      const saved = await client.setLoanTerms(args.debt_id, body);
+      return okResult(
+        saved,
+        `Set loan terms for debt ${args.debt_id}: ${saved.annual_rate_bps} bps over ${saved.term_months} months (${saved.payment_type}).`,
+      );
+    },
+  );
+
+  tool(
+    "delete_loan_terms",
+    {
+      title: "Delete loan terms",
+      description: "Removes the stored loan terms and their generated schedule for a debt.",
+      inputSchema: z.object({ debt_id: idSchema }),
+      annotations: DELETE_TOOL,
+    },
+    async ({ debt_id }) => {
+      await client.deleteLoanTerms(debt_id);
+      return okResult(
+        { deleted_loan_terms_debt_id: debt_id },
+        `Deleted loan terms for debt ${debt_id}.`,
+      );
+    },
+  );
+
+  tool(
+    "list_loan_schedule",
+    {
+      title: "Get loan schedule",
+      description:
+        "Returns the stored repayment schedule for a debt (amount, principal and interest parts, balance after each row), or a generated projection from the terms when nothing is stored yet.",
+      inputSchema: z.object({ debt_id: idSchema }),
+      annotations: READ_ONLY,
+    },
+    async ({ debt_id }) => okResult(await client.getLoanSchedule(debt_id)),
+  );
+
+  tool(
+    "generate_loan_schedule",
+    {
+      title: "Generate loan schedule",
+      description:
+        "Generates the repayment schedule from the stored terms and the debt principal. Preview only unless apply=true stores the rows (replacing any previous schedule).",
+      inputSchema: z.object({
+        debt_id: idSchema,
+        apply: z.boolean().optional().describe("Store the generated rows. Default false (preview)."),
+      }),
+      annotations: UPDATE,
+    },
+    async ({ debt_id, apply }) => {
+      const result = await client.generateLoanSchedule(debt_id, apply ?? false);
+      return okResult(
+        result,
+        `Loan schedule for debt ${debt_id} (${result.source}): total interest ${result.total_interest}, ${result.rows.length} payments.`,
+      );
+    },
+  );
+
+  tool(
+    "early_repay_loan",
+    {
+      title: "Early loan repayment",
+      description:
+        "Recalculates the remaining schedule after an extra repayment: settled interest first, then principal. mode reduce_term keeps the payment amount, reduce_payment keeps the remaining term. Preview only unless apply=true stores the recalculated rows.",
+      inputSchema: z.object({
+        debt_id: idSchema,
+        date: dateString,
+        amount: nonNegativeAmountString.refine(
+          (value) => compareDecimal(value, "0") > 0,
+          "Amount must be greater than 0",
+        ),
+        mode: z.enum(["reduce_term", "reduce_payment"]),
+        paid_through_position: z.number().int().min(1).optional(),
+        apply: z.boolean().optional().describe("Store the recalculated schedule. Default false (preview)."),
+      }),
+      annotations: UPDATE,
+    },
+    async (args) => {
+      const result = await client.earlyRepayLoan(args.debt_id, {
+        date: args.date,
+        amount: toApiNumber(args.amount),
+        mode: args.mode,
+        apply: args.apply ?? false,
+        paid_through_position: args.paid_through_position,
+      });
+      return okResult(
+        result,
+        `Early repayment for debt ${args.debt_id}: interest ${result.interest_paid}, principal ${result.principal_paid}, ${result.rows.length} payments remain` +
+          (result.applied ? " (stored)" : " (preview)") +
+          ".",
       );
     },
   );

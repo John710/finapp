@@ -57,6 +57,13 @@
       "when": 1796974100000,
       "tag": "0007_card_terms_and_statements",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796974200000,
+      "tag": "0008_transactions_and_loans",
+      "breakpoints": true
     }
   ]
 }

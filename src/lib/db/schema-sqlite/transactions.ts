@@ -36,6 +36,9 @@ export const transactions = sqliteTable(
     createdBy: integer("created_by"),
     originalNote: text("original_note"),
     dedupHash: text("dedup_hash"),
+    operationKind: text("operation_kind").default("regular").notNull(),
+    postingDate: text("posting_date"),
+    postingStatus: text("posting_status").default("posted").notNull(),
   },
   (table) => [
     index("idx_transactions_user_category").on(table.userId, table.categoryId),
@@ -90,6 +93,11 @@ export const transactions = sqliteTable(
       name: "transactions_user_id_fkey",
     }).onDelete("cascade"),
     check("transactions_type_check", sql`type IN ('income', 'expense', 'transfer')`),
+    check(
+      "transactions_operation_kind_check",
+      sql`operation_kind IN ('regular', 'purchase', 'cash_withdrawal', 'fee', 'interest_charge', 'refund', 'repayment', 'principal_payment', 'interest_payment')`,
+    ),
+    check("transactions_posting_status_check", sql`posting_status IN ('posted', 'pending')`),
   ],
 );
 

@@ -48,6 +48,9 @@ export const transactions = mysqlTable(
     createdBy: int("created_by"),
     originalNote: text("original_note"),
     dedupHash: varchar("dedup_hash", { length: 64 }),
+    operationKind: varchar("operation_kind", { length: 30 }).default("regular").notNull(),
+    postingDate: date("posting_date", { mode: "string" }),
+    postingStatus: varchar("posting_status", { length: 20 }).default("posted").notNull(),
   },
   (table) => [
     index("idx_transactions_user_category").on(table.userId, table.categoryId),
@@ -100,6 +103,11 @@ export const transactions = mysqlTable(
       name: "transactions_user_id_fkey",
     }).onDelete("cascade"),
     check("transactions_type_check", sql`type IN ('income', 'expense', 'transfer')`),
+    check(
+      "transactions_operation_kind_check",
+      sql`operation_kind IN ('regular', 'purchase', 'cash_withdrawal', 'fee', 'interest_charge', 'refund', 'repayment', 'principal_payment', 'interest_payment')`,
+    ),
+    check("transactions_posting_status_check", sql`posting_status IN ('posted', 'pending')`),
   ],
 );
 

@@ -188,4 +188,49 @@ export class FinappClient {
       `/api/v1/accounts/${accountId}/card-statements/${statementId}`,
     );
   }
+
+  getCardDebt(accountId, asOf) {
+    return this.request("GET", `/api/v1/accounts/${accountId}/card-debt`, {
+      query: { as_of: asOf },
+    });
+  }
+
+  reconcileCardStatement(accountId, statementId) {
+    return this.request(
+      "GET",
+      `/api/v1/accounts/${accountId}/card-statements/${statementId}/reconciliation`,
+    );
+  }
+
+  listDebts() {
+    return this.request("GET", "/api/v1/debts");
+  }
+
+  getLoanTerms(debtId) {
+    return this.request("GET", `/api/v1/debts/${debtId}/loan-terms`);
+  }
+
+  setLoanTerms(debtId, body) {
+    return this.request("PUT", `/api/v1/debts/${debtId}/loan-terms`, { body });
+  }
+
+  deleteLoanTerms(debtId) {
+    return this.request("DELETE", `/api/v1/debts/${debtId}/loan-terms`);
+  }
+
+  getLoanSchedule(debtId) {
+    return this.request("GET", `/api/v1/debts/${debtId}/loan-schedule`);
+  }
+
+  generateLoanSchedule(debtId, apply) {
+    return this.request("POST", `/api/v1/debts/${debtId}/loan-schedule`, {
+      body: { apply: Boolean(apply) },
+    });
+  }
+
+  earlyRepayLoan(debtId, body) {
+    return this.request("POST", `/api/v1/debts/${debtId}/loan-schedule/early-repayment`, {
+      body,
+    });
+  }
 }

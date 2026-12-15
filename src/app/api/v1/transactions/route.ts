@@ -7,6 +7,7 @@ import { insertReturning } from "@/lib/db/helpers";
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody, t } from "@/lib/i18n-server";
+import { parseTransactionKindFields } from "@/lib/server/card-debt";
 import { notify } from "@/lib/server/notify";
 import { applyRulesToTransaction } from "@/lib/server/rule-service";
 import { parseDate } from "@/lib/server/statement-amounts";
@@ -214,6 +215,9 @@ interface CreateBody {
   transfer_to_account_id?: number | null;
   tags?: number[];
   splits?: SplitInput[];
+  operation_kind?: string;
+  posting_date?: string | null;
+  posting_status?: string;
 }
 
 /** POST /api/v1/transactions — create (with splits, transfers, rules, tags). */
@@ -245,6 +249,12 @@ export async function POST(request: NextRequest) {
     return fail("errors.invalid_request", 400);
   }
   if (parseDate(date, "YYYY-MM-DD") !== date) {
+    return fail("errors.invalid_request", 400);
+  }
+  const kindParsed = parseTransactionKindFields(body);
+  if (!kindParsed.ok) return fail("errors.invalid_request", 400);
+  const kind = kindParsed.data;
+  if (type === "transfer" && kind.postingStatus === "pending") {
     return fail("errors.invalid_request", 400);
   }
 
@@ -350,6 +360,9 @@ export async function POST(request: NextRequest) {
       note: finalNote,
       originalNote,
       transferToAccountId: transfer_to_account_id ?? null,
+      operationKind: kind.operationKind,
+      postingDate: kind.postingDate ?? date,
+      postingStatus: kind.postingStatus,
       createdBy: userId,
       updatedAt: storageNow(),
     },
@@ -363,7 +376,11 @@ export async function POST(request: NextRequest) {
       .values([...new Set(finalTags)].map((tagId) => ({ transactionId: transaction.id, tagId })));
   }
 
-  await adjustBalance(account_id, sourceOwner, signedAmount(amount, type));
+  // A pending (hold) movement does not change the stored balance yet; it
+  // only reduces the available limit in the card-debt calculation.
+  if (kind.postingStatus === "posted") {
+    await adjustBalance(account_id, sourceOwner, signedAmount(amount, type));
+  }
 
   if (hasSplits) {
     await db
@@ -380,6 +397,9 @@ export async function POST(request: NextRequest) {
         date,
         note: sp.note || null,
         parentId: transaction.id,
+        operationKind: kind.operationKind,
+        postingDate: kind.postingDate ?? date,
+        postingStatus: kind.postingStatus,
         createdBy: userId,
       });
     }
@@ -404,6 +424,9 @@ export async function POST(request: NextRequest) {
         note: null,
         transferToAccountId: account_id,
         transferPairId: transaction.id,
+        operationKind: "regular",
+        postingDate: date,
+        postingStatus: "posted",
         createdBy: userId,
       },
       schema.transactions.id,

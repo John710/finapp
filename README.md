@@ -51,7 +51,7 @@
 ### Planning & Analytics
 - **Budgets** — set category limits and track spending
 - **Savings Goals** — goals tracked by an account balance, a debt payoff or typed in manually, with a pace-based projection of the reach date
-- **Debts** — track your debts and get due date reminders
+- **Debts** — track your debts and get due date reminders; loan terms generate annuity or differentiated repayment schedules with principal/interest split and early-repayment recalculation
 - **Credit Card Terms & Statements** — store a card's limit, grace period, statement/payment days and minimum-payment rule, plus per-period bank statement snapshots (opening/closing debt, interest, fees, minimum payment, due date). A local stdio MCP server in `tools/finapp-mcp` exposes accounts, transactions and these card records to MCP clients
 - **Recurring Transactions** — automate recurring payments and subscriptions
 - **Reports & Charts** — visualize expenses and income by category and period

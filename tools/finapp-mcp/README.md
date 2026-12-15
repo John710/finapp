@@ -61,11 +61,17 @@ Read-only (`readOnlyHint`):
   `get_transaction`, `spending_summary`
 - `get_card_terms`, `list_card_statements` (credit card terms and bank
   statement snapshots)
+- `get_card_debt` (debt snapshot: statement anchor plus posted movements,
+  pending holds, available limit, next due payment, interest estimate),
+  `reconcile_card_statement`, `list_debts`, `get_loan_terms`,
+  `list_loan_schedule` (stored schedule or generated projection)
 
 Additive (not idempotent — check before retrying a doubtful create):
 
 - `create_account`, `create_category`, `create_tag`
 - `create_transaction`, `transfer_between_accounts`, `create_split_transaction`
+  (all accept `operation_kind`, `posting_date`, `posting_status`; pending is
+  a hold that does not move the balance yet)
 - `create_card_statement` (periods must not overlap; the API rejects conflicts)
 
 Edits and destructive operations (`destructiveHint`, so clients can ask):
@@ -76,9 +82,12 @@ Edits and destructive operations (`destructiveHint`, so clients can ask):
 - `update_transaction` (same merge-over-current strategy; the API rewrites
   balances and transfer legs), `delete_transaction`
 - `set_card_terms` (upsert replacing the whole terms row), `update_card_statement`
+- `set_loan_terms`, `generate_loan_schedule` (preview or store annuity /
+  differentiated rows), `early_repay_loan` (preview or apply; settled
+  interest is deducted before principal)
 - `delete_account`, `delete_category`, `delete_tag` (category/tag deletion is
   admin-only in the API and will surface a 403 for regular users)
-- `delete_card_terms`, `delete_card_statement`
+- `delete_card_terms`, `delete_card_statement`, `delete_loan_terms`
 
 Conventions shared with future suite MCP servers: amounts are validated
 decimal strings (never floats), dates are `YYYY-MM-DD`, names resolve to ids
@@ -93,14 +102,16 @@ Known limits:
   list (up to 5000 rows) to find the row.
 - Split parents/children and paired transfer legs cannot be edited or deleted
   individually — the API rejects those; edit the parent/transfer instead.
-- Budgets, goals, recurring rules and debts are planned as a second tool set,
+- Budgets, goals and recurring rules are planned as a second tool set,
   using the same client/conventions.
-- Credit cards: terms and statement snapshots can be stored and
-  read, but the interest engine, grace allocation and reconciliation are a
-  later phase. Card balances still mirror what the bank app shows (available
-  funds / current balance); statement closing debt is the bank's number, and
-  payment deadlines are recorded on statements, not as transactions in
-  advance (that would distort balances).
+- Credit cards: terms, statement snapshots, the debt snapshot (statement
+  anchor plus posted movements, pending holds, available limit), grace and
+  interest estimates, and statement reconciliation are implemented. Card
+  balances still mirror what the bank app shows (available funds / current
+  balance); statement closing debt is the bank's number, and payment
+  deadlines are recorded on statements, not as transactions in advance
+  (that would distort balances). The interest estimate is only as good as
+  the stored contract terms and the entered statements.
 
 ## Template for familee (and later embedding)
 

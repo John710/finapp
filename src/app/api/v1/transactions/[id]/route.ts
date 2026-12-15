@@ -7,6 +7,7 @@ import { insertReturning, isUniqueViolation, updateReturning } from "@/lib/db/he
 import { db } from "@/lib/db/index";
 import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
+import { parseTransactionKindFields } from "@/lib/server/card-debt";
 import { parseDate } from "@/lib/server/statement-amounts";
 import {
   creditedTransferAmount,
@@ -32,6 +33,9 @@ interface UpdateBody {
   note?: string;
   transfer_to_account_id?: number | null;
   tags?: number[];
+  operation_kind?: string;
+  posting_date?: string | null;
+  posting_status?: string;
 }
 
 /** PUT /api/v1/transactions/:id — full replace with balance/leg rewriting. */
@@ -71,6 +75,17 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (old.transferPairId && old.type === "income") return fail("errors.transfer_leg_edit", 400);
   if (old.isSplit) return fail("errors.split_edit", 400);
   if (old.parentId) return fail("errors.split_child_edit", 400);
+
+  const kindParsed = parseTransactionKindFields({
+    operation_kind: body.operation_kind ?? old.operationKind ?? "regular",
+    posting_date: body.posting_date !== undefined ? body.posting_date : (old.postingDate ?? null),
+    posting_status: body.posting_status ?? old.postingStatus ?? "posted",
+  });
+  if (!kindParsed.ok) return fail("errors.invalid_request", 400);
+  const newKind = kindParsed.data;
+  if (type === "transfer" && newKind.postingStatus === "pending") {
+    return fail("errors.invalid_request", 400);
+  }
 
   if (type === "transfer") {
     if (!transfer_to_account_id) return fail("errors.transfer_target_required", 400);
@@ -130,16 +145,19 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   // Revert old balance effects — each leg on its OWN owner's row. The revert
-  // negates the signed amount: adjustBalance only ever adds its delta.
-  await adjustBalance(
-    old.accountId,
-    oldOwner,
-    new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
-  );
-  if (oldTransfer.leg) {
-    const leg = oldTransfer.leg;
-    await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);
-    await db.delete(schema.transactions).where(eq(schema.transactions.id, leg.id));
+  // negates the signed amount: adjustBalance only ever adds its delta. A
+  // pending hold never touched the balance, so there is nothing to revert.
+  if (old.postingStatus !== "pending") {
+    await adjustBalance(
+      old.accountId,
+      oldOwner,
+      new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
+    );
+    if (oldTransfer.leg) {
+      const leg = oldTransfer.leg;
+      await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);
+      await db.delete(schema.transactions).where(eq(schema.transactions.id, leg.id));
+    }
   }
 
   let transaction: TransactionRow | undefined;
@@ -152,6 +170,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       date: date as string,
       note: note ?? null,
       transferToAccountId: transfer_to_account_id ?? null,
+      operationKind: newKind.operationKind,
+      postingDate: newKind.postingDate ?? date,
+      postingStatus: newKind.postingStatus,
       userId: newOwner,
       createdBy: userId,
       updatedAt: storageNow(),
@@ -179,11 +200,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       .values([...new Set(tags)].map((tagId) => ({ transactionId: transaction.id, tagId })));
   }
 
-  await adjustBalance(
-    account_id as number,
-    newOwner,
-    signedAmount(amount as number, type as string),
-  );
+  if (newKind.postingStatus === "posted") {
+    await adjustBalance(
+      account_id as number,
+      newOwner,
+      signedAmount(amount as number, type as string),
+    );
+  }
 
   if (
     type === "transfer" &&
@@ -204,6 +227,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         note: null,
         transferToAccountId: account_id,
         transferPairId: transaction.id,
+        operationKind: "regular",
+        postingDate: date,
+        postingStatus: "posted",
         createdBy: userId,
       },
       schema.transactions.id,
@@ -250,15 +276,17 @@ export async function DELETE(
   const oldTransfer = await resolveTransferLeg(userId, old);
   if ("forbidden" in oldTransfer) return fail("errors.not_allowed", 403);
 
-  await adjustBalance(
-    old.accountId,
-    oldOwner,
-    new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
-  );
-  if (oldTransfer.leg) {
-    const leg = oldTransfer.leg;
-    await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);
-    await db.delete(schema.transactions).where(eq(schema.transactions.id, leg.id));
+  if (old.postingStatus !== "pending") {
+    await adjustBalance(
+      old.accountId,
+      oldOwner,
+      new Decimal(signedAmount(old.amount, old.type)).negated().toFixed(),
+    );
+    if (oldTransfer.leg) {
+      const leg = oldTransfer.leg;
+      await adjustBalance(old.transferToAccountId as number, leg.userId, `-${leg.amount}`);
+      await db.delete(schema.transactions).where(eq(schema.transactions.id, leg.id));
+    }
   }
 
   await db.delete(schema.transactionTags).where(eq(schema.transactionTags.transactionId, id));

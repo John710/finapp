@@ -5,6 +5,7 @@ export * from "./cards.ts";
 export * from "./debts.ts";
 export * from "./goals.ts";
 export * from "./imports.ts";
+export * from "./loans.ts";
 export * from "./notifications.ts";
 export * from "./recurring.ts";
 export * from "./rules.ts";
