@@ -14,6 +14,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AccountFormModal } from "@/components/account-form-modal";
 import { AccountIcon } from "@/components/account-icon";
+import { CardPanel } from "@/components/cards/card-panel";
 import { GoalBar } from "@/components/goal-bar";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { type Account, canManage } from "@/lib/accounts";
@@ -220,6 +221,8 @@ function AccountView() {
         </div>
         {account.type === "goal" && <GoalBar account={account} />}
       </section>
+
+      {account.type === "card" && <CardPanel account={account} />}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold font-serif text-lg">{t("transactions.title")}</h2>

@@ -19,6 +19,10 @@ export interface Transaction {
   note: string | null;
   transfer_to_account_id: number | null;
   transfer_pair_id: number | null;
+  /** Card movements: what the operation is, and when it actually posts. */
+  operation_kind?: string | null;
+  posting_date?: string | null;
+  posting_status?: string | null;
   /** Set on a split part: the row that carries the categories. */
   parent_id: number | null;
   /** Set on the parent of a split: its parts are rows of their own. */
