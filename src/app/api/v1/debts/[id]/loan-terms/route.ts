@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -71,6 +72,24 @@ export async function PUT(request: NextRequest, { params }: Params) {
         schema.loanTerms.id,
       );
   if (!saved) return jsonError("errors.debt_not_found", lang, 404);
+  // A stored schedule describes the old contract: drop it when the numbers that
+  // built it change, so the next read shows a projection of the new terms.
+  const contractChanged =
+    !existing ||
+    existing.annualRateBps !== parsed.data.annualRateBps ||
+    existing.termMonths !== parsed.data.termMonths ||
+    existing.paymentType !== parsed.data.paymentType ||
+    String(existing.startDate) !== parsed.data.startDate ||
+    String(existing.firstPaymentDate) !== parsed.data.firstPaymentDate ||
+    existing.dayCount !== parsed.data.dayCount ||
+    existing.rounding !== parsed.data.rounding ||
+    (existing.contractPayment === null
+      ? parsed.data.contractPayment !== null
+      : parsed.data.contractPayment === null ||
+        !new Decimal(String(existing.contractPayment)).eq(parsed.data.contractPayment));
+  if (contractChanged) {
+    await db.delete(schema.loanScheduleRows).where(eq(schema.loanScheduleRows.debtId, debtId));
+  }
   return NextResponse.json(toSnakeKeys(saved));
 }
 

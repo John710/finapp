@@ -9,9 +9,10 @@
  * debt without a schedule can get one split into equal parts in the same window.
  */
 
-import { ChevronDown, Pencil, Plus, Share2, Trash2 } from "lucide-react";
+import { ChevronDown, Landmark, Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { LoanPanel } from "@/components/loans/loan-panel";
 import { Modal } from "@/components/modal";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
@@ -116,6 +117,7 @@ function DebtCard({
   onPay,
   onInstallment,
   onShare,
+  onLoan,
 }: {
   debt: Debt;
   onEdit: (debt: Debt) => void;
@@ -123,6 +125,7 @@ function DebtCard({
   onPay: (debt: Debt) => void;
   onInstallment: (item: Installment, action: InstallmentAction) => Promise<void>;
   onShare: (debt: Debt) => void;
+  onLoan: (debt: Debt) => void;
 }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
@@ -262,6 +265,12 @@ function DebtCard({
         {debt.status !== "paid" && (
           <button type="button" className="btn btn-primary btn-xs" onClick={() => onPay(debt)}>
             {t("debts.pay")}
+          </button>
+        )}
+        {debt.type === "borrow" && (
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => onLoan(debt)}>
+            <Landmark className="size-3.5" />
+            {t("loans.title")}
           </button>
         )}
         {debt.account_name && (
@@ -753,6 +762,7 @@ export default function DebtsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Debt | null>(null);
   const [payTarget, setPayTarget] = useState<Debt | null>(null);
+  const [loanTarget, setLoanTarget] = useState<Debt | null>(null);
   const [sharing, setSharing] = useState<Debt | null>(null);
 
   const base = user?.base_currency ?? "USD";
@@ -855,6 +865,7 @@ export default function DebtsPage() {
                     onPay={setPayTarget}
                     onInstallment={runInstallment}
                     onShare={setSharing}
+                    onLoan={setLoanTarget}
                   />
                 ))}
               </div>
@@ -879,6 +890,14 @@ export default function DebtsPage() {
           baseCurrency={base}
           onClose={() => setPayTarget(null)}
           onSaved={() => void load()}
+        />
+      )}
+
+      {loanTarget && (
+        <LoanPanel
+          debt={loanTarget}
+          readOnly={Boolean(loanTarget.owner_login)}
+          onClose={() => setLoanTarget(null)}
         />
       )}
 
