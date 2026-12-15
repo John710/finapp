@@ -23,6 +23,7 @@ Thumbs.db
 data
 compose.server.yml
 finapp-ci.env
+TODO.md
 
 # Anything generated locally that the image must not inherit
 *.tsbuildinfo

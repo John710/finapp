@@ -52,6 +52,7 @@
 - **Budgets** — set category limits and track spending
 - **Savings Goals** — goals tracked by an account balance, a debt payoff or typed in manually, with a pace-based projection of the reach date
 - **Debts** — track your debts and get due date reminders
+- **Credit Card Terms & Statements** — store a card's limit, grace period, statement/payment days and minimum-payment rule, plus per-period bank statement snapshots (opening/closing debt, interest, fees, minimum payment, due date). A local stdio MCP server in `tools/finapp-mcp` exposes accounts, transactions and these card records to MCP clients
 - **Recurring Transactions** — automate recurring payments and subscriptions
 - **Reports & Charts** — visualize expenses and income by category and period
 ### Automation
@@ -350,7 +351,7 @@ finapp/
  
 REST API available at `/api/v1`:
  
-`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/setup` (the first run) · `/invites` and `/invite/:code` (invitation links) · `/admin` (user management, demo data) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (auto-categorization, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` for old clients) · `/export` · `/notifications` · `/config` · `/health` · `/integrations` (a summary for another app of the household, and adding a transaction — authenticated by a personal API token)
+`/auth` · `/users` (profile, sessions, 2FA, personal API tokens at `/users/tokens`) · `/setup` (the first run) · `/invites` and `/invite/:code` (invitation links) · `/admin` (user management, demo data) · `/accounts` (+ `/accounts/:id/card-terms`, `/accounts/:id/card-statements`) · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ `/recurring.ics` calendar feed, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (auto-categorization, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` for old clients) · `/export` · `/notifications` · `/config` · `/health` · `/integrations` (a summary for another app of the household, and adding a transaction — authenticated by a personal API token)
  
 ---
  

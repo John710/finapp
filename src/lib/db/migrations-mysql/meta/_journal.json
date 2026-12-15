@@ -50,6 +50,13 @@
       "when": 1796974000000,
       "tag": "0006_invite_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796974100000,
+      "tag": "0007_card_terms_and_statements",
+      "breakpoints": true
     }
   ]
 }

@@ -52,6 +52,7 @@
 - **Бюджеты** — устанавливайте лимиты по категориям и отслеживайте расходы
 - **Цели** — цели с отслеживанием по счёту, по погашению долга или вручную, с прогнозом даты достижения по текущему темпу
 - **Долги** — учитывайте свои долги и получайте напоминания о сроках возврата
+- **Условия и выписки кредитных карт** — лимит, грейс-период, дни выписки и платежа, правило минимального платежа, а также выписки банка по периодам (долг на начало/конец, проценты, комиссии, минимальный платёж, дата оплаты). Локальный stdio MCP-сервер в `tools/finapp-mcp` открывает счета, операции и эти данные карт MCP-клиентам
 - **Регулярные транзакции** — автоматизируйте повторяющиеся платежи и подписки
 - **Отчёты и графики** — визуализация расходов и доходов по категориям и периодам
 ### Автоматизация
@@ -328,7 +329,7 @@ finapp/
  
 REST API доступен по адресу `/api/v1`:
  
-`/auth` · `/users` (профиль, сессии, 2FA, персональные API-токены в `/users/tokens`) · `/admin` (управление пользователями, демо-данные) · `/accounts` · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ календарная лента `/recurring.ics`, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (автокатегоризация, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` для старых клиентов) · `/export` · `/notifications` · `/config` · `/health`
+`/auth` · `/users` (профиль, сессии, 2FA, персональные API-токены в `/users/tokens`) · `/admin` (управление пользователями, демо-данные) · `/accounts` (+ `/accounts/:id/card-terms`, `/accounts/:id/card-statements`) · `/transactions` (+ `/transactions/:id/attachments`) · `/attachments` · `/categories` · `/tags` · `/budgets` · `/debts` · `/recurring` (+ календарная лента `/recurring.ics`, `/recurring/feed-tokens`, `/recurring/occurrences`) · `/shares` · `/reports` (`summary`, `by-category`, `trend`, `net-worth`, `savings-rate`, `recurring-plan`, `dashboard`) · `/currencies` · `/rules` (автокатегоризация, `/rules/preview`, `/rules/packs`) · `/import` (`/import/preview`, `/import/commit`, `/import/log`, `/import/csv` для старых клиентов) · `/export` · `/notifications` · `/config` · `/health`
  
 ---
  
