@@ -38,10 +38,7 @@ function generate(debt: DebtRow, terms: TermsRow) {
 
 function totalsOf(rows: LoanScheduleRow[]) {
   const sum = (pick: (row: LoanScheduleRow) => string) =>
-    rows.reduce(
-      (total, row) => total.plus(row[pick(row) as keyof LoanScheduleRow] as string),
-      new Decimal(0),
-    );
+    rows.reduce((total, row) => total.plus(pick(row)), new Decimal(0));
   return {
     totalPayments: sum((row) => row.amount).toFixed(),
     totalPrincipal: sum((row) => row.principalPart).toFixed(),
