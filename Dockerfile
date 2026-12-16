@@ -60,6 +60,7 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/src/locales ./messages
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
+COPY --from=build /app/src/lib/secret-crypto.mjs ./src/lib/secret-crypto.mjs
 COPY --from=build /app/src/lib/db/migrations-sqlite ./src/lib/db/migrations-sqlite
 COPY --from=build /app/src/lib/db/migrations-pg ./src/lib/db/migrations-pg
 COPY --from=build /app/src/lib/db/migrations-mysql ./src/lib/db/migrations-mysql
