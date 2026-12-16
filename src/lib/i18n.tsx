@@ -1,16 +1,25 @@
 "use client";
 
 /**
- * FinApp web — localization.
+ * FinApp — localization.
  *
  * Every JSON file in src/locales is a language, picked up here with a webpack context, so adding
  * a language is dropping one translated file in (with its own locale.name) — no code change, the
- * same rule as in familee/HomeHub. Missing keys fall back to the base catalogue, then to the key.
+ * same rule as in familee/HomeHub. Missing keys fall back per key to the suite base catalogue
+ * (src/i18n/core.ts), then to the key.
  * The language is a client preference (localStorage "lang", as before) and the account's own
  * language is applied after sign-in.
  */
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import {
+  FALLBACK_LOCALE,
+  type MessageTree,
+  messageFallback,
+  negotiateLocale,
+  supportedLocale,
+  withFallback,
+} from "@/i18n/core";
 
 /** The webpack context type `require.context` needs; @types/node has no signature for it. */
 declare const require: {
@@ -22,24 +31,31 @@ declare const require: {
 };
 
 const context = require.context("../locales", false, /\.json$/);
-const MESSAGES: Record<string, unknown> = {};
+const MESSAGES: Record<string, MessageTree> = {};
 for (const key of context.keys()) {
   const code = key.replace(/^\.\//, "").replace(/\.json$/, "");
   const loaded = context(key) as { default?: unknown } | unknown;
-  MESSAGES[code] = (loaded as { default?: unknown }).default ?? loaded;
+  MESSAGES[code] = ((loaded as { default?: unknown }).default ?? loaded) as MessageTree;
 }
 
 export const LOCALES: string[] = Object.keys(MESSAGES).sort();
 export type Locale = string;
 
-/** The catalogue missing keys fall back to. */
-export const BASE_LOCALE: Locale = "en" in MESSAGES ? "en" : (LOCALES[0] ?? "en");
+/** The catalogue missing keys fall back to (the suite base language). */
+export const BASE_LOCALE: Locale =
+  supportedLocale(FALLBACK_LOCALE, LOCALES) ?? LOCALES[0] ?? FALLBACK_LOCALE;
 /** The interface language of a fresh browser. */
-export const DEFAULT_LOCALE: Locale = "ru" in MESSAGES ? "ru" : BASE_LOCALE;
+export const DEFAULT_LOCALE: Locale = BASE_LOCALE;
+
+const MERGED: Record<string, MessageTree> = {};
+for (const code of LOCALES) {
+  MERGED[code] =
+    code === BASE_LOCALE ? MESSAGES[code] : withFallback(MESSAGES[BASE_LOCALE], MESSAGES[code]);
+}
 
 /** A stored or chosen code, if this build ships it; otherwise the default language. */
 export function normalizeLocale(value: string | null | undefined): Locale {
-  return value && value in MESSAGES ? value : DEFAULT_LOCALE;
+  return supportedLocale(value, LOCALES) ?? DEFAULT_LOCALE;
 }
 
 function lookup(messages: unknown, key: string): string | undefined {
@@ -56,13 +72,16 @@ export function localeName(code: string): string {
   return lookup(MESSAGES[code], "locale.name") ?? code;
 }
 
-/** The text of `key` in `locale`, falling back to the base catalogue and then to the key itself. */
+/** The text of `key` in `locale`, falling back to the base catalogue and then to the key. */
 export function translate(
   locale: Locale,
   key: string,
   vars?: Record<string, string | number>,
 ): string {
-  const text = lookup(MESSAGES[locale], key) ?? lookup(MESSAGES[BASE_LOCALE], key) ?? key;
+  const text =
+    lookup(MERGED[normalizeLocale(locale)], key) ??
+    lookup(MESSAGES[BASE_LOCALE], key) ??
+    messageFallback({ key });
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,
@@ -86,10 +105,16 @@ const I18nContext = createContext<I18nValue>({
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
 
-  // The language is a browser preference, kept under the key the Vue app used.
+  // The language is a browser preference, kept under the key the Vue app used; a fresh
+  // browser follows the same Accept-Language negotiation as the server.
   useEffect(() => {
     const stored = window.localStorage.getItem("lang");
-    if (stored) setLocale(normalizeLocale(stored));
+    if (stored) {
+      setLocale(normalizeLocale(stored));
+      return;
+    }
+    const languages = navigator.languages?.join(",") ?? navigator.language;
+    setLocale(negotiateLocale(languages, LOCALES, DEFAULT_LOCALE));
   }, []);
 
   useEffect(() => {

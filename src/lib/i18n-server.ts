@@ -1,12 +1,12 @@
 /**
  * FinApp — server-side messages for API error bodies, read from the single
  * catalogue in src/locales (the web catalogue; the image copies it to
- * ./messages beside the server). The lookup and fallback rules are the
- * former backend service's, unchanged.
+ * ./messages beside the server). Locale negotiation and the Russian fallback
+ * come from the shared suite core (src/i18n/core.ts).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { env } from "./env.ts";
+import { FALLBACK_LOCALE, messageFallback, resolveLocale, supportedLocale } from "@/i18n/core";
 
 function localesDir(): string {
   const candidates = [
@@ -32,21 +32,13 @@ function loadLocale(lang: string): Catalogue {
     caches.set(lang, data);
     return data;
   } catch {
-    // fallback to en
-    if (lang !== "en") return loadLocale("en");
+    if (lang !== FALLBACK_LOCALE) return loadLocale(FALLBACK_LOCALE);
     return {};
   }
 }
 
-function fallbackForKey(key: string): string {
-  // Return a human-readable placeholder instead of the raw dot-separated key
-  const last = key.split(".").pop();
-  if (!last) return key;
-  return last.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 /** The catalogue missing keys fall back to: Russian is the suite base language. */
-const BASE_LANG = "ru";
+const BASE_LANG = FALLBACK_LOCALE;
 
 function lookupString(locale: Catalogue, key: string): string | undefined {
   let value: unknown = locale;
@@ -62,8 +54,10 @@ export function t(
   params: Record<string, string | number> = {},
   lang: string = BASE_LANG,
 ): string {
-  const text = lookupString(loadLocale(lang), key) ?? lookupString(loadLocale(BASE_LANG), key);
-  if (text === undefined) return fallbackForKey(key);
+  const requested = supportedLocale(lang, getSupportedLocales()) ?? FALLBACK_LOCALE;
+  const text =
+    lookupString(loadLocale(requested), key) ?? lookupString(loadLocale(FALLBACK_LOCALE), key);
+  if (text === undefined) return messageFallback({ key });
   return text.replace(/\{(\w+)\}/g, (_, k: string) => (k in params ? String(params[k]) : `{${k}}`));
 }
 
@@ -82,20 +76,30 @@ export function errorBody(
   return { error: errorCode(key), message: t(key, params, lang) };
 }
 
-/** The caller's language from the request: explicit body field, then Accept-Language. */
+/** The caller's language: explicit body field, cookie, localized referrer, Accept-Language, Russian. */
 export function getReqLang(headers: Headers, bodyLanguage?: string): string {
-  return (
-    bodyLanguage ||
-    headers.get("accept-language")?.split(",")[0]?.slice(0, 2) ||
-    env.DEFAULT_LANG ||
-    "en"
-  );
+  const cookie = headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("lang="))
+    ?.slice("lang=".length);
+  return resolveLocale({
+    explicit: bodyLanguage,
+    cookie,
+    referer: headers.get("referer"),
+    acceptLanguage: headers.get("accept-language"),
+    locales: getSupportedLocales(),
+  });
 }
+
+let supportedLocales: string[] | undefined;
 
 /** The languages this build ships, discovered from the catalogues on disk (as the web app does). */
 export function getSupportedLocales(): string[] {
-  return readdirSync(localesDir())
+  supportedLocales ??= readdirSync(localesDir())
     .filter((file) => file.endsWith(".json"))
     .map((file) => file.slice(0, -".json".length))
     .sort();
+  return supportedLocales;
 }
