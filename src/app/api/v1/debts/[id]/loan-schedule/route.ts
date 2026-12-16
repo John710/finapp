@@ -2,6 +2,8 @@ import Decimal from "decimal.js";
 import { asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import {
   getUserLang,
   jsonError,
@@ -10,8 +12,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import { currencyDigits } from "@/lib/server/debt-schedule";

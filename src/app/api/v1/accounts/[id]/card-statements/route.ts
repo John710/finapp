@@ -1,6 +1,9 @@
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import {
   getUserLang,
   jsonError,
@@ -9,12 +12,10 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/auth-session";
-import { insertReturning, isUniqueViolation } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { findStatementOverlap, parseCardStatementBody } from "@/lib/server/card-statements";
 import { accountForRead, accountForWrite } from "@/lib/server/visibility";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 type Params = { params: Promise<{ id: string }> };
 

@@ -61,13 +61,6 @@ interface AdminUser {
   totp_enabled: boolean;
 }
 
-interface Session {
-  id: number;
-  created_at: string;
-  expires_at: string;
-  is_current: boolean;
-}
-
 interface FeedToken {
   id: number;
   name: string;
@@ -87,7 +80,7 @@ function twoFactorTone(enabled: boolean): string {
 }
 
 export default function SettingsPage() {
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale } = useI18n();
   const { user, reload } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();

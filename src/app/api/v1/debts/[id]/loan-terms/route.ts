@@ -2,6 +2,9 @@ import Decimal from "decimal.js";
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { deleteReturning, insertReturning, updateReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import {
   getUserLang,
   jsonError,
@@ -10,9 +13,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/auth-session";
-import { deleteReturning, insertReturning, updateReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import { parseLoanTermsBody } from "@/lib/server/loan-schedule";
