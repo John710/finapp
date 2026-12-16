@@ -1,9 +1,9 @@
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { resolveUser } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { bestScore, normalizeQuery } from "@/lib/search";
 import { loadVisibleRules } from "@/lib/server/recurring-rules";
 import { visibleAccountIds } from "@/lib/server/visibility";

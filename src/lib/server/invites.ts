@@ -5,8 +5,8 @@
  * account exists — one link, one person.
  */
 import { and, eq } from "drizzle-orm";
-import { db, dialect } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { db, dialect } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { affectedRows } from "../db-result.ts";
 import {
   createInviteCreationGuard,

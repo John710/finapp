@@ -27,13 +27,13 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { count, eq } from "drizzle-orm";
-import { db, dialect } from "./db/index.ts";
-import { dialectSchema, schema } from "./db/schema.ts";
+import { db, dialect } from "../db/index.ts";
+import { dialectSchema, schema } from "../db/schema.ts";
+import { acquireDbLock } from "./db-lock.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import type { InviteCreation } from "./invite-lease.ts";
 import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
 import { proxyIpOptions } from "./proxy-ip.ts";
-import { acquireDbLock } from "./server/db-lock.ts";
 import { inviteCreationGuard, reserveInvite, usableInvite } from "./server/invites.ts";
 
 const internalCreation = new AsyncLocalStorage<boolean>();

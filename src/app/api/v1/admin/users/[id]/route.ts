@@ -2,11 +2,11 @@ import bcrypt from "bcryptjs";
 import { and, count, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { updateReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
 import { passwordTooLong } from "@/lib/credentials";
-import { updateReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 
 /** Every credential that outlives a password reset: sessions, API tokens, feed tokens. */

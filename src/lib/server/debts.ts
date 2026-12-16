@@ -7,9 +7,9 @@
  */
 import Decimal from "decimal.js";
 import { asc, eq } from "drizzle-orm";
-import { insertReturning } from "../db/helpers.ts";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { insertReturning } from "../../db/helpers.ts";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import {
   bookingType,
   type DebtRow,

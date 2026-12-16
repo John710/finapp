@@ -1,11 +1,11 @@
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { createUserAccount } from "@/lib/auth-server";
 import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/auth-session";
 import { passwordTooLong } from "@/lib/credentials";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 
 /** GET /api/v1/admin/users — admin only. */

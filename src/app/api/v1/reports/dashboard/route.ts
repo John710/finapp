@@ -2,9 +2,9 @@ import Decimal from "decimal.js";
 import { desc, eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { resolveUser, toSnakeKeys } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { loadRates, toDisplayNumber } from "@/lib/server/currency";
 import {
   loadInstallmentOccurrences,

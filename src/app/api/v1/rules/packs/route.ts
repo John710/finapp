@@ -1,9 +1,9 @@
 import { isNotNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, resolveUser } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { listPacks } from "@/lib/server/rule-packs";
 
 /** GET /api/v1/rules/packs — shipped starter packs, installed marked. */

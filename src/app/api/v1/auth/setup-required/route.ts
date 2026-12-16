@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 
 /** Public: whether the instance still waits for its first account. */
 export async function GET() {

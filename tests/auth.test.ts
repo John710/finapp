@@ -12,19 +12,19 @@ import { migrateTestDb } from "./helpers.ts";
 
 let auth: typeof import("../src/lib/auth-server.ts").auth;
 let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAccount;
-let db: typeof import("../src/lib/db/index.ts").db;
-let schema: typeof import("../src/lib/db/schema.ts").schema;
-let insertReturning: typeof import("../src/lib/db/helpers.ts").insertReturning;
+let db: typeof import("../src/db/index.ts").db;
+let schema: typeof import("../src/db/schema.ts").schema;
+let insertReturning: typeof import("../src/db/helpers.ts").insertReturning;
 
 before(async () => {
   await migrateTestDb();
   const authMod = await import("../src/lib/auth-server.ts");
   auth = authMod.auth;
   createUserAccount = authMod.createUserAccount;
-  const dbMod = await import("../src/lib/db/index.ts");
+  const dbMod = await import("../src/db/index.ts");
   db = dbMod.db;
-  schema = (await import("../src/lib/db/schema.ts")).schema;
-  insertReturning = (await import("../src/lib/db/helpers.ts")).insertReturning;
+  schema = (await import("../src/db/schema.ts")).schema;
+  insertReturning = (await import("../src/db/helpers.ts")).insertReturning;
 });
 
 async function signIn(username: string, password: string) {

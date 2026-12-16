@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import { desc } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
-import { insertReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 
 /** How long a fresh invite stays usable unless the administrator says otherwise. */
 const DEFAULT_TTL_DAYS = 7;

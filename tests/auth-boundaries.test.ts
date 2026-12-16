@@ -22,8 +22,8 @@ process.env.OIDC_CLIENT_SECRET = "";
 
 let auth: typeof import("../src/lib/auth-server.ts").auth;
 let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAccount;
-let db: typeof import("../src/lib/db/index.ts").db;
-let schema: typeof import("../src/lib/db/schema.ts").schema;
+let db: typeof import("../src/db/index.ts").db;
+let schema: typeof import("../src/db/schema.ts").schema;
 let authPost: typeof import("../src/app/api/auth/[...all]/route.ts").POST;
 let proxy: typeof import("../src/proxy.ts").default;
 let resolveUser: typeof import("../src/lib/auth-session.ts").resolveUser;
@@ -85,8 +85,8 @@ function assertContinues(response: Response) {
 before(async () => {
   await migrateTestDb();
   ({ auth, createUserAccount } = await import("../src/lib/auth-server.ts"));
-  ({ db } = await import("../src/lib/db/index.ts"));
-  ({ schema } = await import("../src/lib/db/schema.ts"));
+  ({ db } = await import("../src/db/index.ts"));
+  ({ schema } = await import("../src/db/schema.ts"));
   ({ POST: authPost } = await import("../src/app/api/auth/[...all]/route.ts"));
   ({ default: proxy } = await import("../src/proxy.ts"));
   ({ resolveUser } = await import("../src/lib/auth-session.ts"));

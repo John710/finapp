@@ -1,14 +1,14 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { createUserAccount } from "@/lib/auth-server";
 import { jsonError } from "@/lib/auth-session";
 import { passwordTooLong } from "@/lib/credentials";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
+import { withDbLock } from "@/lib/db-lock";
 import { env } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
-import { withDbLock } from "@/lib/server/db-lock";
 
 /**
  * The first run: the instance has no account yet, so the person in front of

@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+- Move the database layer to `src/db` and its lock adapter to `src/lib/db-lock.ts`; update imports, test fixtures and runtime migration paths without compatibility re-exports.
+
+- Share database lease/write/error/key orchestration with schema and ID adapters; add real SQLite/PostgreSQL/MySQL driver contracts. Preserve ownership predicates, affected-row checks and migration bytes.
+
 - Share versioned AES-256-GCM encryption with legacy readers and an explicit, read-only-by-default transactional secret migration CLI; preserve existing encryption keys and caller contracts.
 
 - Keep dropdown Escape handling inside its owning overlay scope, including nested dialogs and palettes; background menus cannot outrank a newly opened sibling modal. Tooltips also follow deeper overlay levels.

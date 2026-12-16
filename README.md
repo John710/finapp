@@ -407,3 +407,16 @@ The first command is read-only and reports counts. The apply command requires ex
 Use the current encryption environment variable exactly as configured; if absent or blank, the CLI reads the existing `.encryption-key` from the same data directory as the entrypoint. It never generates or rotates keys. Do not pass keys as command-line arguments. Output includes counts and generic errors, never stored values, credentials or database URLs.
 
 Older application versions cannot read new envelopes, including secrets written normally after this update. Rolling back requires restoring the matching pre-upgrade database/key backup together with the old application. The migration does not modify schema, applied SQL migrations or production data automatically.
+
+### Database contract checks
+
+Database leases, write orchestration, bounded state keys and SQL error classification use the same suite core, with adapters preserving each application's schema, IDs and timestamp encoding. SQLite contracts run in `npm test`. Optional real PostgreSQL/MySQL checks run with an explicit disposable `TEST_DB_URL` whose database name starts with `suite_db_core_`:
+
+```sh
+node --import ./tests/loader.mjs scripts/test-db-core.mjs
+# After applying the application's migrations to a separate disposable fixture:
+TEST_APP=APP node --import ./tests/loader.mjs scripts/test-db-adapter.mjs
+```
+
+Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's PostgreSQL contract also sets `TEST_PG_DRIVER=postgres-js`. The core fixture refuses a nonempty database. Never use a production database. MySQL readback preserves the complete ownership condition and is not atomic SQL RETURNING; state claims use affected-row checks instead.
+

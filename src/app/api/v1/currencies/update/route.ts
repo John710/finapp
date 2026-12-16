@@ -1,9 +1,9 @@
 import { desc } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import {
   MANUAL_REFRESH_MIN_INTERVAL_MINUTES,

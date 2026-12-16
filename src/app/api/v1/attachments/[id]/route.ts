@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { deleteReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
-import { deleteReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { rasterContentType } from "@/lib/server/image-content";
 
 /** GET /api/v1/attachments/:id — the file bytes with cache validators. */

@@ -2,12 +2,13 @@ import Decimal from "decimal.js";
 import { and, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
-import { insertReturning, isUniqueViolation } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { errorBody } from "@/lib/i18n-server";
 import { convertAmountDecimal, loadRates } from "@/lib/server/currency";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 function dateText(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");

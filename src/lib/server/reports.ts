@@ -5,8 +5,8 @@
  */
 import Decimal from "decimal.js";
 import { and, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
-import { db } from "../db/index.ts";
-import { schema } from "../db/schema.ts";
+import { db } from "../../db/index.ts";
+import { schema } from "../../db/schema.ts";
 import { convertAmountDecimal, type ExchangeRate, loadRates } from "./currency.ts";
 import { type FlowType, flowTypeOf } from "./flows.ts";
 

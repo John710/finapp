@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
-import { isUniqueViolation } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { assertUrlAllowed } from "@/lib/server/ssrf";
+import { isUniqueViolation } from "@/lib/sql-errors";
 
 interface SubscribeBody {
   subscription?: {

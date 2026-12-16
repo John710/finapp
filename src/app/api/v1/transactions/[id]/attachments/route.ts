@@ -1,10 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { insertReturning } from "@/db/helpers";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
-import { insertReturning } from "@/lib/db/helpers";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 import { rasterContentType } from "@/lib/server/image-content";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;

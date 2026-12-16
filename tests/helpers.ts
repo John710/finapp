@@ -156,7 +156,7 @@ export async function migrateTestDb(): Promise<void> {
   const { migrate } = await import("drizzle-orm/better-sqlite3/migrator");
   const file = (process.env.DATABASE_URL ?? "").replace(/^file:/, "");
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const folder = path.join(here, "..", "src", "lib", "db", "migrations-sqlite");
+  const folder = path.join(here, "..", "src", "db", "migrations-sqlite");
   const sqlite = new Database(file);
   sqlite.pragma("foreign_keys = ON");
   migrate(drizzle(sqlite), { migrationsFolder: folder });

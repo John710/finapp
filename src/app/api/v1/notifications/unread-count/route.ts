@@ -1,9 +1,9 @@
 import { and, count, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { db } from "@/db/index";
+import { schema } from "@/db/schema";
 import { resolveUser } from "@/lib/auth-session";
-import { db } from "@/lib/db/index";
-import { schema } from "@/lib/db/schema";
 
 /** GET /api/v1/notifications/unread-count */
 export async function GET(request: NextRequest) {
