@@ -126,14 +126,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Signing out must remain possible when push is unavailable.
     }
-    try {
-      await api("/users/logout", { method: "POST" });
-    } finally {
-      setUser(null);
-      window.localStorage.removeItem("lang");
-      window.localStorage.removeItem("base_currency");
-      router.replace("/login");
-    }
+    await api("/users/logout", { method: "POST" });
+    setUser(null);
+    window.localStorage.removeItem("base_currency");
+    router.replace("/login");
   }, [router]);
 
   const reload = useCallback<AuthValue["reload"]>(async () => {

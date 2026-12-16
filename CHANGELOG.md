@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+- Share locale negotiation, language-tag matching and the Russian catalogue fallback with the suite core; the UI and API now use the same locale priority and per-key fallback rules.
+
+- Share header/navigation, profile/language/theme controls, help, notification states and footer across the suite. Add shared React/DOM regression contracts and reuse the modal test fixture.
+- Keep the selected language across sign-out, and retain the current account when logout fails so the shared menu can offer a retry.
+
 - Move the database layer to `src/db` and its lock adapter to `src/lib/db-lock.ts`; update imports, test fixtures and runtime migration paths without compatibility re-exports.
 
 - Share database lease/write/error/key orchestration with schema and ID adapters; add real SQLite/PostgreSQL/MySQL driver contracts. Preserve ownership predicates, affected-row checks and migration bytes.

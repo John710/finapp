@@ -1167,5 +1167,36 @@
   },
   "feed": {
     "calendar_name": "Платежи FinApp"
+  },
+  "shell": {
+    "profile": "Профиль",
+    "settings": "Настройки",
+    "star": "Звезда на GitHub",
+    "reportIssue": "Сообщить об ошибке",
+    "help": "Помощь",
+    "language": "Язык",
+    "signOut": "Выйти",
+    "navigation": "Навигация",
+    "theme": "Тема",
+    "lightTheme": "Светлая",
+    "darkTheme": "Тёмная",
+    "systemTheme": "Системная",
+    "project": "Открыть проект на GitHub",
+    "updateAvailable": "Доступно обновление:",
+    "loading": "Загрузка…",
+    "error": "Произошла ошибка. Попробуйте ещё раз.",
+    "documentation": "Документация",
+    "helpNavigation": "Навигация",
+    "helpActions": "Действия",
+    "paletteShortcut": "Открыть поиск",
+    "helpShortcut": "Показать помощь",
+    "closeShortcut": "Закрыть текущее окно",
+    "notifications": "Уведомления",
+    "emptyNotifications": "Нет уведомлений",
+    "readAll": "Прочитать все",
+    "retry": "Повторить",
+    "birthdays": "Ближайшие дни рождения",
+    "settingsHint": "Управление предпочтениями аккаунта и доступом к приложению.",
+    "footerNote": "Ваши данные остаются на вашем сервере."
   }
 }
