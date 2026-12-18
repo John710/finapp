@@ -38,7 +38,7 @@ import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 import { useLookups } from "@/lib/use-lookups";
 
 /** How far ahead the "upcoming" section looks. */

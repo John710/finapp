@@ -11,7 +11,7 @@
  * one list, and both kinds carry their own id and direction.
  */
 
-import type { Translator } from "@/lib/i18n";
+import type { Translator } from "@/i18n/client";
 
 export type RecurringType = "income" | "expense";
 export type IntervalUnit = "day" | "week" | "month" | "year";

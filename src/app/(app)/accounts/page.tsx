@@ -24,7 +24,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatNumber } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 
 const GROUPS: Array<{ key: string; title: string; types: string[] }> = [
   { key: "regular", title: "accounts.regular_title", types: ["card", "cash", "other"] },

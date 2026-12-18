@@ -1,10 +1,10 @@
 "use client";
 import { Wallet } from "lucide-react";
 import { HeaderAccount } from "@/components/layout/account-controls";
-import { CommandPalette } from "@/components/layout/command-palette";
+import { AppPalette, AppPaletteButton } from "@/components/layout/app-palette";
 import { HeaderNotifications } from "@/components/layout/header-notifications";
 import { SiteHeader } from "@/components/layout/site-header";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 import { shellLabels } from "@/lib/shell-types";
 
 const NAV = [
@@ -28,9 +28,9 @@ export function AppHeader() {
       icon={<Wallet className="size-5 shrink-0" aria-hidden />}
       links={NAV.map((item) => ({ href: item.href, label: t(item.key) }))}
       labels={shellLabels((key) => t(`shell.${key}`))}
-      search={<CommandPalette />}
+      search={<AppPaletteButton />}
       bell={<HeaderNotifications />}
       account={<HeaderAccount />}
-    />
+    ><AppPalette /></SiteHeader>
   );
 }

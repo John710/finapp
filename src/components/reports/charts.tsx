@@ -14,7 +14,7 @@
 import { Tooltip } from "@/components/tooltip";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
-import type { Locale } from "@/lib/i18n";
+import type { Locale } from "@/i18n/client";
 
 /** One month of the trend, as `GET /reports/trend` answers it. */
 export interface TrendPoint {

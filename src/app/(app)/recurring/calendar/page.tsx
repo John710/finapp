@@ -35,7 +35,7 @@ import { SkeletonBlock, SkeletonHeader } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
-import { type Translator, useI18n } from "@/lib/i18n";
+import { type Translator, useI18n } from "@/i18n/client";
 
 /** How many chips a day shows before it counts the rest. */
 const ITEMS_PER_CELL = 3;

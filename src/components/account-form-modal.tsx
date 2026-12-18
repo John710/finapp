@@ -18,7 +18,7 @@ import { Modal } from "@/components/modal";
 import { useToast } from "@/components/providers/toast-provider";
 import { ACCOUNT_TYPES, type Account, type AccountType } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 const DEFAULT_COLOR = "#10b981";
 

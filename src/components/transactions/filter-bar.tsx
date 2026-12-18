@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 import type { Account, Category, Tag, TransactionFilters } from "@/components/transactions/types";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 interface FilterBarProps {
   filters: TransactionFilters;

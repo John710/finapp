@@ -32,7 +32,7 @@ function flatten(node, prefix = "", out = {}) {
 const problems = [];
 const summaries = [];
 
-for (const dirName of ["src/locales", "messages"]) {
+for (const dirName of ["messages"]) {
   const dir = join(root, ...dirName.split("/"));
   if (!existsSync(dir)) continue;
   const locales = readdirSync(dir)

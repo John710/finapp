@@ -22,7 +22,8 @@ import { SkeletonRows } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
+import { normalizeLocale, useI18n } from "@/i18n/client";
+import { LOCALES, localeName } from "@/i18n/client-messages";
 import { isValidShoutrrrTarget, splitShoutrrrTargets } from "@/lib/server/notify-types";
 
 interface Session {

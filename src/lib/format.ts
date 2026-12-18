@@ -8,7 +8,7 @@
  * code, so the page still renders instead of throwing.
  */
 
-import type { Locale } from "@/lib/i18n";
+import type { Locale } from "@/i18n/client";
 
 function toNumber(value: number | string | null | undefined): number {
   const amount = Number(value ?? 0);

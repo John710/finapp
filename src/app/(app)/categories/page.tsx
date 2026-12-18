@@ -22,7 +22,7 @@ import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 const DEFAULT_COLOR = "#f43f5e";
 const TYPES = ["expense", "income"] as const;

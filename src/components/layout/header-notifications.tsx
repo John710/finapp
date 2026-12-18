@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { NotificationBell, type NotificationFeed } from "@/components/layout/notification-bell";
 import { api } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 import { shellLabels } from "@/lib/shell-types";
 
 interface Item {

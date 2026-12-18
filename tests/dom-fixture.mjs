@@ -63,7 +63,7 @@ const hooks = registerHooks({
         url: "data:text/javascript,export const useTheme=()=>globalThis.SUITE_THEME_STATE;",
         shortCircuit: true,
       };
-    if (specifier === "next-intl" || specifier === "@/lib/i18n")
+    if (specifier === "next-intl" || specifier === "@/i18n/client")
       return {
         url: "data:text/javascript,export const useTranslations=()=>key=>key;export const useT=()=>key=>key;",
         shortCircuit: true,

@@ -22,7 +22,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
-import { type Locale, useI18n } from "@/lib/i18n";
+import { type Locale, useI18n } from "@/i18n/client";
 
 const PAGE_SIZE = 50;
 

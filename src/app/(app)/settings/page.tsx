@@ -34,7 +34,7 @@ import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 
 interface Invite {
   id: number;

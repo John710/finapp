@@ -6,7 +6,7 @@
 
 import { type Account, goalProgress } from "@/lib/accounts";
 import { formatMoney } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 
 export function GoalBar({ account }: { account: Account }) {
   const { t, locale } = useI18n();

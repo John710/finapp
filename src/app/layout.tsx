@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, Literata } from "next/font/google";
 import type { ReactNode } from "react";
-import { FooterAdapter } from "@/components/layout/account-controls";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import {cookies,headers} from "next/headers";
+import {localeBootstrapScript} from "@/i18n/locale-bootstrap";
+import {localeCookieName,locales} from "@/i18n/routing";
+import {preferredLocale} from "@/i18n/settings";
+
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
@@ -17,16 +23,22 @@ export const metadata: Metadata = {
   description: "Self-hosted personal finance",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+  const migrateLegacy = !await preferredLocale(await headers());
   return (
-    <html lang="ru" suppressHydrationWarning className={`${inter.variable} ${literata.variable}`}>
+    <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${literata.variable}`}>
+      <head>{<script
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed preference migration code with JSON-escaped build-time configuration
+        dangerouslySetInnerHTML={{__html:localeBootstrapScript({cookieName:localeCookieName,locales,serverLocale:locale,legacyKey:"lang",allowLegacy:migrateLegacy})}}
+      />}</head>
       <body className="antialiased">
-        <AppProviders>
-          <div className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider><AppProviders>
+
             {children}
-            <FooterAdapter />
-          </div>
-        </AppProviders>
+
+
+        </AppProviders></NextIntlClientProvider>
       </body>
     </html>
   );

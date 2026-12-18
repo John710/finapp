@@ -18,7 +18,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonRows } from "@/components/skeleton";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 
 export interface LoanTerms {
   id: number;

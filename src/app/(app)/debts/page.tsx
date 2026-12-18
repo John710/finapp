@@ -24,7 +24,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney } from "@/lib/format";
-import { useI18n, useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/i18n/client";
 import { useLookups } from "@/lib/use-lookups";
 
 const TYPES = ["borrow", "lend"] as const;

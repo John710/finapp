@@ -1,23 +1,15 @@
+import { createTranslator } from "next-intl";
 /**
  * FinApp — server-side messages for API error bodies, read from the single
  * catalogue in src/locales (the web catalogue; the image copies it to
  * ./messages beside the server). Locale negotiation and the Russian fallback
  * come from the shared suite core (src/i18n/core.ts).
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { FALLBACK_LOCALE, messageFallback, resolveLocale, supportedLocale } from "@/i18n/core";
+import { FALLBACK_LOCALE, messageFallback, resolveLocale, supportedLocale, withFallback, type MessageTree } from "@/i18n/core";
 
-function localesDir(): string {
-  const candidates = [
-    path.join(process.cwd(), "messages"),
-    path.join(process.cwd(), "src", "locales"),
-  ];
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) return candidate;
-  }
-  return candidates[0] as string;
-}
+function localesDir(): string {return path.join(process.cwd(), "messages");}
 
 type Catalogue = Record<string, unknown>;
 const caches = new Map<string, Catalogue>();
@@ -40,25 +32,12 @@ function loadLocale(lang: string): Catalogue {
 /** The catalogue missing keys fall back to: Russian is the suite base language. */
 const BASE_LANG = FALLBACK_LOCALE;
 
-function lookupString(locale: Catalogue, key: string): string | undefined {
-  let value: unknown = locale;
-  for (const k of key.split(".")) {
-    value = (value as Catalogue | undefined)?.[k];
-    if (value === undefined) return undefined;
-  }
-  return typeof value === "string" ? value : undefined;
-}
-
-export function t(
-  key: string,
-  params: Record<string, string | number> = {},
-  lang: string = BASE_LANG,
-): string {
-  const requested = supportedLocale(lang, getSupportedLocales()) ?? FALLBACK_LOCALE;
-  const text =
-    lookupString(loadLocale(requested), key) ?? lookupString(loadLocale(FALLBACK_LOCALE), key);
-  if (text === undefined) return messageFallback({ key });
-  return text.replace(/\{(\w+)\}/g, (_, k: string) => (k in params ? String(params[k]) : `{${k}}`));
+const translators = new Map<string, ReturnType<typeof createTranslator>>();
+export function t(key:string,params:Record<string,string|number>={},lang:string=BASE_LANG):string {
+ const locale=supportedLocale(lang,getSupportedLocales()) ?? FALLBACK_LOCALE;
+ let translate=translators.get(locale);
+ if(!translate){translate=createTranslator({locale,messages:withFallback(loadLocale(FALLBACK_LOCALE) as MessageTree,loadLocale(locale) as MessageTree),getMessageFallback:messageFallback});translators.set(locale,translate);}
+ return translate(key,params);
 }
 
 /** The stable machine code of a message key: "errors.invalid_credentials" -> "INVALID_CREDENTIALS". */
@@ -82,8 +61,8 @@ export function getReqLang(headers: Headers, bodyLanguage?: string): string {
     .get("cookie")
     ?.split(";")
     .map((part) => part.trim())
-    .find((part) => part.startsWith("lang="))
-    ?.slice("lang=".length);
+    .find((part) => part.startsWith("finapp.locale="))
+    ?.slice("finapp.locale=".length);
   return resolveLocale({
     explicit: bodyLanguage,
     cookie,

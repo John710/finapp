@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 import { useDismissable } from "@/lib/use-dismissable";
 
 interface FiatCurrency {

@@ -21,7 +21,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { Skeleton } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 /** The four shareable entities, exactly as the API names them. */
 export type ShareEntityType = "account" | "budget" | "debt" | "recurring";

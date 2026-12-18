@@ -12,7 +12,7 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 import {
   NOTIFICATION_GROUPS,
   NOTIFICATION_SOURCES,

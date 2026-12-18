@@ -27,7 +27,7 @@ import type {
 } from "@/components/transactions/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 import { useLookups } from "@/lib/use-lookups";
 
 /** How many rows a page holds; the API accepts up to 200. */

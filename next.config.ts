@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import createNextIntlPlugin from "next-intl/plugin";
 import { suiteSecurityHeaders } from "./src/lib/security-headers.mjs";
 
 /**
@@ -8,6 +11,9 @@ import { suiteSecurityHeaders } from "./src/lib/security-headers.mjs";
  * from public/); the API domains move into src/app/api/* in stage N2+.
  */
 const nextConfig: NextConfig = {
+  env: {
+    FINAPP_LOCALES: JSON.stringify(readdirSync(path.join(process.cwd(),"messages")).filter(file=>file.endsWith(".json")).map(file=>file.slice(0,-5)).filter(code=>/^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/.test(code)).sort()),
+  },
   // Standalone output: the runtime image ships only the traced server bundle.
   output: "standalone",
   // better-sqlite3 is a native module and must not be bundled.
@@ -49,4 +55,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);
