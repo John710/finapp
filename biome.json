@@ -14,7 +14,6 @@
       "next.config.ts",
       "instrumentation.ts",
       "package.json",
-      "!scripts/release-notes.mjs",
       "!**/node_modules",
       "!**/.next",
       "!**/out",

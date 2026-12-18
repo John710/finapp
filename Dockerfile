@@ -8,22 +8,27 @@ ARG TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /finapp-shoutrrr .
 
-FROM node:26-alpine AS deps
+FROM node:26-alpine AS base
+RUN apk add --no-cache ca-certificates libc6-compat tini
+ENV NEXT_TELEMETRY_DISABLED=1
+
+FROM base AS deps
 WORKDIR /app
 # better-sqlite3 is a native module: in case there is no prebuild for node:26-alpine
 RUN apk add --no-cache python3 make g++
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --fund=false
 
 # The migrator (scripts/migrate.mjs) loads its drivers directly, outside the
 # Next server graph, so the standalone trace cannot include them (drizzle-orm
 # itself is bundled by Next, and mysql2's dynamic requires elude the tracer).
 # Stage exactly their trees here for the run stage to copy in one piece.
-RUN set -e; mkdir /drivers \
- && for p in pg pg-connection-string pg-pool pg-protocol pg-types pgpass pg-int8 postgres-bytea postgres-date postgres-interval split2 mysql2 aws-ssl-profiles generate-function iconv-lite long lru.min sql-escaper safer-buffer is-property better-sqlite3 node-addon-api drizzle-orm; do cp -r "node_modules/$p" /drivers/; done \
- && ls /drivers
+COPY scripts/stage-drivers.mjs ./scripts/stage-drivers.mjs
+RUN node scripts/stage-drivers.mjs /drivers && \
+    rm -rf node_modules/better-sqlite3 && \
+    cp -a /drivers/better-sqlite3 node_modules/better-sqlite3
 
-FROM node:26-alpine AS build
+FROM base AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -38,7 +43,7 @@ ARG APP_VERSION=
 ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 RUN npm run build
 
-FROM node:26-alpine AS run
+FROM base AS run
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=6253 \
@@ -46,7 +51,6 @@ ENV NODE_ENV=production \
 # tini: PID 1 init that forwards signals and reaps zombies (the shoutrrr helper
 # spawns child processes; the entrypoint spawns the server as its child).
 # The sender is statically linked; only the CA bundle is needed at runtime.
-RUN apk add --no-cache tini curl ca-certificates
 
 # The notification sender is built from tools/shoutrrr (the HomeHub pattern): it
 # routes every service through the SSRF-checked CONNECT gateway the app opens per
@@ -54,18 +58,20 @@ RUN apk add --no-cache tini curl ca-certificates
 COPY --from=notifications /finapp-shoutrrr /usr/local/bin/finapp-shoutrrr
 
 # The standalone output traces only what the server bundle actually imports.
-COPY --from=build /app/public ./public
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/src/locales ./messages
-COPY --from=build /app/scripts ./scripts
-COPY --from=build /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
-COPY --from=build /app/src/lib/secret-crypto.mjs ./src/lib/secret-crypto.mjs
-COPY --from=build /app/src/db/migrations-sqlite ./src/db/migrations-sqlite
-COPY --from=build /app/src/db/migrations-pg ./src/db/migrations-pg
-COPY --from=build /app/src/db/migrations-mysql ./src/db/migrations-mysql
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/src/locales ./messages
+COPY --from=build --chown=node:node /app/scripts ./scripts
+COPY --from=build --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
+COPY --from=build --chown=node:node /app/src/lib/secret-crypto.mjs ./src/lib/secret-crypto.mjs
+COPY --from=build --chown=node:node /app/src/db/migrations-sqlite ./src/db/migrations-sqlite
+COPY --from=build --chown=node:node /app/src/db/migrations-pg ./src/db/migrations-pg
+COPY --from=build --chown=node:node /app/src/db/migrations-mysql ./src/db/migrations-mysql
 # The migrator's driver trees, staged in the deps stage (see there).
-COPY --from=deps /drivers ./node_modules/
+COPY --from=deps --chown=node:node /drivers ./node_modules/
+RUN mkdir -p /app/data /app/.next/cache && chown -R node:node /app/data /app/.next/cache
+USER node
 VOLUME /app/data
 EXPOSE 6253
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

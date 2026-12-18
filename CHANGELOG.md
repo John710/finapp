@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Share container file-secret loading, runtime and test/release tooling; run web images without root, stage actual native driver closures, and gate tag-only publication on runtime, SQL and notification contracts. Existing volume ownership requires explicit preparation.
+
 - Pin copied suite sources and detect drift locally and across explicitly selected checkouts.
 
 - Share locale negotiation, language-tag matching and the Russian catalogue fallback with the suite core; the UI and API now use the same locale priority and per-key fallback rules.
