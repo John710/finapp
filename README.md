@@ -424,3 +424,5 @@ Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's
 
 The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.
 
+
+Copied suite sources are pinned by `scripts/suite-files.json`. Run `node scripts/check-suite.mjs` to detect drift in this checkout; supply explicit `--peer project=directory` paths to compare repositories. Refreshing hashes requires all four repositories and refuses divergent copies.
