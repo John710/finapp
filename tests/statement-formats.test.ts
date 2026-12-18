@@ -1,4 +1,6 @@
 // @ts-nocheck -- ported from the JS vitest suite; typed coverage grows with new tests
+
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   detectFormat,
@@ -7,7 +9,6 @@ import {
   parseQif,
   parseStatement,
 } from "../src/lib/server/statement-formats.ts";
-import { expect } from "./helpers.ts";
 
 // The samples below are trimmed copies of what banks really hand out: an OFX
 // 1.x SGML file (tags are never closed), an OFX 2.x XML file (they are), a QIF
@@ -112,15 +113,15 @@ const CAMT = `<?xml version="1.0" encoding="UTF-8"?>
 
 describe("detectFormat", () => {
   it("recognizes each format from its content, not its name", () => {
-    expect(detectFormat(OFX)).toBe("ofx");
-    expect(detectFormat(OFX_XML)).toBe("ofx");
-    expect(detectFormat(QIF)).toBe("qif");
-    expect(detectFormat(CAMT)).toBe("camt");
-    expect(detectFormat("date;amount\n2026-03-05;-10\n")).toBe("csv");
+    assert.strictEqual(detectFormat(OFX), "ofx");
+    assert.strictEqual(detectFormat(OFX_XML), "ofx");
+    assert.strictEqual(detectFormat(QIF), "qif");
+    assert.strictEqual(detectFormat(CAMT), "camt");
+    assert.strictEqual(detectFormat("date;amount\n2026-03-05;-10\n"), "csv");
   });
 
   it("does not mistake a CSV whose first header starts with a bang for QIF", () => {
-    expect(detectFormat("date_amount;note\n2026-03-05;-10\n")).toBe("csv");
+    assert.strictEqual(detectFormat("date_amount;note\n2026-03-05;-10\n"), "csv");
   });
 
   it("follows an explicit format when the caller knows better", () => {
@@ -128,26 +129,26 @@ describe("detectFormat", () => {
       format: "qif",
       dateFormat: "MM/DD/YYYY",
     });
-    expect(parsed.format).toBe("qif");
-    expect(parsed.rows).toHaveLength(1);
+    assert.strictEqual(parsed.format, "qif");
+    assert.strictEqual(parsed.rows.length, 1);
   });
 });
 
 describe("parseOfx", () => {
   it("reads the account, the currency and the signed rows of a 1.x SGML file", () => {
     const { rows, issues, account } = parseOfx(OFX);
-    expect(account).toEqual({ name: "40817810099910004312", currency: "RUB" });
+    assert.deepStrictEqual(account, { name: "40817810099910004312", currency: "RUB" });
     // The third entry is a transfer to another account: reported, not imported.
-    expect(issues).toEqual([{ row: 3, code: "import_row_transfer", params: {} }]);
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({
+    assert.deepStrictEqual(issues, [{ row: 3, code: "import_row_transfer", params: {} }]);
+    assert.strictEqual(rows.length, 2);
+    assert.partialDeepStrictEqual(rows[0], {
       row: 1,
       date: "2026-03-05",
       amount: "-1234.56",
       type: "expense",
       note: "PYATEROCHKA - Moscow",
     });
-    expect(rows[1]).toMatchObject({
+    assert.partialDeepStrictEqual(rows[1], {
       date: "2026-03-10",
       amount: "50000",
       type: "income",
@@ -157,9 +158,9 @@ describe("parseOfx", () => {
 
   it("reads a 2.x XML file whose tags are closed", () => {
     const { rows, account } = parseOfx(OFX_XML);
-    expect(account).toEqual({ name: "000123456789", currency: "USD" });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
+    assert.deepStrictEqual(account, { name: "000123456789", currency: "USD" });
+    assert.strictEqual(rows.length, 1);
+    assert.partialDeepStrictEqual(rows[0], {
       date: "2026-03-05",
       amount: "-9.99",
       type: "expense",
@@ -171,78 +172,78 @@ describe("parseOfx", () => {
 describe("parseQif", () => {
   it("reads dates, payees, memo and the category of a bank section", () => {
     const { rows } = parseQif(QIF);
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toMatchObject({
+    assert.strictEqual(rows.length, 3);
+    assert.partialDeepStrictEqual(rows[0], {
       date: "2026-03-05",
       amount: "-1234.56",
       type: "expense",
       note: "PYATEROCHKA - Moscow",
       category: "Groceries",
     });
-    expect(rows[1]).toMatchObject({ date: "2026-03-10", amount: "50000", type: "income" });
+    assert.partialDeepStrictEqual(rows[1], { date: "2026-03-10", amount: "50000", type: "income" });
   });
 
   it("does not import a transfer to another account", () => {
     const { issues } = parseQif(QIF);
-    expect(issues).toEqual([{ row: 3, code: "import_row_transfer", params: {} }]);
+    assert.deepStrictEqual(issues, [{ row: 3, code: "import_row_transfer", params: {} }]);
   });
 
   it("keeps a split record as one row with the total, never as separate legs", () => {
     const { rows } = parseQif(QIF);
-    expect(rows[2]).toMatchObject({ date: "2026-03-15", amount: "-100", type: "expense" });
+    assert.partialDeepStrictEqual(rows[2], { date: "2026-03-15", amount: "-100", type: "expense" });
   });
 
   it("reads a European dot date day-first and a two-digit year as 20xx", () => {
     const dotted = parseQif("!Type:Bank\nD05.03.2026\nT-10\nPCafe\n^");
-    expect(dotted.rows[0].date).toBe("2026-03-05");
+    assert.strictEqual(dotted.rows[0].date, "2026-03-05");
     const short = parseQif("!Type:Bank\nD3/5/26\nT-10\nPCafe\n^");
-    expect(short.rows[0].date).toBe("2026-03-05");
+    assert.strictEqual(short.rows[0].date, "2026-03-05");
   });
 
   it("honours the chosen date format for a slash date", () => {
     const parsed = parseQif("!Type:Bank\nD03/05/2026\nT-10\nPCafe\n^", {
       dateFormat: "DD/MM/YYYY",
     });
-    expect(parsed.rows[0].date).toBe("2026-05-03");
+    assert.strictEqual(parsed.rows[0].date, "2026-05-03");
   });
 
   it("turns a credit-card charge into an expense and a payment into income", () => {
     const parsed = parseQif("!Type:CCard\nD03/05/2026\nT45.00\nPShop\n^");
-    expect(parsed.rows[0].type).toBe("expense");
+    assert.strictEqual(parsed.rows[0].type, "expense");
     const payment = parseQif("!Type:CCard\nD03/06/2026\nT-500.00\nPBank\n^");
-    expect(payment.rows[0].type).toBe("income");
+    assert.strictEqual(payment.rows[0].type, "income");
   });
 
   it("reports a record without a date instead of guessing one", () => {
     const parsed = parseQif("!Type:Bank\nT-10\nPCafe\n^");
-    expect(parsed.rows).toEqual([]);
-    expect(parsed.issues[0].code).toBe("import_row_missing_date");
+    assert.deepStrictEqual(parsed.rows, []);
+    assert.strictEqual(parsed.issues[0].code, "import_row_missing_date");
   });
 });
 
 describe("parseCamt", () => {
   it("reads the account, the currency and both directions", () => {
     const { rows, account } = parseCamt(CAMT);
-    expect(account).toEqual({ name: "DE89370400440532013000", currency: "EUR" });
-    expect(rows).toHaveLength(3);
-    expect(rows[0]).toMatchObject({
+    assert.deepStrictEqual(account, { name: "DE89370400440532013000", currency: "EUR" });
+    assert.strictEqual(rows.length, 3);
+    assert.partialDeepStrictEqual(rows[0], {
       date: "2026-03-05",
       amount: "1234.56",
       type: "expense",
       note: "PAYMENT TO SHOP",
     });
-    expect(rows[1]).toMatchObject({
+    assert.partialDeepStrictEqual(rows[1], {
       date: "2026-03-10",
       amount: "5000",
       type: "income",
       note: "Salary March",
     });
-    expect(rows[1].type).toBe("income");
+    assert.strictEqual(rows[1].type, "income");
   });
 
   it("falls back to the value date and to the end-to-end id", () => {
     const { rows } = parseCamt(CAMT);
-    expect(rows[2]).toMatchObject({
+    assert.partialDeepStrictEqual(rows[2], {
       date: "2026-03-12",
       amount: "10",
       type: "expense",
@@ -252,7 +253,7 @@ describe("parseCamt", () => {
 
   it("takes the currency from the amount when the account has none", () => {
     const { rows, account } = parseCamt(CAMT.replace("<Ccy>EUR</Ccy>", ""));
-    expect(account.currency).toBeNull();
-    expect(rows[0].currency).toBe("EUR");
+    assert.strictEqual(account.currency, null);
+    assert.strictEqual(rows[0].currency, "EUR");
   });
 });

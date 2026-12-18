@@ -1,11 +1,12 @@
 // @ts-nocheck -- ported suites run untyped; typed coverage grows with new tests
+
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   calculateCardDebt,
   parseTransactionKindFields,
   reconcileStatement,
 } from "../src/lib/server/card-debt.ts";
-import { expect } from "./helpers.ts";
 
 const terms = {
   creditLimit: "10000",
@@ -46,7 +47,7 @@ function tx(overrides) {
 
 describe("parseTransactionKindFields", () => {
   it("defaults to a posted regular movement", () => {
-    expect(parseTransactionKindFields({}).data).toEqual({
+    assert.deepStrictEqual(parseTransactionKindFields({}).data, {
       operationKind: "regular",
       postingDate: null,
       postingStatus: "posted",
@@ -54,10 +55,10 @@ describe("parseTransactionKindFields", () => {
   });
 
   it("refuses unknown kinds, statuses and fake posting dates", () => {
-    expect(parseTransactionKindFields({ operation_kind: "magic" }).ok).toBe(false);
-    expect(parseTransactionKindFields({ posting_status: "wish" }).ok).toBe(false);
-    expect(parseTransactionKindFields({ posting_date: "2026-02-30" }).ok).toBe(false);
-    expect(parseTransactionKindFields({ operation_kind: null }).ok).toBe(false);
+    assert.strictEqual(parseTransactionKindFields({ operation_kind: "magic" }).ok, false);
+    assert.strictEqual(parseTransactionKindFields({ posting_status: "wish" }).ok, false);
+    assert.strictEqual(parseTransactionKindFields({ posting_date: "2026-02-30" }).ok, false);
+    assert.strictEqual(parseTransactionKindFields({ operation_kind: null }).ok, false);
   });
 });
 
@@ -78,11 +79,11 @@ describe("calculateCardDebt", () => {
       ],
       asOf: "2026-12-15",
     });
-    expect(snapshot.totalDebt).toBe("0");
-    expect(snapshot.accruedInterestEstimate).toBe("0");
-    expect(snapshot.availableLimit).toBe("10000");
-    expect(snapshot.nextPayment.dueDate).toBe("2026-12-22");
-    expect(snapshot.nextPayment.minPayment).toBe("100");
+    assert.strictEqual(snapshot.totalDebt, "0");
+    assert.strictEqual(snapshot.accruedInterestEstimate, "0");
+    assert.strictEqual(snapshot.availableLimit, "10000");
+    assert.strictEqual(snapshot.nextPayment.dueDate, "2026-12-22");
+    assert.strictEqual(snapshot.nextPayment.minPayment, "100");
   });
 
   it("underpaying the grace amount accrues interest from the anchor date", () => {
@@ -101,10 +102,10 @@ describe("calculateCardDebt", () => {
       ],
       asOf: "2026-12-15",
     });
-    expect(snapshot.totalDebt).toBe("600");
+    assert.strictEqual(snapshot.totalDebt, "600");
     // 600 × 29.99% × 15/365 (2026-11-30 → 2026-12-15), rounded once.
-    expect(snapshot.accruedInterestEstimate).toBe("7.39");
-    expect(snapshot.graceAtRisk).toBe("600");
+    assert.strictEqual(snapshot.accruedInterestEstimate, "7.39");
+    assert.strictEqual(snapshot.graceAtRisk, "600");
   });
 
   it("cash withdrawals accrue from their own date at the cash rate", () => {
@@ -114,9 +115,9 @@ describe("calculateCardDebt", () => {
       transactions: [tx({ operationKind: "cash_withdrawal", date: "2026-12-01" })],
       asOf: "2026-12-11",
     });
-    expect(snapshot.totalDebt).toBe("1000");
+    assert.strictEqual(snapshot.totalDebt, "1000");
     // 1000 × 39.99% × 10/365.
-    expect(snapshot.accruedInterestEstimate).toBe("10.96");
+    assert.strictEqual(snapshot.accruedInterestEstimate, "10.96");
   });
 
   it("pending holds stay out of debt but reduce the available limit", () => {
@@ -129,9 +130,9 @@ describe("calculateCardDebt", () => {
       ],
       asOf: "2026-12-10",
     });
-    expect(snapshot.totalDebt).toBe("500");
-    expect(snapshot.pendingHolds).toBe("500");
-    expect(snapshot.availableLimit).toBe("9000");
+    assert.strictEqual(snapshot.totalDebt, "500");
+    assert.strictEqual(snapshot.pendingHolds, "500");
+    assert.strictEqual(snapshot.availableLimit, "9000");
   });
 
   it("a refund reduces the purchase bucket it returns against", () => {
@@ -144,8 +145,8 @@ describe("calculateCardDebt", () => {
       ],
       asOf: "2026-11-25",
     });
-    expect(snapshot.totalDebt).toBe("700");
-    expect(snapshot.accruedInterestEstimate).toBe("0");
+    assert.strictEqual(snapshot.totalDebt, "700");
+    assert.strictEqual(snapshot.accruedInterestEstimate, "0");
   });
 
   it("without a rate for an accruing bucket the estimate is null, not zero", () => {
@@ -155,7 +156,7 @@ describe("calculateCardDebt", () => {
       transactions: [tx({ id: 1 })],
       asOf: "2026-12-15",
     });
-    expect(snapshot.accruedInterestEstimate).toBe(null);
+    assert.strictEqual(snapshot.accruedInterestEstimate, null);
   });
 });
 
@@ -185,9 +186,9 @@ describe("reconcileStatement", () => {
 
   it("matches a closing debt explained by the movements", () => {
     const result = reconcileStatement({ statement: current, previous, transactions: movements });
-    expect(result.status).toBe("matched");
-    expect(result.expectedClosingDebt).toBe("1400");
-    expect(result.variance).toBe("0");
+    assert.strictEqual(result.status, "matched");
+    assert.strictEqual(result.expectedClosingDebt, "1400");
+    assert.strictEqual(result.variance, "0");
   });
 
   it("classifies a one-kopeck variance as rounding, larger as discrepancy", () => {
@@ -196,14 +197,14 @@ describe("reconcileStatement", () => {
       previous,
       transactions: movements,
     });
-    expect(rounding.status).toBe("rounding");
-    expect(rounding.variance).toBe("0.01");
+    assert.strictEqual(rounding.status, "rounding");
+    assert.strictEqual(rounding.variance, "0.01");
     const off = reconcileStatement({
       statement: { ...current, closingDebt: "1500" },
       previous,
       transactions: movements,
     });
-    expect(off.status).toBe("discrepancy");
-    expect(off.variance).toBe("100");
+    assert.strictEqual(off.status, "discrepancy");
+    assert.strictEqual(off.variance, "100");
   });
 });
