@@ -1,4 +1,6 @@
 // @ts-nocheck -- ported from the JS vitest suite; typed coverage grows with new tests
+
+import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import Decimal from "decimal.js";
 import {
@@ -10,77 +12,94 @@ import {
   scheduleMatchesDebt,
   splitSchedule,
 } from "../src/lib/server/debt-schedule.ts";
-import { expect } from "./helpers.ts";
 
 const sum = (rows) => rows.reduce((acc, row) => acc.plus(row.amount), new Decimal(0)).toFixed();
 
 describe("splitSchedule", () => {
   it("splits 100 into three with the remainder on the last installment", () => {
     const { ok, rows } = splitSchedule("100.000000000000", 3, "2026-01-15");
-    expect(ok).toBe(true);
-    expect(rows.map((r) => r.amount)).toEqual(["33.33", "33.33", "33.34"]);
-    expect(sum(rows)).toBe("100");
-    expect(rows.map((r) => r.position)).toEqual([1, 2, 3]);
-    expect(rows.map((r) => r.due_date)).toEqual(["2026-01-15", "2026-02-15", "2026-03-15"]);
+    assert.strictEqual(ok, true);
+    assert.deepStrictEqual(
+      rows.map((r) => r.amount),
+      ["33.33", "33.33", "33.34"],
+    );
+    assert.strictEqual(sum(rows), "100");
+    assert.deepStrictEqual(
+      rows.map((r) => r.position),
+      [1, 2, 3],
+    );
+    assert.deepStrictEqual(
+      rows.map((r) => r.due_date),
+      ["2026-01-15", "2026-02-15", "2026-03-15"],
+    );
   });
 
   it("keeps the sum exact on cent-level rounding", () => {
     const { rows } = splitSchedule("0.05", 3, "2026-01-01");
-    expect(rows.map((r) => r.amount)).toEqual(["0.01", "0.01", "0.03"]);
-    expect(sum(rows)).toBe("0.05");
+    assert.deepStrictEqual(
+      rows.map((r) => r.amount),
+      ["0.01", "0.01", "0.03"],
+    );
+    assert.strictEqual(sum(rows), "0.05");
     const big = splitSchedule("999999999999.99", 7, "2026-01-01").rows;
-    expect(sum(big)).toBe("999999999999.99");
-    expect(scheduleMatchesDebt(big, "999999999999.990000000000")).toBe(true);
+    assert.strictEqual(sum(big), "999999999999.99");
+    assert.strictEqual(scheduleMatchesDebt(big, "999999999999.990000000000"), true);
   });
 
   it("gives the whole amount to a single installment", () => {
     const { rows } = splitSchedule("250.5", 1, "2026-05-31");
-    expect(rows).toEqual([{ position: 1, due_date: "2026-05-31", amount: "250.5" }]);
+    assert.deepStrictEqual(rows, [{ position: 1, due_date: "2026-05-31", amount: "250.5" }]);
   });
 
   it("cuts shares at the currency precision", () => {
-    expect(
+    assert.deepStrictEqual(
       splitSchedule("1000", 3, "2026-01-01", {}, currencyDigits("JPY")).rows.map((r) => r.amount),
-    ).toEqual(["333", "333", "334"]);
-    expect(
+      ["333", "333", "334"],
+    );
+    assert.deepStrictEqual(
       splitSchedule("1", 3, "2026-01-01", {}, currencyDigits("BTC")).rows.map((r) => r.amount),
-    ).toEqual(["0.33333333", "0.33333333", "0.33333334"]);
+      ["0.33333333", "0.33333333", "0.33333334"],
+    );
   });
 
   it("keeps the month anchor: 31 → 28 → 31", () => {
     const { rows } = splitSchedule("300", 4, "2026-01-31");
-    expect(rows.map((r) => r.due_date)).toEqual([
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-    ]);
+    assert.deepStrictEqual(
+      rows.map((r) => r.due_date),
+      ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"],
+    );
     const leap = splitSchedule("300", 2, "2028-01-31");
-    expect(leap.rows.map((r) => r.due_date)).toEqual(["2028-01-31", "2028-02-29"]);
+    assert.deepStrictEqual(
+      leap.rows.map((r) => r.due_date),
+      ["2028-01-31", "2028-02-29"],
+    );
   });
 
   it("steps by weeks, days and multi-month intervals", () => {
-    expect(
+    assert.deepStrictEqual(
       splitSchedule("20", 3, "2026-12-28", { unit: "week" }).rows.map((r) => r.due_date),
-    ).toEqual(["2026-12-28", "2027-01-04", "2027-01-11"]);
-    expect(
+      ["2026-12-28", "2027-01-04", "2027-01-11"],
+    );
+    assert.deepStrictEqual(
       splitSchedule("20", 2, "2026-02-27", { unit: "day", value: 3 }).rows.map((r) => r.due_date),
-    ).toEqual(["2026-02-27", "2026-03-02"]);
-    expect(
+      ["2026-02-27", "2026-03-02"],
+    );
+    assert.deepStrictEqual(
       splitSchedule("20", 2, "2026-08-31", { unit: "month", value: 6 }).rows.map((r) => r.due_date),
-    ).toEqual(["2026-08-31", "2027-02-28"]);
+      ["2026-08-31", "2027-02-28"],
+    );
   });
 
   it("refuses a split whose share rounds to nothing, and bad input", () => {
-    expect(splitSchedule("0.02", 3, "2026-01-01")).toEqual({
+    assert.deepStrictEqual(splitSchedule("0.02", 3, "2026-01-01"), {
       ok: false,
       error: "installments_too_small",
     });
-    expect(splitSchedule("100", 0, "2026-01-01").ok).toBe(false);
-    expect(splitSchedule("100", 501, "2026-01-01").ok).toBe(false);
-    expect(splitSchedule("100", 2, "2026-02-30").ok).toBe(false);
-    expect(splitSchedule("100", 2, "2026-01-01", { unit: "year" }).ok).toBe(false);
-    expect(splitSchedule("-5", 2, "2026-01-01").ok).toBe(false);
+    assert.strictEqual(splitSchedule("100", 0, "2026-01-01").ok, false);
+    assert.strictEqual(splitSchedule("100", 501, "2026-01-01").ok, false);
+    assert.strictEqual(splitSchedule("100", 2, "2026-02-30").ok, false);
+    assert.strictEqual(splitSchedule("100", 2, "2026-01-01", { unit: "year" }).ok, false);
+    assert.strictEqual(splitSchedule("-5", 2, "2026-01-01").ok, false);
   });
 });
 
@@ -91,23 +110,24 @@ describe("normalizeSchedule", () => {
       { due_date: "2026-01-01", amount: 30 },
       { due_date: "2026-02-01", amount: "29.9" },
     ]);
-    expect(ok).toBe(true);
-    expect(rows).toEqual([
+    assert.strictEqual(ok, true);
+    assert.deepStrictEqual(rows, [
       { position: 1, due_date: "2026-01-01", amount: "30" },
       { position: 2, due_date: "2026-02-01", amount: "29.9" },
       { position: 3, due_date: "2026-03-01", amount: "40.1" },
     ]);
-    expect(scheduleMatchesDebt(rows, "100.000000000000")).toBe(true);
-    expect(scheduleMatchesDebt(rows, "100.01")).toBe(false);
+    assert.strictEqual(scheduleMatchesDebt(rows, "100.000000000000"), true);
+    assert.strictEqual(scheduleMatchesDebt(rows, "100.01"), false);
   });
 
   it("rejects two installments on one date", () => {
-    expect(
+    assert.deepStrictEqual(
       normalizeSchedule([
         { due_date: "2026-01-01", amount: 1 },
         { due_date: "2026-01-01", amount: 2 },
       ]),
-    ).toEqual({ ok: false, error: "installment_duplicate_date", params: { date: "2026-01-01" } });
+      { ok: false, error: "installment_duplicate_date", params: { date: "2026-01-01" } },
+    );
   });
 
   it("rejects non-positive, non-decimal or over-precise amounts and impossible dates", () => {
@@ -121,36 +141,43 @@ describe("normalizeSchedule", () => {
       { due_date: "2026-02-29", amount: 1 },
       { due_date: "2026-1-1", amount: 1 },
     ]) {
-      expect(normalizeSchedule([row]).ok).toBe(false);
+      assert.strictEqual(normalizeSchedule([row]).ok, false);
     }
   });
 
   it("accepts an empty schedule", () => {
-    expect(normalizeSchedule([])).toEqual({ ok: true, rows: [] });
+    assert.deepStrictEqual(normalizeSchedule([]), { ok: true, rows: [] });
   });
 });
 
 describe("parseInstallmentAmount", () => {
   it("parses decimal text without going through a float", () => {
-    expect(parseInstallmentAmount("12345678901.123456789012").toFixed()).toBe(
+    assert.strictEqual(
+      parseInstallmentAmount("12345678901.123456789012").toFixed(),
       "12345678901.123456789012",
     );
-    expect(parseInstallmentAmount("abc")).toBe(null);
+    assert.strictEqual(parseInstallmentAmount("abc"), null);
   });
 });
 
 describe("installmentStatus", () => {
   it("keeps paid and skipped, flags a past due date as overdue", () => {
-    expect(installmentStatus({ status: "paid", due_date: "2026-01-01" }, "2026-06-01")).toBe(
+    assert.strictEqual(
+      installmentStatus({ status: "paid", due_date: "2026-01-01" }, "2026-06-01"),
       "paid",
     );
-    expect(installmentStatus({ status: "skipped", due_date: "2026-01-01" }, "2026-06-01")).toBe(
+    assert.strictEqual(
+      installmentStatus({ status: "skipped", due_date: "2026-01-01" }, "2026-06-01"),
       "skipped",
     );
-    expect(installmentStatus({ status: "due", due_date: "2026-05-31" }, "2026-06-01")).toBe(
+    assert.strictEqual(
+      installmentStatus({ status: "due", due_date: "2026-05-31" }, "2026-06-01"),
       "overdue",
     );
-    expect(installmentStatus({ status: "due", due_date: "2026-06-01" }, "2026-06-01")).toBe("due");
+    assert.strictEqual(
+      installmentStatus({ status: "due", due_date: "2026-06-01" }, "2026-06-01"),
+      "due",
+    );
   });
 });
 
@@ -202,8 +229,11 @@ describe("projectInstallments", () => {
 
   it("returns the installments in the window, sorted by date then id, in the calendar shape", () => {
     const rows = projectInstallments(debts, installments, "2026-02-01", "2026-03-31");
-    expect(rows.map((r) => r.installment_id)).toEqual([11, 12, 10]);
-    expect(rows[0]).toEqual({
+    assert.deepStrictEqual(
+      rows.map((r) => r.installment_id),
+      [11, 12, 10],
+    );
+    assert.deepStrictEqual(rows[0], {
       kind: "debt_installment",
       installment_id: 11,
       debt_id: 1,
@@ -218,7 +248,7 @@ describe("projectInstallments", () => {
       is_owner: true,
       can_edit: true,
     });
-    expect(rows[1]).toMatchObject({
+    assert.partialDeepStrictEqual(rows[1], {
       skipped: true,
       paid: false,
       is_owner: false,
@@ -230,8 +260,11 @@ describe("projectInstallments", () => {
 
   it("leaves out installments outside the window, of paid-off debts and of debts not passed in", () => {
     const rows = projectInstallments(debts, installments, "2026-02-02", "2026-02-28");
-    expect(rows).toEqual([]);
-    expect(projectInstallments(debts, installments, "2026-04-01", "2026-03-01")).toEqual([]);
-    expect(projectInstallments(debts, installments, "bad", "2026-03-01")).toEqual([]);
+    assert.deepStrictEqual(rows, []);
+    assert.deepStrictEqual(
+      projectInstallments(debts, installments, "2026-04-01", "2026-03-01"),
+      [],
+    );
+    assert.deepStrictEqual(projectInstallments(debts, installments, "bad", "2026-03-01"), []);
   });
 });

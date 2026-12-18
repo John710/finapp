@@ -1,4 +1,6 @@
 // @ts-nocheck -- ported from the JS vitest suite; typed coverage grows with new tests
+
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -14,7 +16,6 @@ import {
   ruleMatches,
   selectMatchingRules,
 } from "../src/lib/server/rule-engine.ts";
-import { expect } from "./helpers.ts";
 
 // FinApp - the rule engine, checked without a database.
 //
@@ -45,26 +46,26 @@ function row(overrides = {}) {
 
 describe("normalizeText", () => {
   it("makes the same text of a bank’s two spellings", () => {
-    expect(normalizeText("Пятёрочка")).toBe(normalizeText("ПЯТЕРОЧКА"));
-    expect(normalizeText("Café")).toBe("CAFE");
-    expect(normalizeText(null)).toBe("");
+    assert.strictEqual(normalizeText("Пятёрочка"), normalizeText("ПЯТЕРОЧКА"));
+    assert.strictEqual(normalizeText("Café"), "CAFE");
+    assert.strictEqual(normalizeText(null), "");
   });
 });
 
 describe("compilePattern", () => {
   it("refuses a pattern that matches an empty string", () => {
-    expect(() => compilePattern("")).toThrow();
-    expect(() => compilePattern(".*")).toThrow();
+    assert.throws(() => compilePattern(""));
+    assert.throws(() => compilePattern(".*"));
   });
 
   it("refuses a broken expression", () => {
-    expect(() => compilePattern("[")).toThrow();
+    assert.throws(() => compilePattern("["));
   });
 
   it("accepts a pattern and matches case-insensitively", () => {
     const pattern = compilePattern("^ozon");
-    expect(pattern.test(normalizeText("OZON.RU"))).toBe(true);
-    expect(pattern.test(normalizeText("SBERBANK"))).toBe(false);
+    assert.strictEqual(pattern.test(normalizeText("OZON.RU")), true);
+    assert.strictEqual(pattern.test(normalizeText("SBERBANK")), false);
   });
 });
 
@@ -78,32 +79,55 @@ describe("matchesCondition", () => {
   };
 
   it("compares text after normalization", () => {
-    expect(matchesCondition({ field: "note", op: "contains", value: "пятерочка" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "note", op: "starts_with", value: "ПЯТ" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "note", op: "ends_with", value: "123" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "note", op: "not_contains", value: "OZON" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "note", op: "equals", value: "ПЯТЁРОЧКА 123" }, tx)).toBe(
+    assert.strictEqual(
+      matchesCondition({ field: "note", op: "contains", value: "пятерочка" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "note", op: "starts_with", value: "ПЯТ" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "note", op: "ends_with", value: "123" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "note", op: "not_contains", value: "OZON" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "note", op: "equals", value: "ПЯТЁРОЧКА 123" }, tx),
       true,
     );
   });
 
   it("compares an amount with its sign", () => {
-    expect(matchesCondition({ field: "amount", op: "lt", value: 0 }, tx)).toBe(true);
-    expect(
+    assert.strictEqual(matchesCondition({ field: "amount", op: "lt", value: 0 }, tx), true);
+    assert.strictEqual(
       matchesCondition({ field: "amount", op: "gt", value: 0 }, { ...tx, type: "income" }),
-    ).toBe(true);
-    expect(matchesCondition({ field: "amount", op: "gte", value: 500 }, tx)).toBe(false);
+      true,
+    );
+    assert.strictEqual(matchesCondition({ field: "amount", op: "gte", value: 500 }, tx), false);
   });
 
   it("compares a date as calendar days", () => {
-    expect(matchesCondition({ field: "date", op: "equals", value: "2026-05-01" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "date", op: "gte", value: "2026-05-01" }, tx)).toBe(true);
-    expect(matchesCondition({ field: "date", op: "lt", value: "2026-05-01" }, tx)).toBe(false);
+    assert.strictEqual(
+      matchesCondition({ field: "date", op: "equals", value: "2026-05-01" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "date", op: "gte", value: "2026-05-01" }, tx),
+      true,
+    );
+    assert.strictEqual(
+      matchesCondition({ field: "date", op: "lt", value: "2026-05-01" }, tx),
+      false,
+    );
   });
 
   it("never matches an unknown field or operator", () => {
-    expect(matchesCondition({ field: "note", op: "shouts", value: "x" }, tx)).toBe(false);
-    expect(matchesCondition({ field: "mood", op: "equals", value: "x" }, tx)).toBe(false);
+    assert.strictEqual(matchesCondition({ field: "note", op: "shouts", value: "x" }, tx), false);
+    assert.strictEqual(matchesCondition({ field: "mood", op: "equals", value: "x" }, tx), false);
   });
 });
 
@@ -118,7 +142,7 @@ describe("ruleMatches", () => {
         { field: "amount", op: "gt", value: 1000 },
       ],
     });
-    expect(ruleMatches(rule, tx)).toBe(false);
+    assert.strictEqual(ruleMatches(rule, tx), false);
   });
 
   it('accepts one of them with "or"', () => {
@@ -129,11 +153,11 @@ describe("ruleMatches", () => {
         { field: "amount", op: "gt", value: 1000 },
       ],
     });
-    expect(ruleMatches(rule, tx)).toBe(true);
+    assert.strictEqual(ruleMatches(rule, tx), true);
   });
 
   it("does not match a rule without conditions", () => {
-    expect(ruleMatches(row({ conditions: [] }), tx)).toBe(false);
+    assert.strictEqual(ruleMatches(row({ conditions: [] }), tx), false);
   });
 });
 
@@ -151,7 +175,10 @@ describe("selectMatchingRules", () => {
       row({ id: 2, priority: 10 }),
       row({ id: 3, priority: 10 }),
     ];
-    expect(selectMatchingRules(rules, tx).map((rule) => rule.id)).toEqual([2, 3, 5]);
+    assert.deepStrictEqual(
+      selectMatchingRules(rules, tx).map((rule) => rule.id),
+      [2, 3, 5],
+    );
   });
 });
 
@@ -171,12 +198,12 @@ describe("applyRules", () => {
       row({ id: 1, priority: 10, actions: [{ op: "set_category", value: 7 }] }),
       row({ id: 2, priority: 20, actions: [{ op: "set_category", value: 9 }] }),
     ];
-    expect(applyRules(rules, tx).patch.category_id).toBe(7);
+    assert.strictEqual(applyRules(rules, tx).patch.category_id, 7);
   });
 
   it("never replaces a category the person chose", () => {
     const { patch } = applyRules([row()], { ...tx, category_id: 4 });
-    expect(patch.category_id).toBeUndefined();
+    assert.strictEqual(patch.category_id, undefined);
   });
 
   it("skips a category or a tag that no longer exists", () => {
@@ -190,21 +217,21 @@ describe("applyRules", () => {
       }),
     ];
     const { patch } = applyRules(rules, tx, { known });
-    expect(patch.category_id).toBeUndefined();
-    expect(patch.tags).toBeUndefined();
+    assert.strictEqual(patch.category_id, undefined);
+    assert.strictEqual(patch.tags, undefined);
   });
 
   it("keeps the bank text when a rule rewrites the note", () => {
     const rules = [row({ actions: [{ op: "set_note", value: "Продукты" }] })];
     const { patch } = applyRules(rules, tx);
-    expect(patch.note).toBe("Продукты");
-    expect(patch.original_note).toBe("ПЯТЁРОЧКА");
+    assert.strictEqual(patch.note, "Продукты");
+    assert.strictEqual(patch.original_note, "ПЯТЁРОЧКА");
   });
 
   it("appends to the note once, not on every run", () => {
     const rules = [row({ actions: [{ op: "append_note", value: "#еда" }] })];
-    expect(applyRules(rules, tx).patch.note).toBe("ПЯТЁРОЧКА #еда");
-    expect(applyRules(rules, { ...tx, note: "ПЯТЁРОЧКА #еда" }).patch.note).toBeUndefined();
+    assert.strictEqual(applyRules(rules, tx).patch.note, "ПЯТЁРОЧКА #еда");
+    assert.strictEqual(applyRules(rules, { ...tx, note: "ПЯТЁРОЧКА #еда" }).patch.note, undefined);
   });
 
   it("adds a tag without repeating it", () => {
@@ -213,12 +240,12 @@ describe("applyRules", () => {
       row({ id: 1, actions: [{ op: "add_tag", value: 3 }] }),
       row({ id: 2, priority: 200, actions: [{ op: "add_tag", value: 3 }] }),
     ];
-    expect(applyRules(rules, tx, { known }).patch.tags).toEqual([3]);
+    assert.deepStrictEqual(applyRules(rules, tx, { known }).patch.tags, [3]);
   });
 
   it("reports the ids of the rules that matched", () => {
     const rules = [row({ id: 11 }), row({ id: 12 })];
-    expect(applyRules(rules, tx).matchedRuleIds).toEqual([11, 12]);
+    assert.deepStrictEqual(applyRules(rules, tx).matchedRuleIds, [11, 12]);
   });
 });
 
@@ -226,22 +253,22 @@ describe("the shipped rule packs", () => {
   for (const lang of ["ru", "en"]) {
     it(`${lang} is a valid pack`, () => {
       const pack = JSON.parse(readFileSync(join(PACKS_DIR, `${lang}.json`), "utf8"));
-      expect(pack.key).toBe(lang);
-      expect(pack.rules.length).toBeGreaterThan(0);
+      assert.strictEqual(pack.key, lang);
+      assert.ok(pack.rules.length > 0);
       for (const rule of pack.rules) {
-        expect(typeof rule.name).toBe("string");
-        expect(rule.conditions_op === "and" || rule.conditions_op === "or").toBe(true);
-        expect(rule.conditions.length).toBeGreaterThan(0);
-        expect(rule.actions.length).toBeGreaterThan(0);
+        assert.strictEqual(typeof rule.name, "string");
+        assert.strictEqual(rule.conditions_op === "and" || rule.conditions_op === "or", true);
+        assert.ok(rule.conditions.length > 0);
+        assert.ok(rule.actions.length > 0);
         for (const condition of rule.conditions) {
-          expect(RULE_FIELDS).toContain(condition.field);
-          expect(RULE_OPS).toContain(condition.op);
-          expect(String(condition.value).length).toBeGreaterThan(0);
+          assert.ok(RULE_FIELDS.includes(condition.field));
+          assert.ok(RULE_OPS.includes(condition.op));
+          assert.ok(String(condition.value).length > 0);
         }
         for (const action of rule.actions) {
-          expect(RULE_ACTIONS).toContain(action.op);
+          assert.ok(RULE_ACTIONS.includes(action.op));
           // A pack ships with the image, so it names a category by its name, never by an id.
-          if (action.op === "set_category") expect(typeof action.value).toBe("string");
+          if (action.op === "set_category") assert.strictEqual(typeof action.value, "string");
         }
       }
     });
