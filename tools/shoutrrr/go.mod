@@ -1,4 +1,4 @@
-module finapp-shoutrrr
+module suite-shoutrrr
 
 go 1.27
 

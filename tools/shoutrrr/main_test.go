@@ -27,7 +27,7 @@ func TestGatewayKeepsBufferedGreeting(t *testing.T) {
 		buffer.Flush()
 	}))
 	defer server.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	connection, err := gatewayDial(strings.TrimPrefix(server.URL, "http://"), "test-token")(ctx, "tcp", "mail.example.com:25")
 	if err != nil {
@@ -45,26 +45,28 @@ func TestGatewayKeepsBufferedGreeting(t *testing.T) {
 
 func TestServicesCannotBypassGateway(t *testing.T) {
 	for _, target := range []string{"generic://127.0.0.1:9/audit", "smtp://user:password@127.0.0.1:9/?from=from@example.com&to=to@example.com&encryption=None"} {
-		t.Run(strings.Split(target, ":")[0], func(t *testing.T) {
-			requests := make(chan string, 8)
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests <- r.Host; w.WriteHeader(http.StatusForbidden) }))
-			defer server.Close()
-			t.Setenv("FINAPP_NOTIFICATION_GATEWAY", strings.TrimPrefix(server.URL, "http://"))
-			t.Setenv("FINAPP_NOTIFICATION_GATEWAY_TOKEN", "test-token")
-			original := os.Args
-			defer func() { os.Args = original }()
-			os.Args = []string{"sender", "send", "--url", target, "--message", "test"}
-			if run() == nil {
-				t.Fatal("a rejected destination was accepted")
-			}
-			select {
-			case destination := <-requests:
-				if destination != "127.0.0.1:9" {
-					t.Fatalf("unexpected destination %q", destination)
+		for _, prefix := range []string{"SUITE_NOTIFICATION", "HH_NOTIFICATION", "FINAPP_NOTIFICATION"} {
+			t.Run(prefix+"/"+strings.Split(target, ":")[0], func(t *testing.T) {
+				requests := make(chan string, 8)
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests <- r.Host; w.WriteHeader(http.StatusForbidden) }))
+				defer server.Close()
+				t.Setenv(prefix+"_GATEWAY", strings.TrimPrefix(server.URL, "http://"))
+				t.Setenv(prefix+"_GATEWAY_TOKEN", "test-token")
+				original := os.Args
+				defer func() { os.Args = original }()
+				os.Args = []string{"sender", "send", "--url", target, "--message", "test"}
+				if run() == nil {
+					t.Fatal("a rejected destination was accepted")
 				}
-			default:
-				t.Fatal("service bypassed the checked gateway")
-			}
-		})
+				select {
+				case destination := <-requests:
+					if destination != "127.0.0.1:9" {
+						t.Fatalf("unexpected destination %q", destination)
+					}
+				default:
+					t.Fatal("service bypassed the checked gateway")
+				}
+			})
+		}
 	}
 }

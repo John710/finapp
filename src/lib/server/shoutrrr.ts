@@ -124,8 +124,8 @@ export async function sendShoutrrr(
         timeout: 30000,
         env: {
           ...process.env,
-          FINAPP_NOTIFICATION_GATEWAY: gateway.address,
-          FINAPP_NOTIFICATION_GATEWAY_TOKEN: gateway.token,
+          SUITE_NOTIFICATION_GATEWAY: gateway.address,
+          SUITE_NOTIFICATION_GATEWAY_TOKEN: gateway.token,
         },
       });
     } catch (err) {

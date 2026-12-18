@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "id": "linux-cpu-sampler",
+      "sha256": "1a2241a405bacb5430144711c4badffa67f1853c7cbfab70e975040738dd1e3a",
+      "copies": {
+        "homehub": "src/lib/cpu-sampler.mjs",
+        "homebro": {
+          "path": "server.mjs",
+          "start": "/** Shared suite CPU sampling; copied inline into HomeBro to preserve its single runtime file. */",
+          "end": "/** Reads a host /proc file:"
+        }
+      }
+    },
+    {
+      "id": "scripts/test-db-adapter.mjs",
+      "sha256": "6101cbb7530d004d347fc97e43bc88282845aa90fae892e97f7eecb045f6e616",
+      "copies": {
+        "homehub": "scripts/test-db-adapter.mjs",
+        "familee": "scripts/test-db-adapter.mjs",
+        "finapp": "scripts/test-db-adapter.mjs"
+      }
+    },
+    {
+      "id": "scripts/test-db-core.mjs",
+      "sha256": "7f980ff7cdc225fa4c1b8d0fa27da8417319000be637142a16518026a2d01290",
+      "copies": {
+        "homehub": "scripts/test-db-core.mjs",
+        "familee": "scripts/test-db-core.mjs",
+        "finapp": "scripts/test-db-core.mjs"
+      }
+    },
+    {
+      "id": "src/components/layout/help-dialog.tsx",
+      "sha256": "de13c51dc0a6759d07894c8c3a370631304ed790d26c51176b5f6c9a6662fb2b",
+      "copies": {
+        "homehub": "src/components/layout/help-dialog.tsx",
+        "familee": "src/components/layout/help-dialog.tsx",
+        "finapp": "src/components/layout/help-dialog.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/notification-bell.tsx",
+      "sha256": "ff1e56569a05a5a8ea4c7738e1589485b088947a77f0c89ec9486e700e7ffcfb",
+      "copies": {
+        "homehub": "src/components/layout/notification-bell.tsx",
+        "familee": "src/components/layout/notification-bell.tsx",
+        "finapp": "src/components/layout/notification-bell.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/profile-menu.tsx",
+      "sha256": "f435c076d2bb540572d12fe58c4630c5feb2ac669ae06909cb4823895031cdc2",
+      "copies": {
+        "homehub": "src/components/layout/profile-menu.tsx",
+        "familee": "src/components/layout/profile-menu.tsx",
+        "finapp": "src/components/layout/profile-menu.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/site-footer.tsx",
+      "sha256": "bbe60f11f6e11de229716a98f82991075cbea3400cc35c4063125e17d4b61cbe",
+      "copies": {
+        "homehub": "src/components/layout/site-footer.tsx",
+        "familee": "src/components/layout/site-footer.tsx",
+        "finapp": "src/components/layout/site-footer.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/site-header.tsx",
+      "sha256": "254c4fa2dcbe59201992088a347e322ac167f4004a2c4860909b4f71d790c521",
+      "copies": {
+        "homehub": "src/components/layout/site-header.tsx",
+        "familee": "src/components/layout/site-header.tsx",
+        "finapp": "src/components/layout/site-header.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/version-line.tsx",
+      "sha256": "664cb848b8c9e875b26184d57e0fee87810b79442186de42f6d4dc0fb4e63538",
+      "copies": {
+        "homehub": "src/components/layout/version-line.tsx",
+        "familee": "src/components/layout/version-line.tsx",
+        "finapp": "src/components/layout/version-line.tsx"
+      }
+    },
+    {
+      "id": "src/components/locale-switcher.tsx",
+      "sha256": "37c2f930f7a7f8a56d36ac3ec08534a6f8e25fb91a1be6d8e8bde73c7d490b2c",
+      "copies": {
+        "homehub": "src/components/locale-switcher.tsx",
+        "familee": "src/components/locale-switcher.tsx",
+        "finapp": "src/components/locale-switcher.tsx"
+      }
+    },
+    {
+      "id": "src/components/theme-toggle.tsx",
+      "sha256": "e6439e61a92832134a0ff37797a8d1f3d5a7fe50f09602cd90d24d1039fce599",
+      "copies": {
+        "homehub": "src/components/theme-toggle.tsx",
+        "familee": "src/components/theme-toggle.tsx",
+        "finapp": "src/components/theme-toggle.tsx"
+      }
+    },
+    {
+      "id": "src/components/tooltip.tsx",
+      "sha256": "1f526c2771f5a0540f05fea1e1d7eb5e1fa0388e01220cde7a8e554cad4c962d",
+      "copies": {
+        "homehub": "src/components/tooltip.tsx",
+        "familee": "src/components/tooltip.tsx",
+        "finapp": "src/components/tooltip.tsx"
+      }
+    },
+    {
+      "id": "src/components/ui/confirm-dialog.tsx",
+      "sha256": "b7d16b8863e310850e0e8e55689298b617089eb55e7cf564c3b86b035272419c",
+      "copies": {
+        "homehub": "src/components/ui/confirm-dialog.tsx",
+        "familee": "src/components/ui/confirm-dialog.tsx",
+        "finapp": "src/components/ui/confirm-dialog.tsx"
+      }
+    },
+    {
+      "id": "src/components/ui/dialog-shell.tsx",
+      "sha256": "c253fa21d9bf5f5113046b72eba276d4f46b4d90bbd5589cabe30c91579f5958",
+      "copies": {
+        "homehub": "src/components/ui/dialog-shell.tsx",
+        "familee": "src/components/ui/dialog-shell.tsx",
+        "finapp": "src/components/ui/dialog-shell.tsx"
+      }
+    },
+    {
+      "id": "src/i18n/core.ts",
+      "sha256": "cabc5eb03338677b2db96090212e7521e8aa09d43eb53735e04aa1bb0b9c1970",
+      "copies": {
+        "homehub": "src/i18n/core.ts",
+        "familee": "src/i18n/core.ts",
+        "finapp": "src/i18n/core.ts"
+      }
+    },
+    {
+      "id": "src/lib/db-lease.ts",
+      "sha256": "37102f8af54bc9a39f55ce1f3167413dc337e590a7be5a1e929a1a44d0a2c17d",
+      "copies": {
+        "homehub": "src/lib/db-lease.ts",
+        "familee": "src/lib/db-lease.ts",
+        "finapp": "src/lib/db-lease.ts"
+      }
+    },
+    {
+      "id": "src/lib/db-result.ts",
+      "sha256": "697b46cc5b034b8f4e8801fdb1fe3f6f1860aea5df3e07073fdb519da06ee2fd",
+      "copies": {
+        "homehub": "src/lib/db-result.ts",
+        "familee": "src/lib/db-result.ts",
+        "finapp": "src/lib/db-result.ts"
+      }
+    },
+    {
+      "id": "src/lib/db-write.ts",
+      "sha256": "b4daa44c4567865682909181d7882491203b81325f4184f76196570edf359a84",
+      "copies": {
+        "homehub": "src/lib/db-write.ts",
+        "familee": "src/lib/db-write.ts",
+        "finapp": "src/lib/db-write.ts"
+      }
+    },
+    {
+      "id": "src/lib/env-parsers.mjs",
+      "sha256": "3dabbea9aa1155ae1ee926630de556f92373b1884a7add3ebf983403c5cbd30d",
+      "copies": {
+        "homehub": "src/lib/env-parsers.mjs",
+        "familee": "src/lib/env-parsers.mjs",
+        "finapp": "src/lib/env-parsers.mjs"
+      }
+    },
+    {
+      "id": "src/lib/focus-trap.ts",
+      "sha256": "ce3341018cd006b70eceea06e222f9bd1128dfb57b94291d4003417c172dc0dc",
+      "copies": {
+        "homehub": "src/lib/focus-trap.ts",
+        "familee": "src/lib/focus-trap.ts",
+        "finapp": "src/lib/focus-trap.ts"
+      }
+    },
+    {
+      "id": "src/lib/invite-lease.ts",
+      "sha256": "aaf0fdf3946bb0be1ceed69fb142b742b9b559ff948996afe91bece4ba058994",
+      "copies": {
+        "homehub": "src/lib/invite-lease.ts",
+        "familee": "src/lib/invite-lease.ts",
+        "finapp": "src/lib/invite-lease.ts"
+      }
+    },
+    {
+      "id": "src/lib/proxy-ip.ts",
+      "sha256": "50b21219fd0e99fce02b3d3cca16306c6e7d8b04115deb3be36a9d9230ae977f",
+      "copies": {
+        "homehub": "src/lib/proxy-ip.ts",
+        "familee": "src/lib/proxy-ip.ts",
+        "finapp": "src/lib/proxy-ip.ts"
+      }
+    },
+    {
+      "id": "src/lib/rate-limit-store.ts",
+      "sha256": "f0297e60896e7917f894ab32354e4ca76f253dceb6e263443ea04ab96bd43d9e",
+      "copies": {
+        "homehub": "src/lib/rate-limit-store.ts",
+        "familee": "src/lib/rate-limit-store.ts",
+        "finapp": "src/lib/rate-limit-store.ts"
+      }
+    },
+    {
+      "id": "src/lib/secret-crypto.mjs",
+      "sha256": "56e561a98a03f7f9bb8f5e433101af5bfeccc6e63d154d17be0ad97e8053aa8c",
+      "copies": {
+        "homehub": "src/lib/secret-crypto.mjs",
+        "finapp": "src/lib/secret-crypto.mjs"
+      }
+    },
+    {
+      "id": "src/lib/security-headers.mjs",
+      "sha256": "4590fbbb2ea1db2f32f26d7166f23000c5301168b645a47b9b771dd90c9a4828",
+      "copies": {
+        "homehub": "src/lib/security-headers.mjs",
+        "familee": "src/lib/security-headers.mjs",
+        "finapp": "src/lib/security-headers.mjs"
+      }
+    },
+    {
+      "id": "src/lib/shell-types.ts",
+      "sha256": "0201dbf12235094452aa757bb66db1813d0577866ef7d726ab1fd0a5d4a64bad",
+      "copies": {
+        "homehub": "src/lib/shell-types.ts",
+        "familee": "src/lib/shell-types.ts",
+        "finapp": "src/lib/shell-types.ts"
+      }
+    },
+    {
+      "id": "src/lib/sql-errors.ts",
+      "sha256": "0f37d1f0346868099d622d407bc1819725dceaca80364cae4ba327c6df8ef82a",
+      "copies": {
+        "homehub": "src/lib/sql-errors.ts",
+        "familee": "src/lib/sql-errors.ts",
+        "finapp": "src/lib/sql-errors.ts"
+      }
+    },
+    {
+      "id": "src/lib/state-key.ts",
+      "sha256": "2e5eab61764a9893a859919a42927e60dc586dd7d884aa081fd6fa6baf1b60b9",
+      "copies": {
+        "homehub": "src/lib/state-key.ts",
+        "familee": "src/lib/state-key.ts",
+        "finapp": "src/lib/state-key.ts"
+      }
+    },
+    {
+      "id": "src/lib/ui-layers.ts",
+      "sha256": "390efb5138f5c1a1444fea8bda4c3bd39a1a4ce40a553434778789654c6813a6",
+      "copies": {
+        "homehub": "src/lib/ui-layers.ts",
+        "familee": "src/lib/ui-layers.ts",
+        "finapp": "src/lib/ui-layers.ts"
+      }
+    },
+    {
+      "id": "src/lib/use-dismissable.ts",
+      "sha256": "531a0e649fbfac7a41102afbeeb8c161dd6f5fdee026800f68e7119e860b52cc",
+      "copies": {
+        "homehub": "src/lib/use-dismissable.ts",
+        "familee": "src/lib/use-dismissable.ts",
+        "finapp": "src/lib/use-dismissable.ts"
+      }
+    },
+    {
+      "id": "suite-source-checker",
+      "sha256": "3f0b3d62c0ce19706c8969db502f7636a96e80acee53406ce842a55f4757e06f",
+      "copies": {
+        "homehub": "scripts/check-suite.mjs",
+        "familee": "scripts/check-suite.mjs",
+        "finapp": "scripts/check-suite.mjs",
+        "homebro": "scripts/check-suite.mjs"
+      }
+    },
+    {
+      "id": "suite-source-contract",
+      "sha256": "27c68f3d9489cb65d142589d057d0ea633494d5b8b5ddcc7cdb569c0aa37a10a",
+      "copies": {
+        "homehub": "tests/suite-sync.test.mjs",
+        "familee": "tests/suite-sync.test.mjs",
+        "finapp": "tests/suite-sync.test.mjs",
+        "homebro": "tests/suite-sync.test.mjs"
+      }
+    },
+    {
+      "id": "tests/db-core-contract.mjs",
+      "sha256": "9246d8e96c847509cc0580cc6b556ebbd8e002e5c4d0093d38461370ebf31e88",
+      "copies": {
+        "homehub": "tests/db-core-contract.mjs",
+        "familee": "tests/db-core-contract.mjs",
+        "finapp": "tests/db-core-contract.mjs"
+      }
+    },
+    {
+      "id": "tests/db-core.test.ts",
+      "sha256": "f4afed66550556e5296b76751d4eeec31782a8d2dfe81d3282abe11eb6ea451a",
+      "copies": {
+        "homehub": "tests/db-core.test.ts",
+        "familee": "tests/db-core.test.ts",
+        "finapp": "tests/db-core.test.ts"
+      }
+    },
+    {
+      "id": "tests/db-result.test.ts",
+      "sha256": "56eb4c46dde8365d15ee9fa64ccc0bbbc241070620c0500daac97e6fcb33ee37",
+      "copies": {
+        "homehub": "tests/db-result.test.ts",
+        "familee": "tests/db-result.test.ts",
+        "finapp": "tests/db-result.test.ts"
+      }
+    },
+    {
+      "id": "tests/dom-fixture.mjs",
+      "sha256": "d568be076337f2a74515223f9bf387ff37996072af6617c34d9e334789e09d9c",
+      "copies": {
+        "homehub": "tests/dom-fixture.mjs",
+        "familee": "tests/dom-fixture.mjs",
+        "finapp": "tests/dom-fixture.mjs"
+      }
+    },
+    {
+      "id": "tests/env-contract-vectors.mjs",
+      "sha256": "6558344947f9cbec9bf2f1805688c1a0385ad9fc6c87f5003026b31f669e6158",
+      "copies": {
+        "homehub": "tests/env-contract-vectors.mjs",
+        "familee": "tests/env-contract-vectors.mjs",
+        "finapp": "tests/env-contract-vectors.mjs"
+      }
+    },
+    {
+      "id": "tests/env.test.ts",
+      "sha256": "a1f81d84dae2ba01504d638185e0f0aebf5298e3de4c51f0c01ab39413168050",
+      "copies": {
+        "homehub": "tests/env.test.ts",
+        "familee": "tests/env.test.ts",
+        "finapp": "tests/env.test.ts"
+      }
+    },
+    {
+      "id": "tests/i18n-core.test.ts",
+      "sha256": "0e5dcabfefe03f9243c8a21cb3b433330c4c5958658af772ed52a7dfe92cfae4",
+      "copies": {
+        "homehub": "tests/i18n-core.test.ts",
+        "familee": "tests/i18n-core.test.ts",
+        "finapp": "tests/i18n-core.test.ts"
+      }
+    },
+    {
+      "id": "tests/invite-driver-contract.mjs",
+      "sha256": "59d97a925947ec554f43131149541966347027423e503637b0276a7293827596",
+      "copies": {
+        "homehub": "tests/invite-driver-contract.mjs",
+        "familee": "tests/invite-driver-contract.mjs",
+        "finapp": "tests/invite-driver-contract.mjs"
+      }
+    },
+    {
+      "id": "tests/invite-lease.test.ts",
+      "sha256": "065356402df2ba5a78c4fdf8289aadbddb5c6ebda0793d002d966a84bb603b67",
+      "copies": {
+        "homehub": "tests/invite-lease.test.ts",
+        "familee": "tests/invite-lease.test.ts",
+        "finapp": "tests/invite-lease.test.ts"
+      }
+    },
+    {
+      "id": "tests/invite-pause.mjs",
+      "sha256": "a402637483acb87b0c0afead346823c5576d34444c1e0c117d6c1f38b7ae1ba2",
+      "copies": {
+        "homehub": "tests/invite-pause.mjs",
+        "familee": "tests/invite-pause.mjs",
+        "finapp": "tests/invite-pause.mjs"
+      }
+    },
+    {
+      "id": "tests/proxy-ip.test.ts",
+      "sha256": "9a7c0e98e09b3b07e71e1b67ec679a3dcb0ee56d3f6d6136f03e51fcc1e6283f",
+      "copies": {
+        "homehub": "tests/proxy-ip.test.ts",
+        "familee": "tests/proxy-ip.test.ts",
+        "finapp": "tests/proxy-ip.test.ts"
+      }
+    },
+    {
+      "id": "tests/rate-limit-store.test.ts",
+      "sha256": "9a3bb4541e3373b4b55d03210d2bd4d97406b180d98ddf73dd6ffca9cda8bbdf",
+      "copies": {
+        "homehub": "tests/rate-limit-store.test.ts",
+        "familee": "tests/rate-limit-store.test.ts",
+        "finapp": "tests/rate-limit-store.test.ts"
+      }
+    },
+    {
+      "id": "tests/secrets-migration.test.ts",
+      "sha256": "71b445bb0ca6b63ef51c46f60cbf07ad114991f896065663ee1e9fc8740f419e",
+      "copies": {
+        "homehub": "tests/secrets-migration.test.ts",
+        "finapp": "tests/secrets-migration.test.ts"
+      }
+    },
+    {
+      "id": "tests/shell-controls.test.ts",
+      "sha256": "5fdd41253b54a71a22c2d2e4d0d16558c535575cf7e694a04464f70a591b018e",
+      "copies": {
+        "homehub": "tests/shell-controls.test.ts",
+        "familee": "tests/shell-controls.test.ts",
+        "finapp": "tests/shell-controls.test.ts"
+      }
+    },
+    {
+      "id": "tests/ui-core.test.ts",
+      "sha256": "c0e73d60ff24d06311cb786091301629b688793ee3844377566d64abda696fd2",
+      "copies": {
+        "homehub": "tests/ui-core.test.ts",
+        "familee": "tests/ui-core.test.ts",
+        "finapp": "tests/ui-core.test.ts"
+      }
+    }
+  ]
+}

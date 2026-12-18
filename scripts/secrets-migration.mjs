@@ -8,6 +8,7 @@ import {
   encryptVersionedSecret,
   isVersionedSecret,
 } from "../src/lib/secret-crypto.mjs";
+import { loadSecretFiles } from "./runtime-env.mjs";
 
 /** Shared explicit migration engine. Never imported by application startup. */
 export async function migrateSecrets(adapter, manifest, key, apply = false) {
@@ -204,6 +205,7 @@ export async function openSecretsDatabase(url, apply, drivers = {}) {
 export async function runSecretsMigration(manifest, args = process.argv.slice(2)) {
   let adapter;
   try {
+    loadSecretFiles(["DATABASE_URL", manifest.keyVariable]);
     if (args.some((arg) => !["--apply", "--backup-confirmed"].includes(arg))) {
       throw new Error("Invalid arguments");
     }

@@ -1,4 +1,4 @@
-// FinApp's notification sender routes HTTP, SMTP and MQTT through one checked TCP gateway.
+// The suite notification sender routes HTTP, SMTP and MQTT through one checked TCP gateway.
 package main
 
 import (
@@ -67,7 +67,7 @@ func run() error {
 	if len(args) > 0 && args[0] == "send" {
 		args = args[1:]
 	}
-	flags := flag.NewFlagSet("finapp-shoutrrr", flag.ContinueOnError)
+	flags := flag.NewFlagSet("suite-shoutrrr", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	target := flags.String("url", "", "")
 	message := flags.String("message", "", "")
@@ -84,7 +84,15 @@ func run() error {
 	if scheme == "" || !strings.Contains(allowed, ","+scheme+",") {
 		return errors.New("unsupported service")
 	}
-	gateway, token := os.Getenv("FINAPP_NOTIFICATION_GATEWAY"), os.Getenv("FINAPP_NOTIFICATION_GATEWAY_TOKEN")
+	gateway, token := os.Getenv("SUITE_NOTIFICATION_GATEWAY"), os.Getenv("SUITE_NOTIFICATION_GATEWAY_TOKEN")
+	if gateway == "" && token == "" {
+		for _, prefix := range []string{"HH_NOTIFICATION", "FINAPP_NOTIFICATION"} {
+			gateway, token = os.Getenv(prefix+"_GATEWAY"), os.Getenv(prefix+"_GATEWAY_TOKEN")
+			if gateway != "" || token != "" {
+				break
+			}
+		}
+	}
 	if gateway == "" || token == "" {
 		return errors.New("missing egress gateway")
 	}
