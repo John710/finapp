@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.
+
 - Replace the legacy test assertion shim with Node strict assertions, preserving domain scenarios and migration setup.
 
 - Share container file-secret loading, runtime and test/release tooling; run web images without root, stage actual native driver closures, and gate tag-only publication on runtime, SQL and notification contracts. Existing volume ownership requires explicit preparation.

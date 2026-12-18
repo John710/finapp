@@ -2,6 +2,19 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** SQL fixture children inherit OS settings only; app configuration and Node preload flags are explicit. */
+export function fixtureChildEnvironment(dummy, fixture, source = process.env) {
+  const result = {};
+  for (const key of ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "PWD", "TMPDIR", "TMP", "TEMP", "SYSTEMROOT", "SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "APPDATA", "LOCALAPPDATA", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "LD_LIBRARY_PATH", "LANG", "LC_ALL", "CI"]) {
+    if (source[key] !== undefined) result[key] = source[key];
+  }
+  return {...result, NODE_ENV: "test", ...dummy, ...fixture};
+}
+
+async function main() {
 /** CI owns the two disposable services. Never point this runner at an existing app database. */
 assert.equal(process.env.CI_DATABASE_FIXTURE, "1", "Explicit disposable CI services are required");
 const app = JSON.parse(fs.readFileSync("package.json", "utf8")).name;
@@ -18,7 +31,7 @@ const dummy = {
 function run(file, env, args = []) {
   const result = spawnSync(process.execPath, [...args, file], {
     stdio: "inherit",
-    env: { ...process.env, ...dummy, ...env },
+    env: fixtureChildEnvironment(dummy, env),
   });
   assert.equal(result.status, 0, `Fixture command failed: ${file}`);
 }
@@ -67,7 +80,7 @@ for (const dialect of ["pg", "mysql"]) {
           else {
             const result = spawnSync("bash", ["db/tools.sh", "seed", "test"], {
               stdio: "inherit",
-              env: { ...process.env, ...dummy, ...env },
+              env: fixtureChildEnvironment(dummy, env),
             });
             assert.equal(result.status, 0, "Familee seed/smoke failed");
           }
@@ -80,3 +93,7 @@ for (const dialect of ["pg", "mysql"]) {
     await close();
   }
 }
+
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

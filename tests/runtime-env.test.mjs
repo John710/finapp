@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { ensurePersistedSecret, loadSecretFiles } from "../scripts/runtime-env.mjs";
+import { fixtureChildEnvironment } from "../scripts/test-databases.mjs";
 
 const directories = [];
 function fixture() {
@@ -21,6 +22,10 @@ afterEach(() => {
 });
 
 describe("Docker file secrets and persisted keys", () => {
+  it("SQL fixture children receive only OS settings, dummy credentials and explicit fixture DSNs", () => {
+    const source = {PATH:"fixture-path", HOME:"fixture-home", DATABASE_URL:"production-sentinel", DATABASE_URL_FILE:"production-file", AUTH_SECRET_FILE:"production-auth", ENCRYPTION_KEY_FILE:"production-key", OIDC_ISSUER:"production-issuer", OIDC_CLIENT_SECRET_FILE:"production-oidc", ALLOW_PRIVATE_NETWORKS:"true", ALLOWED_HOSTS:"production-network", DOCKER_HOST:"production-docker", NODE_OPTIONS:"--import=production-preload", PGPASSWORD:"production-password"};
+    assert.deepEqual(fixtureChildEnvironment({AUTH_SECRET:"dummy"}, {DATABASE_URL:"fixture-dsn", TEST_DB_URL:"fixture-dsn"}, source), {PATH:"fixture-path", HOME:"fixture-home", NODE_ENV:"test", AUTH_SECRET:"dummy", DATABASE_URL:"fixture-dsn", TEST_DB_URL:"fixture-dsn"});
+  });
   it("preserves meaningful bytes and removes only one terminal line ending", () => {
     const file = path.join(fixture(), "input");
     fs.writeFileSync(file, " secret with spaces \r\n");
@@ -38,7 +43,7 @@ describe("Docker file secrets and persisted keys", () => {
   it("rejects unreadable, missing, oversized and empty files without printing their content", () => {
     const directory = fixture(),
       file = path.join(directory, "key");
-    for (const value of ["", "\n", "x".repeat(1048577)]) {
+    for (const value of ["", "\n", "\r\n", "   \n", "\t \r\n", "\n \n", "x".repeat(1048577)]) {
       fs.writeFileSync(file, value);
       assert.throws(() => loadSecretFiles(["KEY"], { KEY_FILE: file }), /KEY_FILE/);
     }
@@ -47,6 +52,19 @@ describe("Docker file secrets and persisted keys", () => {
       /KEY_FILE/,
     );
     assert.throws(() => loadSecretFiles(["KEY"], { KEY_FILE: directory }), /KEY_FILE/);
+  });
+  it("rejects a whitespace-only file before startup can generate a different key", () => {
+    const directory = fixture(), input = path.join(directory, "input");
+    fs.writeFileSync(input, "  \r\n");
+    const helper = new URL("../scripts/runtime-env.mjs", import.meta.url).href;
+    const code = `import {loadSecretFiles,ensurePersistedSecret} from ${JSON.stringify(helper)};loadSecretFiles(['SUITE_TEST_SECRET']);ensurePersistedSecret('SUITE_TEST_SECRET','generated-key',${JSON.stringify(directory)},()=> 'replacement-key');`;
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+      encoding: "utf8", env: {SUITE_TEST_SECRET_FILE: input},
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /SUITE_TEST_SECRET_FILE is empty/);
+    assert.deepEqual(fs.readdirSync(directory), ["input"]);
+    assert.equal(fs.readFileSync(input, "utf8"), "  \r\n");
   });
   it("retains existing key bytes and existing raw env selection", () => {
     const dir = fixture();

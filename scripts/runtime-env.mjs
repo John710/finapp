@@ -17,7 +17,7 @@ export function loadSecretFiles(names, target = process.env) {
     } catch {
       throw new Error(`[env] Cannot read ${name}_FILE`);
     }
-    if (value.length === 0) throw new Error(`[env] ${name}_FILE is empty`);
+    if (value.trim().length === 0) throw new Error(`[env] ${name}_FILE is empty`);
     target[name] = value;
   }
 }
