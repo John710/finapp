@@ -1,41 +1,41 @@
-/**
- * FinApp web — the service worker.
- *
- * It exists for the browser push notifications: it shows the notification the backend sends and
- * focuses (or opens) the app when one is clicked. Nothing is cached — financial data must always be
- * fresh, and the static export serves its own files.
- */
-
-function readPushPayload(event) {
+/** Shared notification service worker. It never caches application data. */
+async function showPush(event) {
+  let payload;
   try {
-    return event.data?.json() || {};
+    payload = event.data?.json();
   } catch {
-    return {};
+    // Invalid payloads still produce a basic notification.
   }
+  const data = payload && typeof payload === "object" ? payload : {};
+  const root = new URL("/", self.registration.scope);
+  const title = typeof data.title === "string" && data.title ? data.title : root.hostname;
+  await self.registration.showNotification(title, {
+    body: typeof data.body === "string" ? data.body : "",
+    icon: "/icon.svg",
+    tag: typeof data.tag === "string" ? data.tag : undefined,
+    data: data.data && typeof data.data === "object" ? data.data : {},
+  });
+}
+
+async function openNotification(notification) {
+  const root = new URL("/", self.registration.scope);
+  let target = root;
+  const href = notification.data?.url;
+  if (typeof href === "string" && URL.canParse(href, root)) {
+    const candidate = new URL(href, root);
+    if (candidate.origin === root.origin && !candidate.username && !candidate.password) target = candidate;
+  }
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const existing = windows.find((client) => client.url === target.href);
+  if (existing) await existing.focus();
+  else await self.clients.openWindow(target.href);
 }
 
 self.addEventListener("push", (event) => {
-  // A push may carry no payload or non-JSON text: fall back to the defaults
-  // instead of throwing and showing nothing.
-  const data = readPushPayload(event);
-  event.waitUntil(
-    self.registration.showNotification(data.title || "FinApp", {
-      body: data.body || "",
-      icon: data.icon || "/icon.svg",
-      data: data.data || {},
-    }),
-  );
+  event.waitUntil(showPush(event));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || "/";
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url === url && "focus" in client) return client.focus();
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(url);
-    }),
-  );
+  event.waitUntil(openNotification(event.notification));
 });
