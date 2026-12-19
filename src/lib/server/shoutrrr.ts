@@ -9,6 +9,7 @@ export const sendShoutrrr = createShoutrrrDelivery({
   binary: "finapp-shoutrrr",
   decrypt: (value) => decrypt(value) ?? null,
   gateway: notificationGateway,
+  webhookBody: (title, message) => JSON.stringify({ title, text: title + "\n" + message }),
   async postWebhook(url, body) {
     await assertUrlAllowed(url);
     const response = await guardedFetch(url, {

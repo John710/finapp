@@ -10,6 +10,7 @@ export type ShoutrrrMessage = { title?: string; message: string };
 export function createShoutrrrDelivery(adapter: {
   binary: string;
   decrypt(value: string): string | null;
+  webhookBody?(title: string | undefined, message: string): string;
   postWebhook(url: string, body: string): Promise<number>;
   gateway(): ReturnType<typeof createNotificationGateway>;
 }) {
@@ -29,7 +30,8 @@ export function createShoutrrrDelivery(adapter: {
         if (/^https?:\/\//i.test(target)) {
           const status = await adapter.postWebhook(
             target,
-            JSON.stringify({ title, text: title ? title + "\n" + message : message, message, priority: 5 }),
+            adapter.webhookBody?.(title, message) ??
+              JSON.stringify({ title, text: title ? title + "\n" + message : message, message, priority: 5 }),
           );
           if (status < 200 || status >= 300) failed++;
           continue;
