@@ -18,7 +18,12 @@ async function loadMessages(locale: string): Promise<MessageTree> {
 export default getRequestConfig(async ({ requestLocale, locale: explicitLocale }) => {
   const requested = await requestLocale;
   const [store, requestHeaders] = await Promise.all([cookies(), headers()]);
-  const locale = resolveLocale({explicit: explicitLocale ?? requested ?? await preferredLocale(requestHeaders), cookie: store.get(localeCookieName)?.value, acceptLanguage: requestHeaders.get("accept-language"), locales: routing.locales});
+  const locale = resolveLocale({
+    explicit: explicitLocale ?? requested ?? (await preferredLocale(requestHeaders)),
+    cookie: store.get(localeCookieName)?.value,
+    acceptLanguage: requestHeaders.get("accept-language"),
+    locales: routing.locales,
+  });
   const base = await loadMessages(FALLBACK_LOCALE);
   const messages =
     locale === FALLBACK_LOCALE ? base : withFallback(base, await loadMessages(locale));

@@ -11,7 +11,6 @@ import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { AuthProvider } from "@/lib/auth";
 
-
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     // next-themes puts two markers on <html> at once: class="dark" for Tailwind's dark: variants
@@ -23,13 +22,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-
-        <ToastProvider>
-          <ConfirmProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </ConfirmProvider>
-        </ToastProvider>
-
+      <ToastProvider>
+        <ConfirmProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ConfirmProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

@@ -31,6 +31,8 @@ export function AppHeader() {
       search={<AppPaletteButton />}
       bell={<HeaderNotifications />}
       account={<HeaderAccount />}
-    ><AppPalette /></SiteHeader>
+    >
+      <AppPalette />
+    </SiteHeader>
   );
 }

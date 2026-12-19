@@ -1,11 +1,17 @@
 "use client";
 /** FinApp search data and navigation commands for the suite palette. */
-import {useCallback,useMemo} from "react";
-import {useRouter} from "next/navigation";
-import {useTranslations} from "next-intl";
-import {CommandPalette,CommandPaletteButton,paletteLabels,type PaletteItem,type PaletteSection} from "./command-palette";
-import {api} from "@/lib/api";
-import {matchesQuery} from "@/lib/search";
+import { useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import {
+  CommandPalette,
+  CommandPaletteButton,
+  paletteLabels,
+  type PaletteItem,
+  type PaletteSection,
+} from "./command-palette";
+import { api } from "@/lib/api";
+import { matchesQuery } from "@/lib/search";
 import {
   Activity,
   ArrowLeftRight,
@@ -67,30 +73,78 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   recurring: Repeat,
 };
 
-
-interface ServerGroup{key:string;items:{id:string;label:string;sublabel?:string;href?:string}[];}
-export function AppPaletteButton(){return <CommandPaletteButton labels={paletteLabels(useTranslations("suitePalette"))}/>;}
-export function AppPalette(){
- const t=useTranslations();const router=useRouter();
- const commands=useMemo<PaletteItem[]>(()=>[
- ...ACTIONS.map(action=>({key:`cmd-${action.href}`,label:t(action.key),group:"commands",action:"navigate",href:action.href})),
- ...SECTIONS.map(section=>({key:`cmd-${section.href}`,label:t(section.key),group:"commands",action:"navigate",href:section.href})),
- ],[t]);
- const load=useCallback(async(query:string,signal:AbortSignal):Promise<PaletteSection[]>=>{
-  const filtered=commands.filter(item=>!query||matchesQuery(item.label,query));
-  const sections:PaletteSection[]=filtered.length?[{key:"commands",label:t("search.groupCommands"),items:filtered}]:[];
-  if(query.length<2)return sections;
-  const data=await api<{groups?:ServerGroup[]}>(`/search?q=${encodeURIComponent(query)}`,{signal});
-  for(const group of data.groups??[])sections.push({key:group.key,label:GROUP_LABEL_KEYS[group.key]?t(GROUP_LABEL_KEYS[group.key]):group.key,items:group.items.map(item=>({
-   key:item.id,label:item.label,sublabel:item.sublabel,group:group.key,action:"navigate",href:item.href,
-  }))});
-  return sections;
- },[commands,t]);
- const renderIcon=(item:PaletteItem)=>{
-  const Icon=GROUP_ICONS[item.group]??SECTIONS.find(section=>section.href===item.href)?.icon??LayoutGrid;
-  return <Icon className="size-4" aria-hidden/>;
- };
- return <CommandPalette labels={paletteLabels(useTranslations("suitePalette"))} storageKey="finapp:palette-recents" load={load}
-  activate={item=>{if(item.href)router.push(item.href);}} renderIcon={renderIcon}/>;
+interface ServerGroup {
+  key: string;
+  items: { id: string; label: string; sublabel?: string; href?: string }[];
 }
-
+export function AppPaletteButton() {
+  return <CommandPaletteButton labels={paletteLabels(useTranslations("suitePalette"))} />;
+}
+export function AppPalette() {
+  const t = useTranslations();
+  const router = useRouter();
+  const commands = useMemo<PaletteItem[]>(
+    () => [
+      ...ACTIONS.map((action) => ({
+        key: `cmd-${action.href}`,
+        label: t(action.key),
+        group: "commands",
+        action: "navigate",
+        href: action.href,
+      })),
+      ...SECTIONS.map((section) => ({
+        key: `cmd-${section.href}`,
+        label: t(section.key),
+        group: "commands",
+        action: "navigate",
+        href: section.href,
+      })),
+    ],
+    [t],
+  );
+  const load = useCallback(
+    async (query: string, signal: AbortSignal): Promise<PaletteSection[]> => {
+      const filtered = commands.filter((item) => !query || matchesQuery(item.label, query));
+      const sections: PaletteSection[] = filtered.length
+        ? [{ key: "commands", label: t("search.groupCommands"), items: filtered }]
+        : [];
+      if (query.length < 2) return sections;
+      const data = await api<{ groups?: ServerGroup[] }>(`/search?q=${encodeURIComponent(query)}`, {
+        signal,
+      });
+      for (const group of data.groups ?? [])
+        sections.push({
+          key: group.key,
+          label: GROUP_LABEL_KEYS[group.key] ? t(GROUP_LABEL_KEYS[group.key]) : group.key,
+          items: group.items.map((item) => ({
+            key: item.id,
+            label: item.label,
+            sublabel: item.sublabel,
+            group: group.key,
+            action: "navigate",
+            href: item.href,
+          })),
+        });
+      return sections;
+    },
+    [commands, t],
+  );
+  const renderIcon = (item: PaletteItem) => {
+    const Icon =
+      GROUP_ICONS[item.group] ??
+      SECTIONS.find((section) => section.href === item.href)?.icon ??
+      LayoutGrid;
+    return <Icon className="size-4" aria-hidden />;
+  };
+  return (
+    <CommandPalette
+      labels={paletteLabels(useTranslations("suitePalette"))}
+      storageKey="finapp:palette-recents"
+      load={load}
+      activate={(item) => {
+        if (item.href) router.push(item.href);
+      }}
+      renderIcon={renderIcon}
+    />
+  );
+}

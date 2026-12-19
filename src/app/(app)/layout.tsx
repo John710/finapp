@@ -37,13 +37,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   if (!checked || !user) {
     return (
-      <SiteFrame footer={<FooterAdapter/>} skipLabel={t("skipToContent")}><div className="flex w-full flex-col gap-6">
-        <SkeletonHeader action />
-        <SkeletonCards count={6} />
-        <SkeletonRows rows={5} />
-      </div></SiteFrame>
+      <SiteFrame footer={<FooterAdapter />} skipLabel={t("skipToContent")}>
+        <div className="flex w-full flex-col gap-6">
+          <SkeletonHeader action />
+          <SkeletonCards count={6} />
+          <SkeletonRows rows={5} />
+        </div>
+      </SiteFrame>
     );
   }
 
-  return <SiteFrame header={<AppHeader/>} footer={<FooterAdapter/>} skipLabel={t("skipToContent")}>{children}</SiteFrame>;
+  return (
+    <SiteFrame header={<AppHeader />} footer={<FooterAdapter />} skipLabel={t("skipToContent")}>
+      {children}
+    </SiteFrame>
+  );
 }

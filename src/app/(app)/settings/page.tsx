@@ -1,16 +1,6 @@
 "use client";
 
-/**
- * FinApp web — the settings.
- *
- * One page of sections: the profile (the avatar, the language and the base currency), the password,
- * the notifications (the browser push switch, its VAPID keys and the Shoutrrr URL), the integrations
- * (the CoinGecko key), access and the API (the two-factor authentication, the active sessions, the
- * administrator's user list), the data (the CSV export and import, and the two dangerous actions of a
- * fresh instance), the invitation links (the administrator only), the personal API tokens and the
- * calendar feed. Invitations are the only way an account is created after the first run, so their
- * section is where a new member is added.
- */
+/** FinApp settings adapter: account preferences followed by finance and administration. */
 
 import {
   CalendarDays,
@@ -28,6 +18,9 @@ import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { FinAppDeliverySettings } from "@/components/settings/finapp-delivery-settings";
+import { SettingsFrame } from "@/components/settings/settings-frame";
+import { BaseCurrencySettings } from "@/components/settings/base-currency-settings";
 import { ImportModal } from "@/components/settings/import-modal";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
@@ -44,13 +37,6 @@ interface Invite {
   expires_at: string | null;
   used_at: string | null;
   used_by: number | null;
-}
-
-interface ApiToken {
-  id: number;
-  name: string;
-  created_at: string;
-  last_used_at: string | null;
 }
 
 interface AdminUser {
@@ -141,51 +127,6 @@ export default function SettingsPage() {
       window.setTimeout(() => setCopied(null), 2000);
     } catch {
       toast.error(t("errors.unexpected"));
-    }
-  }
-
-  // ── API tokens ─────────────────────────────────────────────────────────────────────────────
-  const [tokens, setTokens] = useState<ApiToken[]>([]);
-  const [tokensLoading, setTokensLoading] = useState(true);
-  const [tokenName, setTokenName] = useState("");
-  const [freshToken, setFreshToken] = useState<string | null>(null);
-
-  const loadTokens = useCallback(async () => {
-    try {
-      setTokens(await api<ApiToken[]>("/users/tokens"));
-    } catch {
-      setTokens([]);
-    } finally {
-      setTokensLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadTokens();
-  }, [loadTokens]);
-
-  async function createToken(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      const created = await api<ApiToken & { token: string }>("/users/tokens", {
-        method: "POST",
-        body: { name: tokenName },
-      });
-      setFreshToken(created.token);
-      setTokenName("");
-      await loadTokens();
-    } catch (err) {
-      toast.error((err as { message?: string })?.message ?? t("errors.unexpected"));
-    }
-  }
-
-  async function removeToken(token: ApiToken) {
-    if (!(await confirm({ description: t("common.confirm_delete"), danger: true }))) return;
-    try {
-      await api(`/users/tokens/${token.id}`, { method: "DELETE" });
-      await loadTokens();
-    } catch (err) {
-      toast.error((err as { message?: string })?.message ?? t("errors.unexpected"));
     }
   }
 
@@ -461,8 +402,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
-      <h1 className="font-semibold font-serif text-2xl">{t("nav.settings")}</h1>
+    <SettingsFrame delivery={<FinAppDeliverySettings />}>
+      <BaseCurrencySettings />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold font-serif text-lg">{t("settings.integrations_title")}</h2>
@@ -795,62 +736,6 @@ export default function SettingsPage() {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold font-serif text-lg">{t("settings.tokens_title")}</h2>
-        <p className="text-base-content/60 text-sm">{t("settings.tokens_desc")}</p>
-
-        <form onSubmit={createToken} className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-base-content/60">{t("common.name")}</span>
-            <input
-              className="input"
-              value={tokenName}
-              onChange={(event) => setTokenName(event.target.value)}
-              required
-            />
-          </label>
-          <button type="submit" className="btn btn-primary">
-            <KeyRound className="size-4" />
-            {t("common.create")}
-          </button>
-        </form>
-
-        {freshToken && (
-          <div className="rounded-box border border-warning/40 bg-warning/10 p-3">
-            <p className="text-sm">{t("settings.token_created_once")}</p>
-            <code className="mt-1 block break-all font-mono text-xs">{freshToken}</code>
-          </div>
-        )}
-
-        {tokensLoading ? (
-          <SkeletonRows rows={2} />
-        ) : tokens.length === 0 ? (
-          <p className="text-base-content/60 text-sm">{t("common.empty")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
-            {tokens.map((token) => (
-              <li key={token.id} className="flex items-center gap-2 px-4 py-2.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{token.name}</span>
-                  <span className="block text-base-content/60 text-xs">
-                    {token.created_at?.slice(0, 10)}
-                  </span>
-                </span>
-                <Tooltip label={t("common.delete")}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm btn-circle text-error"
-                    onClick={() => void removeToken(token)}
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </Tooltip>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-3">
         <h2 className="font-semibold font-serif text-lg">{t("settings.feed_title")}</h2>
         <p className="text-base-content/60 text-sm">{t("settings.feed_desc")}</p>
 
@@ -958,6 +843,6 @@ export default function SettingsPage() {
           </form>
         </Modal>
       )}
-    </div>
+    </SettingsFrame>
   );
 }
