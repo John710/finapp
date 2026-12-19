@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { before, describe, it } from "node:test";
-import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { and, eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { migrateTestDb } from "./helpers.ts";
 
@@ -421,5 +422,32 @@ describe("mutation origin follows the authenticated identity", () => {
   it("has not invalidated the cookie session while rejecting requests", async () => {
     const session = await auth.api.getSession({ headers: new Headers({ cookie: sessionCookie }) });
     assert.equal(Number(session?.user.id), adminId);
+  });
+});
+
+describe("new password policy", () => {
+  it("requires twelve characters for new accounts while accepting an unchanged legacy password", async () => {
+    await assert.rejects(() =>
+      createUserAccount({ login: "shortfixture", password: "eight888", internalCreate: true }),
+    );
+    const [rejected] = await db.select({ id: schema.users.id })
+      .from(schema.users).where(eq(schema.users.username, "shortfixture"));
+    assert.equal(rejected, undefined);
+
+    const legacyUserId = await createUserAccount({
+      login: "legacyfixture",
+      password: "twelve-chars",
+      internalCreate: true,
+    });
+    const oldPassword = "eight888";
+    await db.update(schema.account).set({ password: await bcrypt.hash(oldPassword, 4) })
+      .where(and(eq(schema.account.userId, legacyUserId), eq(schema.account.providerId, "credential")));
+
+    const response = await authPost(request(
+      "/api/auth/sign-in/username",
+      { origin },
+      { username: "legacyfixture", password: oldPassword },
+    ));
+    assert.equal(response.status, 200);
   });
 });
