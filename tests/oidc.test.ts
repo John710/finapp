@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  canCreateAccount,
-  linkedAccountInfo,
-  oidcDiscoveryUrl,
-  oidcProfileName,
-} from "../src/lib/oidc.ts";
+import { canCreateAccount } from "../src/lib/oidc.ts";
+import { linkedAccountInfo, oidcDiscoveryUrl, oidcProfileName } from "../src/lib/oidc-profile.ts";
 
 describe("oidcDiscoveryUrl", () => {
   it("appends the well-known path to an issuer", () => {
