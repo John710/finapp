@@ -6,7 +6,7 @@
  */
 import { and, desc, eq } from "drizzle-orm";
 import pLimit from "p-limit";
-import { generateRequestDetails } from "web-push";
+import { deliverWebPush } from "@/lib/web-push-delivery";
 import { isUniqueViolation } from "@/lib/sql-errors";
 import { insertReturning } from "../../db/helpers.ts";
 import { db } from "../../db/index.ts";
@@ -111,76 +111,35 @@ export async function sendPushToAll(
     })
     .from(schema.pushSubscriptions)
     .where(eq(schema.pushSubscriptions.userId, userId));
-  console.info({ userId, subscriptions: subs.length }, "Sending push notifications");
-
-  let sent = 0;
-  let failed = 0;
-  const PUSH_TIMEOUT = env.PUSH_SEND_TIMEOUT;
-  await Promise.all(
-    subs.map((sub) =>
-      pushLimit(async () => {
-        try {
-          // The endpoint is user-supplied, so the encrypted request web-push builds
-          // travels through the guarded fetch (the HomeHub pattern): the address is
-          // SSRF-checked at connect time, redirects are not followed (a push endpoint
-          // is an opaque capability and must not bounce the payload elsewhere), and
-          // the timeout aborts the socket itself — not just the awaiting promise.
-          if (new URL(sub.endpoint).protocol !== "https:") {
-            throw new Error("Push endpoint must use HTTPS");
-          }
-          const request = generateRequestDetails(
-            {
-              endpoint: sub.endpoint,
-              keys: { p256dh: sub.p256dh, auth: sub.auth },
-            },
-            payload,
-            {
-              vapidDetails: {
-                subject: user.subject || "mailto:admin@localhost",
-                publicKey: user.publicKey as string,
-                privateKey: privateKey as string,
-              },
-            },
-          );
-          const res = await guardedFetch(sub.endpoint, {
-            method: "POST",
-            headers: Object.fromEntries(
-              Object.entries(request.headers).map(([key, value]) => [key, String(value)]),
-            ),
-            body: request.body ? new Uint8Array(request.body) : undefined,
-            redirect: "manual",
-            signal: AbortSignal.timeout(PUSH_TIMEOUT),
-          });
-          await res.body?.cancel().catch(() => {});
-          if (res.status < 200 || res.status >= 300) {
-            throw Object.assign(new Error("Push service rejected delivery"), {
-              statusCode: res.status,
-            });
-          }
-          sent++;
-        } catch (err) {
-          const e = err as { statusCode?: number; message?: string };
-          console.warn({ statusCode: e.statusCode, message: e.message }, "Push send failed");
-          if (e.statusCode === 410 || e.statusCode === 404) {
-            try {
-              await db
-                .delete(schema.pushSubscriptions)
-                .where(
-                  and(
-                    eq(schema.pushSubscriptions.endpoint, sub.endpoint),
-                    eq(schema.pushSubscriptions.userId, userId),
-                  ),
-                );
-            } catch (delErr) {
-              console.error({ err: delErr }, "Failed to delete stale push subscription");
-            }
-          }
-          failed++;
-        }
-      }),
-    ),
-  );
-  return { sent, failed };
+  if (!privateKey) return { sent: 0, failed: subs.length };
+  return deliverWebPush({
+    subscriptions: subs,
+    vapid: {
+      subject: user.subject || "mailto:admin@localhost",
+      publicKey: user.publicKey,
+      privateKey,
+    },
+    payload,
+    post: (endpoint, request) => pushLimit(async () => {
+      const response = await guardedFetch(endpoint, {
+        method: "POST",
+        headers: request.headers,
+        body: request.body ? new Uint8Array(request.body) : undefined,
+        redirect: "manual",
+        signal: AbortSignal.timeout(env.PUSH_SEND_TIMEOUT),
+      });
+      await response.body?.cancel().catch(() => undefined);
+      return response.status;
+    }),
+    retire: async (sub) => {
+      await db.delete(schema.pushSubscriptions).where(and(
+        eq(schema.pushSubscriptions.userId, userId),
+        eq(schema.pushSubscriptions.endpoint, sub.endpoint),
+        eq(schema.pushSubscriptions.p256Dh, sub.p256dh),
+        eq(schema.pushSubscriptions.auth, sub.auth),
+      ));
+    },
+  });
 }
 
 export async function notify(
