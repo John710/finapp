@@ -11,6 +11,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { API_BASE, api } from "@/lib/api";
+import {rememberLocale} from "@/i18n/remember-locale";
 
 export interface AuthUser {
   id: number;
@@ -25,7 +26,7 @@ interface AuthValue {
   user: AuthUser | null;
   checked: boolean;
   setupRequired: boolean;
-  signIn: (login: string, password: string, totpCode?: string) => Promise<AuthUser>;
+  signIn: (login: string, password: string, totpCode?: string, backupCode?:string, trustDevice?:boolean) => Promise<AuthUser>;
   /** The first run: creates the administrator (only while the instance has no account). */
   setup: (login: string, password: string, language: string) => Promise<void>;
   /** Creates an account from an invitation link. */
@@ -87,14 +88,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback<AuthValue["signIn"]>(async (login, password, totpCode) => {
-    const body: Record<string, string> = { login, password };
+  const signIn = useCallback<AuthValue["signIn"]>(async (login, password, totpCode, backupCode, trustDevice) => {
+    const body: Record<string, string|boolean> = { login, password };
     if (totpCode) body.totp_code = totpCode;
+    if (backupCode) body.backup_code = backupCode;
+    if (trustDevice !== undefined) body.trust_device = trustDevice;
     const data = await api<{ user: AuthUser }>("/auth/login", { method: "POST", body });
     setUser(data.user);
-    if (data.user?.language) window.localStorage.setItem("lang", data.user.language);
+    if (data.user?.language) {
+      await rememberLocale(data.user.language);
+      router.refresh();
+    }
     return data.user;
-  }, []);
+  }, [router]);
 
   const setup = useCallback<AuthValue["setup"]>(async (login, password, language) => {
     await api("/setup", { method: "POST", body: { login, password, language } });

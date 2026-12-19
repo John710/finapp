@@ -11,12 +11,16 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
+import { SiteFrame } from "@/components/layout/site-frame";
+import { FooterAdapter } from "@/components/layout/account-controls";
+import { useTranslations } from "next-intl";
 import { AppHeader } from "@/components/layout/app-header";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { useAuth } from "@/lib/auth";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const t = useTranslations("suiteAuth");
   const pathname = usePathname();
   const { user, checked, setupRequired } = useAuth();
 
@@ -33,18 +37,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   if (!checked || !user) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
+      <SiteFrame footer={<FooterAdapter/>} skipLabel={t("skipToContent")}><div className="flex w-full flex-col gap-6">
         <SkeletonHeader action />
         <SkeletonCards count={6} />
         <SkeletonRows rows={5} />
-      </div>
+      </div></SiteFrame>
     );
   }
 
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-    </div>
-  );
+  return <SiteFrame header={<AppHeader/>} footer={<FooterAdapter/>} skipLabel={t("skipToContent")}>{children}</SiteFrame>;
 }

@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { AuthProvider } from "@/lib/auth";
-import { I18nProvider } from "@/lib/i18n";
+
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -23,13 +23,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-      <I18nProvider>
+
         <ToastProvider>
           <ConfirmProvider>
             <AuthProvider>{children}</AuthProvider>
           </ConfirmProvider>
         </ToastProvider>
-      </I18nProvider>
+
     </ThemeProvider>
   );
 }

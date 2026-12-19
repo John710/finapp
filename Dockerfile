@@ -61,7 +61,7 @@ COPY --from=notifications /finapp-shoutrrr /usr/local/bin/finapp-shoutrrr
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/src/locales ./messages
+COPY --from=build --chown=node:node /app/messages ./messages
 COPY --from=build --chown=node:node /app/scripts ./scripts
 COPY --from=build --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 COPY --from=build --chown=node:node /app/src/lib/secret-crypto.mjs ./src/lib/secret-crypto.mjs

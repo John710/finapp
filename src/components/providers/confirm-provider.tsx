@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { SharedConfirmProvider } from "@/components/ui/confirm-dialog";
 /** Translated adapter for the shared suite confirmation queue. */
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 export { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 export function ConfirmProvider({ children }: { children: ReactNode }) {

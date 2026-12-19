@@ -19,7 +19,7 @@ import { SkeletonCards } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 const DEFAULT_COLOR = "#7c6fde";
 

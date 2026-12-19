@@ -26,7 +26,7 @@ import {
 import type { Account, Category } from "@/components/transactions/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 /** The columns an edit may touch; a key outside this list is never sent. */
 const EDITABLE = [

@@ -9,7 +9,7 @@
  */
 
 import type { Account, Category, Tag } from "@/components/transactions/types";
-import type { Translator } from "@/lib/i18n";
+import type { Translator } from "@/i18n/client";
 
 /** One condition of a rule, as the API names it. */
 export interface RuleCondition {

@@ -6,10 +6,11 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
 import { useAuth } from "@/lib/auth";
-import { LOCALES, localeName, normalizeLocale, useI18n } from "@/lib/i18n";
+import { normalizeLocale, useI18n } from "@/i18n/client";
+import { LOCALES, localeName } from "@/i18n/client-messages";
 import { defaultHelpGroups, shellLabels } from "@/lib/shell-types";
 
-function useAccountControls() {
+function useAccountControls(names:Record<string,string>={}) {
   const { t, locale, setLocale } = useI18n();
   const { user, reload, signOut } = useAuth();
   const labels = shellLabels((key) => t(`shell.${key}`));
@@ -25,13 +26,13 @@ function useAccountControls() {
       if (!response.ok) throw new Error("Language preference was not saved");
       await reload();
     }
-    setLocale(chosen);
+    await setLocale(chosen);
   }
   return {
     user,
     labels,
     locale,
-    locales: LOCALES.map((code) => ({ code, name: localeName(code) })),
+    locales: LOCALES.map((code) => ({ code, name: names[code]??localeName(code) })),
     onLocaleChange,
     signOut,
   };
@@ -57,8 +58,8 @@ export function HeaderAccount() {
     />
   );
 }
-export function HeaderLocale() {
-  const control = useAccountControls();
+export function HeaderLocale({names}:{names?:Record<string,string>}) {
+  const control = useAccountControls(names);
   return (
     <LocaleSwitcher
       labels={control.labels}

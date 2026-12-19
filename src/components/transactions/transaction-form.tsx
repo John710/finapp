@@ -16,7 +16,7 @@ import type { Account, Category, Tag, Transaction } from "@/components/transacti
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { dayOf } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 
 const TYPES = ["expense", "income", "transfer"] as const;
 type TransactionType = (typeof TYPES)[number];

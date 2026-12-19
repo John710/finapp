@@ -16,7 +16,7 @@ import { amountTone, formatSignedMoney, noteText } from "@/components/transactio
 import type { Account, Transaction } from "@/components/transactions/types";
 import { cn } from "@/lib/cn";
 import { formatDay, formatMoney } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/i18n/client";
 
 interface TransactionListProps {
   items: Transaction[];

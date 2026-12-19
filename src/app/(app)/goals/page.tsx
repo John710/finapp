@@ -23,7 +23,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDay, formatMoney } from "@/lib/format";
-import { useI18n, useT } from "@/lib/i18n";
+import { useI18n, useT } from "@/i18n/client";
 
 const TRACKINGS = ["manual", "account", "debt"] as const;
 type Tracking = (typeof TRACKINGS)[number];

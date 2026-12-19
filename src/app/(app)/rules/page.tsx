@@ -21,7 +21,7 @@ import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n";
+import { useT } from "@/i18n/client";
 import { useLookups } from "@/lib/use-lookups";
 
 /** The priority of a rule as a small editable number; it commits on blur or Enter. */

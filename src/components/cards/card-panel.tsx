@@ -20,7 +20,7 @@ import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
-import { type Locale, useI18n } from "@/lib/i18n";
+import { type Locale, useI18n } from "@/i18n/client";
 
 export interface CardTerms {
   id: number;
