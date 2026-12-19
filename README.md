@@ -450,3 +450,5 @@ Run the shared catalogue checker with npm run test:i18n. Every catalogue in the 
 The shared account screens use the cookie-authenticated profile API. API keys are shown when created and only their names, dates, and last four characters appear later. Keys created before this change have no recorded suffix. New passwords must contain at least 12 characters.
 
 FinApp uses the suite’s Next Intl catalogue in the root messages directory. Profile manages identity, credentials and sessions. Settings groups appearance and language, notification delivery, API keys, and FinApp’s financial preferences and administration.
+
+The web apps use the same theme stylesheet and delivery settings. Push registration is managed separately for each browser, and saved Shoutrrr targets stay on the server.
