@@ -1,8 +1,5 @@
 /** FinApp adapters: bounded counters, trusted identity and real credential routes. */
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { before, describe, it } from "node:test";
 import { NextRequest } from "next/server";
 import { migrateTestDb } from "./helpers.ts";
@@ -10,7 +7,6 @@ import { migrateTestDb } from "./helpers.ts";
 const origin = "https://finapp.example";
 // Exercise production's shared-IP fallback, rather than development localhost inference.
 Object.assign(process.env, { NODE_ENV: "production" });
-process.env.DATABASE_URL = `file:${path.join(mkdtempSync(path.join(os.tmpdir(), "finapp-limits-")), "test.db")}`;
 process.env.BETTER_AUTH_SECRET = "limit-test-secret-0123456789abcdef";
 process.env.ENCRYPTION_KEY = "ab".repeat(32);
 process.env.BETTER_AUTH_URL = origin;
