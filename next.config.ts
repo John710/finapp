@@ -12,7 +12,13 @@ import { suiteSecurityHeaders } from "./src/lib/security-headers.mjs";
  */
 const nextConfig: NextConfig = {
   env: {
-    FINAPP_LOCALES: JSON.stringify(readdirSync(path.join(process.cwd(),"messages")).filter(file=>file.endsWith(".json")).map(file=>file.slice(0,-5)).filter(code=>/^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/.test(code)).sort()),
+    FINAPP_LOCALES: JSON.stringify(
+      readdirSync(path.join(process.cwd(), "messages"))
+        .filter((file) => file.endsWith(".json"))
+        .map((file) => file.slice(0, -5))
+        .filter((code) => /^[a-z]{2}(-[A-Za-z0-9]{2,8})?$/.test(code))
+        .sort(),
+    ),
   },
   // Standalone output: the runtime image ships only the traced server bundle.
   output: "standalone",

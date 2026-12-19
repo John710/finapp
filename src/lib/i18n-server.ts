@@ -7,9 +7,18 @@ import { createTranslator } from "next-intl";
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { FALLBACK_LOCALE, messageFallback, resolveLocale, supportedLocale, withFallback, type MessageTree } from "@/i18n/core";
+import {
+  FALLBACK_LOCALE,
+  messageFallback,
+  resolveLocale,
+  supportedLocale,
+  withFallback,
+  type MessageTree,
+} from "@/i18n/core";
 
-function localesDir(): string {return path.join(process.cwd(), "messages");}
+function localesDir(): string {
+  return path.join(process.cwd(), "messages");
+}
 
 type Catalogue = Record<string, unknown>;
 const caches = new Map<string, Catalogue>();
@@ -33,11 +42,25 @@ function loadLocale(lang: string): Catalogue {
 const BASE_LANG = FALLBACK_LOCALE;
 
 const translators = new Map<string, ReturnType<typeof createTranslator>>();
-export function t(key:string,params:Record<string,string|number>={},lang:string=BASE_LANG):string {
- const locale=supportedLocale(lang,getSupportedLocales()) ?? FALLBACK_LOCALE;
- let translate=translators.get(locale);
- if(!translate){translate=createTranslator({locale,messages:withFallback(loadLocale(FALLBACK_LOCALE) as MessageTree,loadLocale(locale) as MessageTree),getMessageFallback:messageFallback});translators.set(locale,translate);}
- return translate(key,params);
+export function t(
+  key: string,
+  params: Record<string, string | number> = {},
+  lang: string = BASE_LANG,
+): string {
+  const locale = supportedLocale(lang, getSupportedLocales()) ?? FALLBACK_LOCALE;
+  let translate = translators.get(locale);
+  if (!translate) {
+    translate = createTranslator({
+      locale,
+      messages: withFallback(
+        loadLocale(FALLBACK_LOCALE) as MessageTree,
+        loadLocale(locale) as MessageTree,
+      ),
+      getMessageFallback: messageFallback,
+    });
+    translators.set(locale, translate);
+  }
+  return translate(key, params);
 }
 
 /** The stable machine code of a message key: "errors.invalid_credentials" -> "INVALID_CREDENTIALS". */

@@ -1,6 +1,8 @@
 "use client";
 
 /** FinApp identity and transport adapter for the shared shell controls. */
+import { useEffect, useState } from "react";
+import type { ProfileIdentity } from "@/lib/profile-contract";
 import { ProfileMenu } from "@/components/layout/profile-menu";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LocaleSwitcher } from "@/components/locale-switcher";
@@ -10,40 +12,46 @@ import { normalizeLocale, useI18n } from "@/i18n/client";
 import { LOCALES, localeName } from "@/i18n/client-messages";
 import { defaultHelpGroups, shellLabels } from "@/lib/shell-types";
 
-function useAccountControls(names:Record<string,string>={}) {
+function useAccountControls(names: Record<string, string> = {}) {
   const { t, locale, setLocale } = useI18n();
-  const { user, reload, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const labels = shellLabels((key) => t(`shell.${key}`));
   async function onLocaleChange(next: string) {
-    const chosen = normalizeLocale(next);
-    if (user && user.language !== chosen) {
-      const response = await fetch("/api/v1/users/settings", {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: chosen }),
-      });
-      if (!response.ok) throw new Error("Language preference was not saved");
-      await reload();
-    }
-    await setLocale(chosen);
+    await setLocale(normalizeLocale(next));
   }
   return {
     user,
     labels,
     locale,
-    locales: LOCALES.map((code) => ({ code, name: names[code]??localeName(code) })),
+    locales: LOCALES.map((code) => ({ code, name: names[code] ?? localeName(code) })),
     onLocaleChange,
     signOut,
   };
 }
 export function HeaderAccount() {
   const control = useAccountControls();
+  const [identity, setIdentity] = useState<ProfileIdentity | null>(null);
+  useEffect(() => {
+    function refreshIdentity(event: Event) {
+      setIdentity((event as CustomEvent<ProfileIdentity>).detail);
+    }
+
+    window.addEventListener("suite:profile-updated", refreshIdentity);
+    return () => window.removeEventListener("suite:profile-updated", refreshIdentity);
+  }, []);
   if (!control.user) return null;
+  const updated = identity?.id === control.user.id ? identity : null;
   return (
     <ProfileMenu
-      name={control.user.login}
-      image={control.user.avatar_set ? "/api/v1/users/me/avatar" : null}
+      name={
+        updated?.displayName ??
+        (typeof control.user.display_name === "string"
+          ? control.user.display_name
+          : control.user.login)
+      }
+      image={
+        updated ? updated.avatarUrl : control.user.avatar_set ? "/api/v1/users/me/avatar" : null
+      }
       labels={control.labels}
       locale={control.locale}
       locales={control.locales}
@@ -58,7 +66,7 @@ export function HeaderAccount() {
     />
   );
 }
-export function HeaderLocale({names}:{names?:Record<string,string>}) {
+export function HeaderLocale({ names }: { names?: Record<string, string> }) {
   const control = useAccountControls(names);
   return (
     <LocaleSwitcher

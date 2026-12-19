@@ -43,7 +43,9 @@ export function clearRefreshDead(): void {
   refreshDead = false;
 }
 
-function currentLocale(): Locale { return browserLocale(); }
+function currentLocale(): Locale {
+  return browserLocale();
+}
 
 function redirectToLogin(): void {
   const { pathname, search } = window.location;
