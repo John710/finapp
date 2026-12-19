@@ -6,7 +6,7 @@ import {
   isMaskedSecret,
   jsonError,
   resolveUser,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { decrypt } from "@/lib/crypto";
 import { errorBody } from "@/lib/i18n-server";
 

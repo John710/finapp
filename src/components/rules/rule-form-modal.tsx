@@ -29,7 +29,7 @@ import {
 } from "@/components/rules/types";
 import type { Account, Category, Tag } from "@/components/transactions/types";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
 /** A condition as the form holds it: the value is always text until the rule is sent. */

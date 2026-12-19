@@ -12,7 +12,7 @@
  */
 
 import { Tooltip } from "@/components/tooltip";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/format";
 import type { Locale } from "@/i18n/client";
 

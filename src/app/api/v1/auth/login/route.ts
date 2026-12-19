@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
+import { auth } from "@/lib/auth";
 import {
   forwardCookies,
   getUserRow,
@@ -8,7 +8,7 @@ import {
   jsonError,
   mergeCookieHeader,
   profilePayload,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { errorBody, getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 
@@ -26,7 +26,7 @@ interface LoginBody {
  * is unchanged from the custom-JWT era: a 401 with totp_required when a
  * second factor is due (the retry presents the code in the same call), and
  * {user} on success. Credentials, sessions and TOTP are better-auth's
- * (src/lib/auth-server.ts); its cookies are forwarded verbatim.
+ * (src/lib/auth.ts); its cookies are forwarded verbatim.
  *
  * TODO(N3): the failed-login security notification returns with the
  * notifications domain (push/shoutrrr services).

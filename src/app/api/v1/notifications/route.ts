@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { resolveUser, toSnakeKeys } from "@/lib/session";
 
 /** GET /api/v1/notifications?limit=&offset=&type= — in-app notifications + unread count. */
 export async function GET(request: NextRequest) {

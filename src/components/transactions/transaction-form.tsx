@@ -14,7 +14,7 @@ import { Modal } from "@/components/modal";
 import { useToast } from "@/components/providers/toast-provider";
 import type { Account, Category, Tag, Transaction } from "@/components/transactions/types";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { dayOf } from "@/lib/format";
 import { useT } from "@/i18n/client";
 

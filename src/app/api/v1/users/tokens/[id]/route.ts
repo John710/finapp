@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { deleteReturning } from "@/db/helpers";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 
 /** DELETE /api/v1/users/tokens/:id */
 export async function DELETE(

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import Papa from "papaparse";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 import { serverTodayText } from "@/lib/server/recurring-rules";
 
 // Guard against CSV formula injection: a note/category that begins with

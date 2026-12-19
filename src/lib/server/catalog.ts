@@ -5,7 +5,7 @@
  * administrator. Non-admins get a 403 in the uniform envelope.
  */
 import type { NextResponse } from "next/server";
-import { getUserLang, jsonError, type SessionUser } from "../auth-session.ts";
+import { getUserLang, jsonError, type SessionUser } from "../session.ts";
 
 export async function catalogAdminResponse(user: SessionUser): Promise<NextResponse | null> {
   if (user.role === "admin") return null;

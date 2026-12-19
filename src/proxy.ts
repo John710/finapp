@@ -25,7 +25,7 @@ export default async function proxy(request: NextRequest) {
 
   // Resolve only otherwise-rejected requests. Trusted browser/non-browser calls
   // keep their single route-level resolution and no auth/database import here.
-  const { resolveUser } = await import("@/lib/auth-session");
+  const { resolveUser } = await import("@/lib/session");
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
   // Cookie-authority handlers cannot use a token to authorize their cookie work.

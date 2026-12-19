@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { auth } from "@/lib/auth-server";
-import { resolveUser, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { resolveUser, toWebHeaders } from "@/lib/session";
 
 /** Ends every session except the current one. */
 export async function POST(request: NextRequest) {

@@ -16,7 +16,7 @@ import { FooterAdapter } from "@/components/layout/account-controls";
 import { useTranslations } from "next-intl";
 import { AppHeader } from "@/components/layout/app-header";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();

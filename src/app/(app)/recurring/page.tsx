@@ -36,7 +36,7 @@ import { ShareModal } from "@/components/share-modal";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/i18n/client";
 import { useLookups } from "@/lib/use-lookups";

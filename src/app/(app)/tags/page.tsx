@@ -18,7 +18,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonCards } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useT } from "@/i18n/client";
 
 const DEFAULT_COLOR = "#7c6fde";

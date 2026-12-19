@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 
 /** GET /api/v1/vapid-public-key — the caller's configured public key, if any. */
 export async function GET(request: NextRequest) {

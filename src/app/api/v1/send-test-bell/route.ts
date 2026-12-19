@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser } from "@/lib/auth-session";
+import { getUserLang, resolveUser } from "@/lib/session";
 import { t } from "@/lib/i18n-server";
 import { createNotification } from "@/lib/server/notify";
 

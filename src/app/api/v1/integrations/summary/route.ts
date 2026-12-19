@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 import { loadRates, toDisplayNumber } from "@/lib/server/currency";
 import {
   loadInstallmentOccurrences,

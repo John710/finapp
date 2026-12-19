@@ -7,7 +7,7 @@
  * anything the picker returns goes straight into the body.
  */
 
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export const PRESET_COLORS = [
   "#10b981",

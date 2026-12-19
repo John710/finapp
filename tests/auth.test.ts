@@ -10,15 +10,15 @@ import { before, describe, it } from "node:test";
 import bcrypt from "bcryptjs";
 import { migrateTestDb } from "./helpers.ts";
 
-let auth: typeof import("../src/lib/auth-server.ts").auth;
-let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAccount;
+let auth: typeof import("../src/lib/auth.ts").auth;
+let createUserAccount: typeof import("../src/lib/auth.ts").createUserAccount;
 let db: typeof import("../src/db/index.ts").db;
 let schema: typeof import("../src/db/schema.ts").schema;
 let insertReturning: typeof import("../src/db/helpers.ts").insertReturning;
 
 before(async () => {
   await migrateTestDb();
-  const authMod = await import("../src/lib/auth-server.ts");
+  const authMod = await import("../src/lib/auth.ts");
   auth = authMod.auth;
   createUserAccount = authMod.createUserAccount;
   const dbMod = await import("../src/db/index.ts");

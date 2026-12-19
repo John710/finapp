@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AccountForm } from "@/components/auth/account-form";
 import { useOidcProvider, startOidc } from "@/components/auth/oidc-adapter";
 import { useToast } from "@/components/providers/toast-provider";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/api";
 function InviteForm() {
   const t = useTranslations("suiteAuth");

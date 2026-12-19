@@ -31,7 +31,7 @@ const hook = registerHooks({
     const entry = `const state = globalThis[${JSON.stringify(key)}];`;
     if (specifier === "@/db") source = `${entry} export const db = state.db;`;
     if (specifier === "@/db/schema") source = `${entry} export const schema = state.schema;`;
-    if (specifier === "@/lib/auth-session")
+    if (specifier === "@/lib/session")
       source = `
     export const resolveUser = async () => ({user:{userId:10}});
     export const getUserLang = async () => 'en';

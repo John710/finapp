@@ -6,7 +6,7 @@ import { FormField } from "@/components/form-field";
 import { ProfileFeedback, ProfileSection, useProfileTask } from "@/components/profile/profile-ui";
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 
 export function BaseCurrencySettings() {
   const { user, reload } = useAuth();

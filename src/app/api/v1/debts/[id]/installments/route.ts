@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import {

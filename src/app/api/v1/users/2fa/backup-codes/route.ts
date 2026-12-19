@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/session";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 /**

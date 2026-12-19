@@ -9,7 +9,7 @@ import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 import { isValidShoutrrrTarget, splitShoutrrrTargets } from "@/lib/server/notify-types";
 
 interface ShoutrrrProvider {

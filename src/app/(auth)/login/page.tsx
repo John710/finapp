@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CredentialForm } from "@/components/auth/account-form";
 import { useOidcProvider, startOidc } from "@/components/auth/oidc-adapter";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 import { safeNextPath } from "@/lib/safe-next";
 function LoginForm() {
   const t = useTranslations("suiteAuth");

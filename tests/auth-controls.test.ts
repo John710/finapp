@@ -19,7 +19,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   },
 });
-const { AuthProvider, useAuth } = await import("@/lib/auth");
+const { AuthProvider, useAuth } = await import("@/components/providers/auth-provider");
 let current: ReturnType<typeof useAuth>;
 function Probe() {
   current = useAuth();

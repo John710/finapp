@@ -11,7 +11,7 @@ import {
   resolveUser,
   storageNow,
   toSnakeKeys,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import { currencyDigits } from "@/lib/server/debt-schedule";

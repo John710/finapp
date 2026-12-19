@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 import { convertAmountDecimal, loadRates } from "@/lib/server/currency";
 import { loadFlowRows, sumInBase } from "@/lib/server/reports";
 import { visibleAccountIds } from "@/lib/server/visibility";

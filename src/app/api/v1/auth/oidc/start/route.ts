@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { forwardCookies, jsonError } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { forwardCookies, jsonError } from "@/lib/session";
 import { oidcEnabled } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";

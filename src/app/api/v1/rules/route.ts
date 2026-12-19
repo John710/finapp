@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { MAX_RULES, validateRule } from "@/lib/server/rule-validation";
 

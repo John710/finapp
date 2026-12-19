@@ -11,7 +11,7 @@ import {
   resolveUser,
   storageNow,
   toSnakeKeys,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { findStatementOverlap, parseCardStatementBody } from "@/lib/server/card-statements";
 import { accountForWrite } from "@/lib/server/visibility";

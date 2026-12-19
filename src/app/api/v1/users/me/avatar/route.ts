@@ -3,7 +3,7 @@ import { ProfileError } from "@/lib/profile-contract";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, getUserRow, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, getUserRow, jsonError, resolveUser } from "@/lib/session";
 
 /** The stored avatar image (a raster data URL in the users row). */
 export async function GET(request: NextRequest) {
