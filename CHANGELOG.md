@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Use shared theme and notification delivery controls across the web apps.
+
 - Use the common Next Intl runtime and account screens. Move delivery and base-currency controls into Settings alongside the shared appearance and API key sections.
 
 - Share locale negotiation, language-tag matching and the Russian catalogue fallback with the suite core; the UI and API now use the same locale priority and per-key fallback rules.
