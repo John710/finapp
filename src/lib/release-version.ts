@@ -7,10 +7,13 @@ export function parseVersion(text: string | null | undefined): number[] | null {
   return parts.every(Number.isSafeInteger) ? parts : null;
 }
 export function compareVersions(left: string, right: string): number | null {
-  const a = parseVersion(left), b = parseVersion(right);
+  const a = parseVersion(left);
+  const b = parseVersion(right);
   if (!a || !b) return null;
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0) ? -1 : 1;
+    const leftPart = a[i] ?? 0;
+    const rightPart = b[i] ?? 0;
+    if (leftPart !== rightPart) return leftPart < rightPart ? -1 : 1;
   }
   return 0;
 }
