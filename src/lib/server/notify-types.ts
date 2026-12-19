@@ -9,6 +9,8 @@
  * (The suite pattern from HomeHub's lib/notify-types.ts.)
  */
 
+import { splitShoutrrrTargets } from "@/lib/notification-targets";
+
 export const NOTIFICATION_GROUPS = [
   { id: "finances", labelKey: "profile.notifGroups.finances" },
   { id: "recurring", labelKey: "profile.notifGroups.recurring" },
@@ -86,14 +88,6 @@ export function isNotificationEnabled(prefs: NotificationPrefs, type: string): b
  */
 export function isValidShoutrrrTarget(target: string): boolean {
   return /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(target.trim());
-}
-
-/** Newlines separate targets; legacy commas split only before another URL scheme. */
-export function splitShoutrrrTargets(value: string): string[] {
-  return value
-    .split(/\r?\n|,\s*(?=[a-zA-Z][a-zA-Z0-9+.-]*:\/\/)/)
-    .map((target) => target.trim())
-    .filter(Boolean);
 }
 
 /** Whether every target of a shoutrrr field value is usable. */
