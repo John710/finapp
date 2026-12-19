@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 
 // Generic share management for shareable entities. Replace-all semantics:
 // a PUT stores exactly the submitted configuration.

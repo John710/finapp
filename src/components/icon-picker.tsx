@@ -8,7 +8,7 @@
  */
 
 import type { ComponentType } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export type IconMap = Record<string, ComponentType<{ className?: string }>>;
 

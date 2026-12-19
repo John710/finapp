@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser } from "@/lib/auth-session";
+import { getUserLang, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { loadRates, toDisplayNumber } from "@/lib/server/currency";
 import { loadOccurrenceFlags, loadVisibleRules } from "@/lib/server/recurring-rules";

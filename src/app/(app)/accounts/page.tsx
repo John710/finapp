@@ -21,8 +21,8 @@ import { SkeletonCards } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { cn } from "@/lib/cn";
+import { useAuth } from "@/components/providers/auth-provider";
+import { cn } from "@/lib/utils";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useI18n } from "@/i18n/client";
 

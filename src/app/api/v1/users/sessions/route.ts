@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { resolveUser, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { resolveUser, toWebHeaders } from "@/lib/session";
 
 /** The account's live sessions, with the current one marked. */
 export async function GET(request: NextRequest) {

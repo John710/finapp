@@ -12,7 +12,7 @@ import {
   resolveUser,
   storageNow,
   toSnakeKeys,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 
 interface UpdateBody {

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/session";
 import { oidcEnabled, oidcProviderName } from "@/lib/env";
 import { linkedAccountInfo } from "@/lib/oidc-profile";
 import { hasPasswordCredential } from "@/lib/password-credential";

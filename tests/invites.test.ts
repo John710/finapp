@@ -26,7 +26,7 @@ process.env.OIDC_CLIENT_SECRET = "";
 
 let db: typeof import("../src/db/index.ts").db;
 let schema: typeof import("../src/db/schema.ts").schema;
-let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAccount;
+let createUserAccount: typeof import("../src/lib/auth.ts").createUserAccount;
 let authPost: typeof import("../src/app/api/auth/[...all]/route.ts").POST;
 let invites: typeof import("../src/lib/server/invites.ts");
 let sqlite: Database.Database;
@@ -80,7 +80,7 @@ before(async () => {
   await migrateTestDb();
   ({ db } = await import("../src/db/index.ts"));
   ({ schema } = await import("../src/db/schema.ts"));
-  ({ createUserAccount } = await import("../src/lib/auth-server.ts"));
+  ({ createUserAccount } = await import("../src/lib/auth.ts"));
   ({ POST: authPost } = await import("../src/app/api/auth/[...all]/route.ts"));
   invites = await import("../src/lib/server/invites.ts");
   ownerId = await createUserAccount({

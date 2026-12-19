@@ -9,7 +9,7 @@ import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { ConfirmProvider } from "@/components/providers/confirm-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider } from "@/components/providers/auth-provider";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (

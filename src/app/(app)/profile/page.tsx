@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { ProfilePage as SharedProfilePage } from "@/components/profile/profile-page";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 export default function ProfilePage() {
   const { user } = useAuth();
   const t = useTranslations("suiteProfile");

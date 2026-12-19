@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser, storageNow } from "@/lib/auth-session";
+import { resolveUser, storageNow } from "@/lib/session";
 
 /** POST /api/v1/accounts/reorder {orders:[{id, sort_order}]} — own accounts only. */
 export async function POST(request: NextRequest) {

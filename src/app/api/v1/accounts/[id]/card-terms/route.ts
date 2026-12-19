@@ -11,7 +11,7 @@ import {
   resolveUser,
   storageNow,
   toSnakeKeys,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { parseCardTermsBody } from "@/lib/server/card-statements";
 import { accountForRead, accountForWrite } from "@/lib/server/visibility";
 

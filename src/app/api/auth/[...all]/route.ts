@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { auth } from "@/lib/auth-server";
+import { auth } from "@/lib/auth";
 
 /**
  * FinApp — better-auth's own HTTP surface (sign-in/up, session, two-factor)

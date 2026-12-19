@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { forwardCookies, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { forwardCookies, toWebHeaders } from "@/lib/session";
 
 /**
  * Public on purpose: logout must work with an expired session cookie too,

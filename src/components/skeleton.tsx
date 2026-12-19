@@ -8,7 +8,7 @@
  * arrives (the same approach as HomeHub).
  */
 
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 /** Stable keys: the placeholders are anonymous, and an index would be a lint error. */
 const KEYS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];

@@ -19,8 +19,8 @@ import { GoalBar } from "@/components/goal-bar";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { cn } from "@/lib/cn";
+import { useAuth } from "@/components/providers/auth-provider";
+import { cn } from "@/lib/utils";
 import { formatDate, formatMoney } from "@/lib/format";
 import { type Locale, useI18n } from "@/i18n/client";
 

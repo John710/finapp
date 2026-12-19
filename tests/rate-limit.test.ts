@@ -96,7 +96,7 @@ describe("FinApp rate-limit adapter", () => {
   it("real successful logins count toward the fixed limit and spoofed headers cannot reset it", async () => {
     now = 2_000_000;
     await migrateTestDb();
-    const { auth, createUserAccount } = await import("../src/lib/auth-server.ts");
+    const { auth, createUserAccount } = await import("../src/lib/auth.ts");
     const context = await auth.$context;
     assert.deepEqual(context.options.advanced?.ipAddress, {
       trustedProxies: [],

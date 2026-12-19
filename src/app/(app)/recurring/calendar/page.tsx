@@ -33,7 +33,7 @@ import {
 } from "@/components/recurring/types";
 import { SkeletonBlock, SkeletonHeader } from "@/components/skeleton";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { formatDate, formatMoney } from "@/lib/format";
 import { type Translator, useI18n } from "@/i18n/client";
 

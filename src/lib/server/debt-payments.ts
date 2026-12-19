@@ -9,7 +9,7 @@ import { and, asc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import { insertReturning } from "../../db/helpers.ts";
 import { db } from "../../db/index.ts";
 import { schema } from "../../db/schema.ts";
-import { getUserLang, storageNow } from "../auth-session.ts";
+import { getUserLang, storageNow } from "../session.ts";
 import { t } from "../i18n-server.ts";
 import { convertAmountDecimal, type ExchangeRate } from "./currency.ts";
 import { currencyDigits, projectInstallments } from "./debt-schedule.ts";

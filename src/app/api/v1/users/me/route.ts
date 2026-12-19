@@ -6,7 +6,7 @@ import {
   jsonError,
   profilePayload,
   resolveUser,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 
 /** The signed-in account's profile payload. */
 export async function GET(request: NextRequest) {

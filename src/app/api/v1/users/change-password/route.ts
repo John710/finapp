@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
+import { auth } from "@/lib/auth";
 import {
   forwardCookies,
   getUserLang,
@@ -8,7 +8,7 @@ import {
   jsonError,
   resolveUser,
   toWebHeaders,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { passwordTooLong } from "@/lib/credentials";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 

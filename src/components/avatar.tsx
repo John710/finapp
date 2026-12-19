@@ -9,7 +9,7 @@
  */
 
 import { API_BASE } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export function Avatar({
   login,

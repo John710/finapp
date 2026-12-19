@@ -25,7 +25,7 @@ import {
 } from "@/components/recurring/types";
 import type { Account, Category } from "@/components/transactions/types";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
 /** The columns an edit may touch; a key outside this list is never sent. */

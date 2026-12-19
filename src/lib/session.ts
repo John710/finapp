@@ -13,7 +13,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
-import { auth } from "./auth-server.ts";
+import { auth } from "./auth.ts";
 import { decrypt } from "./crypto.ts";
 import { env } from "./env.ts";
 import { errorBody, getReqLang } from "./i18n-server.ts";
@@ -28,7 +28,7 @@ export interface SessionUser {
 
 type UserRow = typeof schema.users.$inferSelect;
 
-/** Re-exported so handlers keep one auth-session import (see id-param.ts). */
+/** Re-exported so handlers keep one session import (see id-param.ts). */
 export { parseIdParam } from "./id-param.ts";
 
 // Personal API tokens are 64 hex chars; anything else in a Bearer header is

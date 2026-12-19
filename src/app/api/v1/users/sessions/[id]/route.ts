@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth-server";
-import { getUserLang, jsonError, resolveUser, toWebHeaders } from "@/lib/auth-session";
+import { auth } from "@/lib/auth";
+import { getUserLang, jsonError, resolveUser, toWebHeaders } from "@/lib/session";
 
 /** Ends one session by its token (the current session cannot end itself). */
 export async function DELETE(

@@ -15,7 +15,7 @@ import {
   unreferencedUserWhere,
 } from "../invite-lease.ts";
 
-/** The storage timestamp format (as in auth-session storageNow, kept local to avoid a cycle). */
+/** The storage timestamp format (as in session storageNow, kept local to avoid a cycle). */
 function stamp(time: number): string {
   return new Date(time).toISOString().slice(0, -1).replace("T", " ");
 }

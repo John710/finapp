@@ -26,7 +26,7 @@ import { ImportModal } from "@/components/settings/import-modal";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/providers/auth-provider";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/i18n/client";
 

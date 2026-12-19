@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createUserAccount } from "@/lib/auth-server";
-import { isApiStatus, jsonError } from "@/lib/auth-session";
+import { createUserAccount } from "@/lib/auth";
+import { isApiStatus, jsonError } from "@/lib/session";
 import { passwordTooLong } from "@/lib/credentials";
 import { env } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
@@ -25,7 +25,7 @@ interface AcceptInviteBody {
 /**
  * POST /api/v1/invite/:code — public: the account is created here; signing in
  * happens afterwards with the usual form. The code is presented to the
- * create-user hook (see auth-server.ts), which reserves it atomically before
+ * create-user hook (see auth.ts), which reserves it atomically before
  * inserting: two people cannot share one link, and if the race is lost the
  * refusal surfaces here as invite_used. Failed user creation releases the
  * reservation for a retry; once the user exists the invitation stays consumed.

@@ -10,7 +10,7 @@ import {
   resolveUser,
   storageNow,
   toSnakeKeys,
-} from "@/lib/auth-session";
+} from "@/lib/session";
 import { validateRule } from "@/lib/server/rule-validation";
 
 /** PATCH /api/v1/rules/:id — partial update (only sent fields bind). */

@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { insertReturning, updateReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { parseTransactionKindFields } from "@/lib/server/card-debt";
 import { parseDate } from "@/lib/server/statement-amounts";

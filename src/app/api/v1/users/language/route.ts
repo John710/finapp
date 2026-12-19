@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 
 /** Stores the account's UI language (the header switcher posting here). */
 export async function PATCH(request: NextRequest) {

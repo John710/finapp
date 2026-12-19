@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import { packRules } from "@/lib/server/rule-packs";
 
 /** GET /api/v1/rules/packs/:key — the pack's rules in preview shape. */

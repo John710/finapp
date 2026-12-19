@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { serverTodayText } from "@/lib/server/recurring-rules";
 import { visibleAccountIds } from "@/lib/server/visibility";
 

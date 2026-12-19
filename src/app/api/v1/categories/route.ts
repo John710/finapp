@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser, toSnakeKeys } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, toSnakeKeys } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { sanitizeSvg } from "@/lib/sanitize-svg";
 import { isUniqueViolation } from "@/lib/sql-errors";

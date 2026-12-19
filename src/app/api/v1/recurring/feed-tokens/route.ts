@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/auth-session";
+import { jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { getReqLang } from "@/lib/i18n-server";
 
 /** GET /api/v1/recurring/feed-tokens — the caller's feed tokens (metadata). */

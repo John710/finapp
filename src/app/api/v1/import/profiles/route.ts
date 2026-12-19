@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { resolveUser } from "@/lib/auth-session";
+import { resolveUser } from "@/lib/session";
 import { PROFILES } from "@/lib/server/import";
 
 /** GET /api/v1/import/profiles — the CSV bank profiles. */

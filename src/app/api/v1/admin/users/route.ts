@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { createUserAccount } from "@/lib/auth-server";
-import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/auth-session";
+import { createUserAccount } from "@/lib/auth";
+import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/session";
 import { passwordTooLong } from "@/lib/credentials";
 import { errorBody } from "@/lib/i18n-server";
 

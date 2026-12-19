@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/session";
 import { assertUrlAllowed } from "@/lib/server/ssrf";
 import { isUniqueViolation } from "@/lib/sql-errors";
 

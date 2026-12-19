@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { deleteReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 import { rasterContentType } from "@/lib/image-content";
 
 /** GET /api/v1/attachments/:id — the file bytes with cache validators. */

@@ -18,7 +18,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonRows } from "@/components/skeleton";
 import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { type Locale, useI18n } from "@/i18n/client";
 

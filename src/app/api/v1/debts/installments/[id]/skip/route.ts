@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { updateReturning } from "@/db/helpers";
 import { schema } from "@/db/schema";
-import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/auth-session";
+import { getUserLang, parseIdParam, resolveUser, storageNow } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { installmentView } from "@/lib/server/debt-payments";
 import { lockInstallment } from "@/lib/server/debts";
