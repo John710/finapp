@@ -1,3 +1,4 @@
+import { visibleEmail } from "@/lib/profile-contract";
 /**
  * FinApp — identity resolution for route handlers: who the caller is, from
  * a personal API token or a better-auth session cookie (the former Fastify
@@ -219,6 +220,10 @@ export function profilePayload(user: UserRow) {
   return {
     id: user.id,
     login: user.displayUsername ?? user.username,
+    displayName: user.name,
+    username: user.username,
+    email: visibleEmail(user.email),
+    image: user.image,
     role: user.role || "user",
     language: user.language,
     base_currency: user.baseCurrency,
@@ -228,7 +233,7 @@ export function profilePayload(user: UserRow) {
     shoutrrr_url_set: Boolean(user.shoutrrrUrl),
     vapid_public_key: user.vapidPublicKey,
     vapid_subject: user.vapidSubject,
-    avatar_set: Boolean(user.avatar),
+    avatar_set: Boolean(user.avatar || user.image?.startsWith("/api/profile/avatar/")),
     totp_enabled: Boolean(user.twoFactorEnabled),
   };
 }

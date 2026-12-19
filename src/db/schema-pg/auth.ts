@@ -58,6 +58,7 @@ export const apiTokens = pgTable(
     userId: integer("user_id").notNull(),
     name: varchar({ length: 100 }).notNull(),
     tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    last4: varchar("last4", { length: 4 }),
     createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
     lastUsedAt: timestamp("last_used_at", { mode: "string" }),
   },

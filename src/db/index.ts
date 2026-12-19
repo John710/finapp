@@ -1,3 +1,4 @@
+import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
@@ -23,12 +24,16 @@ function resolveDbFile(url: string): string {
 }
 
 let dbImpl: unknown;
+let atomicWrites: ReturnType<typeof createNativeWriteBatch>;
+export { atomicWrites as writeBatch };
 if (dialect === "pg") {
   const pool = new PgPool({ connectionString: databaseUrl });
   dbImpl = drizzlePg(pool, { schema: pgSchema });
+  atomicWrites = createNativeWriteBatch("pg", pool);
 } else if (dialect === "mysql") {
   const pool = createMysqlPool(databaseUrl);
   dbImpl = drizzleMysql(pool, { schema: mysqlSchema, mode: "default" });
+  atomicWrites = createNativeWriteBatch("mysql", pool);
 } else {
   const dbFile = resolveDbFile(databaseUrl);
   fs.mkdirSync(path.dirname(dbFile), { recursive: true });
@@ -36,6 +41,7 @@ if (dialect === "pg") {
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
   dbImpl = drizzleSqlite(sqlite, { schema: sqliteSchema });
+  atomicWrites = createNativeWriteBatch("sqlite", sqlite);
 }
 
 /**

@@ -446,3 +446,5 @@ Whitespace-only file secrets are rejected before fallback generation or startup.
 Calendar feeds in Familee and FinApp share iCalendar text escaping, UTF-8 line folding, and CRLF serialization. Each app keeps its existing event identifiers and recurrence rules.
 
 Run the shared catalogue checker with npm run test:i18n. Every catalogue in the root messages directory must contain the same nonempty text keys, including the required Russian and English catalogues.
+
+The shared account screens use the cookie-authenticated profile API. API keys are shown when created and only their names, dates, and last four characters appear later. Keys created before this change have no recorded suffix. New passwords must contain at least 12 characters.

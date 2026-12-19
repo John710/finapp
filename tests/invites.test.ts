@@ -1,9 +1,8 @@
 /** Invite leases and real auth HTTP failures on an isolated SQLite database. */
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { before, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
@@ -13,9 +12,9 @@ import { NextRequest } from "next/server";
 import { migrateTestDb } from "./helpers.ts";
 import { pauseInsert } from "./invite-pause.mjs";
 
-const directory = mkdtempSync(path.join(os.tmpdir(), "finapp-invites-"));
+const directory = process.env.DATA_DIR;
+assert.ok(directory, "The suite unit preload owns the fixture directory");
 const origin = "https://finapp.example";
-process.env.DATABASE_URL = `file:${path.join(directory, "test.db")}`;
 process.env.BETTER_AUTH_SECRET = "invite-test-secret-0123456789abcdef";
 process.env.ENCRYPTION_KEY = "ab".repeat(32);
 process.env.BETTER_AUTH_URL = origin;
@@ -31,6 +30,7 @@ let createUserAccount: typeof import("../src/lib/auth-server.ts").createUserAcco
 let authPost: typeof import("../src/app/api/auth/[...all]/route.ts").POST;
 let invites: typeof import("../src/lib/server/invites.ts");
 let sqlite: Database.Database;
+after(() => sqlite?.close());
 let ownerId: number;
 let client = 0;
 
@@ -346,7 +346,7 @@ describe("invite schema upgrade", () => {
       path.dirname(fileURLToPath(import.meta.url)),
       "../src/db/migrations-sqlite",
     );
-    const baseline = mkdtempSync(path.join(os.tmpdir(), "finapp-invite-baseline-"));
+    const baseline = mkdtempSync(path.join(directory, "invite-baseline-"));
     const journal = JSON.parse(readFileSync(path.join(folder, "meta/_journal.json"), "utf8"));
     journal.entries = journal.entries.filter((entry: { idx: number }) => entry.idx < 6);
     // The migrator only reads the journal and SQL, not the snapshot files.

@@ -6,7 +6,7 @@ import { deleteReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
 import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/auth-session";
-import { rasterContentType } from "@/lib/server/image-content";
+import { rasterContentType } from "@/lib/image-content";
 
 /** GET /api/v1/attachments/:id — the file bytes with cache validators. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

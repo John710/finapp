@@ -26,6 +26,7 @@ const envSchema = z.object({
     .transform((value) => parsePositiveInteger(value, 6253, "PORT", 65535)),
   NODE_ENV: z.string().default("development"),
   DATABASE_URL: z.string().min(1).default("file:./data/finapp.db"),
+  DATA_DIR: z.string().optional(),
   BETTER_AUTH_SECRET: z.string().optional(),
   BETTER_AUTH_URL: z
     .string()

@@ -1,8 +1,4 @@
-/**
- * FinApp — raster signature sniffing (the HomeHub lib/image-content.ts pattern):
- * only bytes whose magic actually is a raster image may be stored and served
- * as one; the declared upload type alone is never trusted.
- */
+/** Only raster image signatures can be served as authenticated upstream camera/preview content. */
 export function rasterContentType(bytes: Uint8Array): string | null {
   const data = Buffer.from(bytes);
   if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff)

@@ -1,16 +1,12 @@
 /** Real HTTP/auth/proxy boundaries, using only this process's temporary SQLite DB. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { before, describe, it } from "node:test";
 import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { migrateTestDb } from "./helpers.ts";
 
 const origin = "https://finapp.example";
-process.env.DATABASE_URL = `file:${path.join(mkdtempSync(path.join(os.tmpdir(), "finapp-auth-boundaries-")), "test.db")}`;
 process.env.BETTER_AUTH_SECRET = "boundary-test-secret-0123456789abcdef";
 process.env.ENCRYPTION_KEY = "ab".repeat(32);
 process.env.BETTER_AUTH_URL = origin;

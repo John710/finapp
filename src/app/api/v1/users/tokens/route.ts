@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import { createApiKeyToken } from "@/lib/api-key-token";
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -15,6 +15,7 @@ export async function GET(request: NextRequest) {
     .select({
       id: schema.apiTokens.id,
       name: schema.apiTokens.name,
+      last4: schema.apiTokens.last4,
       createdAt: schema.apiTokens.createdAt,
       lastUsedAt: schema.apiTokens.lastUsedAt,
     })
@@ -32,14 +33,14 @@ export async function POST(request: NextRequest) {
   if (!body.name) {
     return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
   }
-  const token = crypto.randomBytes(32).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const { token, tokenHash, last4 } = createApiKeyToken({ encoding: "hex" });
   const created = await insertReturning(
     schema.apiTokens,
     {
       userId: resolved.user.userId,
       name: body.name,
       tokenHash,
+      last4,
       createdAt: storageNow(),
     },
     schema.apiTokens.id,

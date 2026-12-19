@@ -60,6 +60,7 @@ export const apiTokens = mysqlTable(
     userId: int("user_id").notNull(),
     name: varchar({ length: 100 }).notNull(),
     tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    last4: varchar("last4", { length: 4 }),
     createdAt: datetime("created_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),
     lastUsedAt: datetime("last_used_at", { mode: "string" }),
   },
