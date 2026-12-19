@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Use the shared checker for the root message catalogues.
+
 - Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.
 
 - Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.

@@ -444,3 +444,5 @@ Deployment remains an explicit operation. Public examples must use operator-supp
 Whitespace-only file secrets are rejected before fallback generation or startup. SQL fixture child processes inherit OS settings and explicit dummy/fixture values, excluding production secret files, proxies and Node preload flags.
 
 Calendar feeds in Familee and FinApp share iCalendar text escaping, UTF-8 line folding, and CRLF serialization. Each app keeps its existing event identifiers and recurrence rules.
+
+Run the shared catalogue checker with npm run test:i18n. Every catalogue in the root messages directory must contain the same nonempty text keys, including the required Russian and English catalogues.
