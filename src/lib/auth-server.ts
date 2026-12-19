@@ -24,15 +24,19 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db, dialect } from "../db/index.ts";
 import { dialectSchema, schema } from "../db/schema.ts";
+import { passwordTooLong } from "./credentials.ts";
 import { acquireDbLock } from "./db-lock.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import type { InviteCreation } from "./invite-lease.ts";
-import { canCreateAccount, oidcDiscoveryUrl, oidcProfileName } from "./oidc.ts";
+import { canCreateAccount } from "./oidc.ts";
+import { oidcDiscoveryUrl, oidcProfileName } from "./oidc-profile.ts";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "./profile-contract.ts";
+import { hasPasswordCredential } from "./password-credential.ts";
 import { proxyIpOptions } from "./proxy-ip.ts";
 import { inviteCreationGuard, reserveInvite, usableInvite } from "./server/invites.ts";
 
@@ -121,6 +125,8 @@ export function createAuth() {
     }),
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: NEW_PASSWORD_MIN,
+      maxPasswordLength: NEW_PASSWORD_MAX,
       password: {
         hash: async (password: string) => bcrypt.hash(password, 12),
         verify: async ({ password, hash }: { password: string; hash: string }) =>
@@ -140,6 +146,37 @@ export function createAuth() {
       },
     },
     hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const proposedPassword =
+          ctx.path === "/sign-up/email"
+            ? ctx.body?.password
+            : ["/change-password", "/set-password", "/reset-password"].includes(ctx.path ?? "")
+              ? ctx.body?.newPassword
+              : undefined;
+        if (typeof proposedPassword === "string" && passwordTooLong(proposedPassword)) {
+          throw APIError.from("BAD_REQUEST", {
+            code: "PASSWORD_TOO_LONG",
+            message: "Password exceeds the storage limit",
+          });
+        }
+        if (ctx.path !== "/unlink-account" || typeof ctx.body?.accountId !== "string") return;
+        const id = Number(ctx.body.accountId);
+        if (!Number.isSafeInteger(id) || id < 1) return;
+        const session = await getSessionFromCtx(ctx);
+        if (!session) return;
+        const userId = Number(session.user.id);
+        const account = schema.account;
+        const [target] = await db.select({ provider: account.providerId })
+          .from(account)
+          .where(and(eq(account.id, id), eq(account.userId, userId)))
+          .limit(1);
+        if (target?.provider === "oidc" && !(await hasPasswordCredential(userId))) {
+          throw APIError.from("FORBIDDEN", {
+            code: "PASSWORD_CREDENTIAL_REQUIRED",
+            message: "A password credential is required before unlinking OIDC",
+          });
+        }
+      }),
       after: createAuthMiddleware(async (ctx) => {
         const bag = ctx.context as CreationContext;
         // Runs for both email signup and OAuth callbacks. Successful user

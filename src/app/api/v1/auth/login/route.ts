@@ -16,6 +16,8 @@ interface LoginBody {
   login?: string;
   password?: string;
   totp_code?: string;
+  backup_code?: string;
+  trust_device?: boolean;
   language?: string;
 }
 
@@ -46,6 +48,7 @@ export async function POST(request: NextRequest) {
   try {
     signIn = (await auth.api.signInUsername({
       body: { username: login, password },
+      headers: new Headers({ cookie: request.headers.get("cookie") ?? "" }),
       returnHeaders: true,
     })) as unknown as typeof signIn;
   } catch (err) {
@@ -67,7 +70,7 @@ export async function POST(request: NextRequest) {
     // Second factor due. Only the verify response's cookies are forwarded
     // on the code path (the sign-in response's cleared session_token would
     // shadow the real one for naive clients).
-    const code = body.totp_code;
+    const code = body.backup_code || body.totp_code;
     if (!code) {
       const challenge = NextResponse.json(
         { ...errorBody("auth.totp_required", {}, lang), totp_required: true },
@@ -76,39 +79,36 @@ export async function POST(request: NextRequest) {
       forwardCookies(challenge, signIn.headers);
       return challenge;
     }
-    let verified: { response: { user: { id: string } }; headers: Headers };
-    const verifyHeaders = new Headers({
-      cookie: mergeCookieHeader(request, signIn.headers),
-    });
+    const verifyHeaders = new Headers({ cookie: mergeCookieHeader(request, signIn.headers) });
+    const input = {
+      body: { code, trustDevice: body.trust_device === true },
+      headers: verifyHeaders,
+      returnHeaders: true as const,
+    };
+    const isRejectedCode = (error: unknown) =>
+      isApiStatus(error, 400) || isApiStatus(error, 401) || isApiStatus(error, 403);
+    type Verification = { response: { user: { id: string } }; headers: Headers };
+    let verified: Verification | undefined;
     try {
-      verified = (await auth.api.verifyTOTP({
-        body: { code },
-        headers: verifyHeaders,
-        returnHeaders: true,
-      })) as unknown as typeof verified;
-    } catch (err) {
-      if (!isApiStatus(err, 401) && !isApiStatus(err, 400) && !isApiStatus(err, 403)) throw err;
-      // A backup code is not a TOTP code: the plugin verifies those on its
-      // own endpoint. Fall back to it before refusing the sign-in.
-      try {
-        verified = (await auth.api.verifyBackupCode({
-          body: { code },
-          headers: verifyHeaders,
-          returnHeaders: true,
-        })) as unknown as typeof verified;
-      } catch (backupErr) {
-        if (
-          !isApiStatus(backupErr, 401) &&
-          !isApiStatus(backupErr, 400) &&
-          !isApiStatus(backupErr, 403)
-        ) {
-          throw backupErr;
+      verified = (await (body.backup_code ? auth.api.verifyBackupCode : auth.api.verifyTOTP)(
+        input,
+      )) as unknown as Verification;
+    } catch (error) {
+      if (!isRejectedCode(error)) throw error;
+      // Preserve older clients that supplied a recovery code in totp_code.
+      if (!body.backup_code) {
+        try {
+          verified = (await auth.api.verifyBackupCode(input)) as unknown as Verification;
+        } catch (backupError) {
+          if (!isRejectedCode(backupError)) throw backupError;
         }
-        return NextResponse.json(
-          { ...errorBody("auth.invalid_totp_code", {}, lang), totp_required: true },
-          { status: 401 },
-        );
       }
+    }
+    if (!verified) {
+      return NextResponse.json(
+        { ...errorBody("auth.invalid_totp_code", {}, lang), totp_required: true },
+        { status: 401 },
+      );
     }
     userId = Number(verified.response.user.id);
     const user = await getUserRow(userId);

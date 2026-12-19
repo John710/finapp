@@ -424,3 +424,4 @@ Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's
 
 The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.
 
+The shared account screens use the cookie-authenticated profile API. API keys are shown when created and only their names, dates, and last four characters appear later. Keys created before this change have no recorded suffix. New passwords must contain at least 12 characters.

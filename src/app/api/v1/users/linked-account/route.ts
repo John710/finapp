@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth-server";
 import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/auth-session";
 import { oidcEnabled, oidcProviderName } from "@/lib/env";
-import { linkedAccountInfo } from "@/lib/oidc";
+import { linkedAccountInfo } from "@/lib/oidc-profile";
+import { hasPasswordCredential } from "@/lib/password-credential";
 
 /**
  * GET/DELETE /api/v1/users/linked-account — the linked external (OIDC)
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
   })) as unknown as { id: string; providerId: string }[];
   const info = linkedAccountInfo(accounts ?? []);
   return NextResponse.json({
-    has_password: info.hasPassword,
+    has_password: await hasPasswordCredential(resolved.user.userId),
     oidc_linked: Boolean(info.oidcLinkedAccountId),
     oidc_account_id: info.oidcLinkedAccountId ?? null,
     oidc_enabled: oidcEnabled,

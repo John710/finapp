@@ -55,6 +55,7 @@ export const apiTokens = sqliteTable(
     userId: integer("user_id").notNull(),
     name: text().notNull(),
     tokenHash: text("token_hash").notNull(),
+    last4: text("last4"),
     createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
     lastUsedAt: text("last_used_at"),
   },

@@ -30,3 +30,8 @@ export function identityPatch(value: unknown, locales: readonly string[], userna
 export function visibleEmail(email: string | null | undefined): string | null {
   return email && !email.toLowerCase().endsWith("@finapp.invalid") ? email : null;
 }
+
+export const AVATAR_MAX_BYTES = 1_048_576;
+export const AVATAR_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
+export const NEW_PASSWORD_MIN = 12;
+export const NEW_PASSWORD_MAX = 128;

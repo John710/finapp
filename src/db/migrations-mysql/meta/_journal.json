@@ -64,6 +64,13 @@
       "when": 1796974200000,
       "tag": "0008_transactions_and_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1797206400000,
+      "tag": "0009_api_token_display",
+      "breakpoints": true
     }
   ]
 }
