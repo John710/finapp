@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.
+
 - Reject whitespace-only file secrets before fallback generation and isolate SQL fixture child environments from production settings.
 
 - Replace the legacy test assertion shim with Node strict assertions, preserving domain scenarios and migration setup.
