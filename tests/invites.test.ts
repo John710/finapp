@@ -363,6 +363,9 @@ describe("invite schema upgrade", () => {
       connection.exec(
         "INSERT INTO users (id, name, email, username) VALUES (41, 'Existing', 'existing@example.com', 'existing'); INSERT INTO invites (code, role, used_at, used_by) VALUES ('old-used', 'admin', '2026-01-01 00:00:00', 41); INSERT INTO invites (code, role) VALUES ('old-unused', 'user');",
       );
+      connection.exec(
+        "INSERT INTO api_tokens (user_id, name, token_hash) VALUES (41, 'Existing key', 'fixture-hash');",
+      );
       const original = connection
         .prepare("SELECT id, code, role, used_at, used_by FROM invites ORDER BY id")
         .all();
@@ -375,6 +378,10 @@ describe("invite schema upgrade", () => {
         original,
       );
       assert.equal((connection.prepare("SELECT id FROM users").get() as { id: number }).id, 41);
+      assert.deepEqual(
+        connection.prepare("SELECT token_hash, last4 FROM api_tokens").get(),
+        { token_hash: "fixture-hash", last4: null },
+      );
       const leases = connection
         .prepare("SELECT reservation_token, reserved_until FROM invites")
         .all();
