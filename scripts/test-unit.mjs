@@ -11,9 +11,11 @@ const files = fs
   .map((file) => path.join(root, file));
 if (files.length === 0) throw new Error("No unit test files found");
 const loader = path.join(root, "loader.mjs");
+const env = { ...process.env };
+delete env.NODE_TEST_CONTEXT;
 const result = spawnSync(
   process.execPath,
   [...(fs.existsSync(loader) ? ["--import", loader] : []), "--test", ...files],
-  { stdio: "inherit", env: process.env },
+  { stdio: "inherit", env },
 );
 process.exit(result.status ?? 1);

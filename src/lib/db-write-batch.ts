@@ -17,11 +17,11 @@ type Driver =
     }
   | { kind: "async"; acquire(): Promise<Connection> };
 export class WriteBatchError extends Error {
-  constructor(
-    cause: unknown,
-    readonly safeToRemoveFiles: boolean,
-  ) {
+  readonly safeToRemoveFiles: boolean;
+
+  constructor(cause: unknown, safeToRemoveFiles: boolean) {
     super("Atomic write batch failed", { cause });
+    this.safeToRemoveFiles = safeToRemoveFiles;
     this.name = "WriteBatchError";
   }
 }

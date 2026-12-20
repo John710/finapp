@@ -98,7 +98,8 @@ async function main() {
           TEST_PG_DRIVER: app === "familee" ? "postgres-js" : "pg",
         };
         try {
-          if (kind === "core") run("scripts/test-db-core.mjs", env, ["--test"]);
+          if (kind === "core")
+            run("scripts/test-db-core.mjs", env, ["--import", "./tests/resolve.mjs", "--test"]);
           else {
             const migrate = app === "familee" ? "db/migrate.mjs" : "scripts/migrate.mjs";
             run(migrate, env);

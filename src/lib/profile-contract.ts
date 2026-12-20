@@ -30,8 +30,11 @@ export type ProfileApiKey = {
   lastUsedAt: string | null;
 };
 export class ProfileError extends Error {
-  constructor(readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super("Profile request rejected");
+    this.status = status;
   }
 }
 export function identityPatch(
