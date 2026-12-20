@@ -1327,6 +1327,8 @@
     "verifyAndEnable": "Verify and enable",
     "copy": "Copy",
     "copied": "Copied",
+    "notificationSources": "Notifications by source",
+    "notificationSourcesHint": "Choose which events notify you. New sources are on by default.",
     "appearance": "Appearance and language",
     "settingsTitle": "Settings"
   },

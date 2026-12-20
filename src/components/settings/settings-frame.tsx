@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ApiKeysPanel } from "@/components/profile/api-keys-panel";
+import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
 import { ProfileSection, profileRequest } from "@/components/profile/profile-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { locales } from "@/i18n/catalogue-config";
@@ -12,13 +13,9 @@ import { localeName } from "@/i18n/client-messages";
 import type { ProfileApiKey } from "@/lib/profile-contract";
 import { shellLabels } from "@/lib/shell-types";
 
-export function SettingsFrame({
-  delivery,
-  children,
-}: {
-  delivery: ReactNode;
-  children?: ReactNode;
-}) {
+import { DeliverySettings } from "./delivery-settings";
+
+export function SettingsFrame({ children }: { children?: ReactNode }) {
   const t = useTranslations("suiteProfile");
   const shell = useTranslations("shell");
   const { locale, setLocale } = useI18n();
@@ -58,7 +55,7 @@ export function SettingsFrame({
           onLocaleChange={setLocale}
         />
       </ProfileSection>
-      {delivery}
+      <DeliverySettings />
       {keys ? (
         <ApiKeysPanel keys={keys} onChange={setKeys} />
       ) : (
@@ -84,6 +81,7 @@ export function SettingsFrame({
           )}
         </ProfileSection>
       )}
+      <NotificationPrefsSection />
       {children}
     </div>
   );

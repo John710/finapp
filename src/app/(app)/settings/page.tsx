@@ -16,12 +16,10 @@ import {
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
-import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { BaseCurrencySettings } from "@/components/settings/base-currency-settings";
-import { DeliverySettings } from "@/components/settings/delivery-settings";
 import { ImportModal } from "@/components/settings/import-modal";
 import { SettingsFrame } from "@/components/settings/settings-frame";
 import { SkeletonRows } from "@/components/skeleton";
@@ -403,14 +401,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <SettingsFrame
-      delivery={
-        <>
-          <DeliverySettings />
-          <NotificationPrefsSection />
-        </>
-      }
-    >
+    <SettingsFrame>
       <BaseCurrencySettings />
 
       <section className="flex flex-col gap-3">

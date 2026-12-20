@@ -74,7 +74,7 @@ jobs:
         image: mysql:9
         env:
           MYSQL_ROOT_PASSWORD: suite
-        ports: ["3306:3306"]
+        volumes: ["/tmp/suite-ci-mysql:/var/run/mysqld"]
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -psuite"
           --health-interval 5s --health-timeout 5s --health-retries 30
@@ -93,7 +93,7 @@ jobs:
         env:
           CI_DATABASE_FIXTURE: "1"
           CI_POSTGRES_URL: postgres://suite:suite@127.0.0.1:5432/postgres
-          CI_MYSQL_URL: mysql://root:suite@127.0.0.1:3306/mysql
+          CI_MYSQL_URL: mysql://root:suite@localhost/mysql?socketPath=/tmp/suite-ci-mysql/mysqld.sock
         run: node scripts/test-databases.mjs
   notification-test:
     needs: prepare
