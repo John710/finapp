@@ -12,7 +12,7 @@ export function SiteFooter({
 }) {
   return (
     <footer className="border-base-300 text-base-content/60 border-t px-4 py-6 text-xs">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center sm:justify-between sm:text-left">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-x-4 gap-y-1 text-center sm:flex-row sm:justify-between sm:text-left">
         <p>{labels.footerNote}</p>
         <VersionLine name={name} labels={labels} endpoint={versionEndpoint} />
       </div>

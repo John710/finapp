@@ -504,7 +504,7 @@
     },
     {
       "id": "src/components/layout/site-footer.tsx",
-      "sha256": "bbe60f11f6e11de229716a98f82991075cbea3400cc35c4063125e17d4b61cbe",
+      "sha256": "534cb518e411e4be18a5a65d92d7949b4bc854a9375eef28ee79f981e604ccbd",
       "copies": {
         "homehub": "src/components/layout/site-footer.tsx",
         "familee": "src/components/layout/site-footer.tsx",
