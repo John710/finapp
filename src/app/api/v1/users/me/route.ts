@@ -1,12 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  getUserRow,
-  jsonError,
-  profilePayload,
-  resolveUser,
-} from "@/lib/session";
+import { getUserLang, getUserRow, jsonError, profilePayload, resolveUser } from "@/lib/session";
 
 /** The signed-in account's profile payload. */
 export async function GET(request: NextRequest) {

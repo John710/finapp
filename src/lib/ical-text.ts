@@ -31,5 +31,8 @@ function fold(line: string): string[] {
 }
 
 export function serializeCalendarLines(lines: readonly string[]): string {
-  return lines.flatMap(fold).map((line) => line + "\r\n").join("");
+  return lines
+    .flatMap(fold)
+    .map((line) => line + "\r\n")
+    .join("");
 }

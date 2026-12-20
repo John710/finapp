@@ -378,10 +378,10 @@ describe("invite schema upgrade", () => {
         original,
       );
       assert.equal((connection.prepare("SELECT id FROM users").get() as { id: number }).id, 41);
-      assert.deepEqual(
-        connection.prepare("SELECT token_hash, last4 FROM api_tokens").get(),
-        { token_hash: "fixture-hash", last4: null },
-      );
+      assert.deepEqual(connection.prepare("SELECT token_hash, last4 FROM api_tokens").get(), {
+        token_hash: "fixture-hash",
+        last4: null,
+      });
       const leases = connection
         .prepare("SELECT reservation_token, reserved_until FROM invites")
         .all();

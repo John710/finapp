@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { forwardCookies, jsonError } from "@/lib/session";
 import { oidcEnabled } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { usableInvite } from "@/lib/server/invites";
+import { forwardCookies, jsonError } from "@/lib/session";
 
 /**
  * GET /api/v1/auth/oidc/start?invite=<code> — begins the OIDC sign-in.

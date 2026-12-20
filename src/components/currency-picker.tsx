@@ -9,8 +9,8 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/api";
 import { useT } from "@/i18n/client";
+import { api } from "@/lib/api";
 import { useDismissable } from "@/lib/use-dismissable";
 
 interface FiatCurrency {

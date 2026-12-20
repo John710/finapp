@@ -25,10 +25,10 @@ import type {
   TransactionFilters,
   TransactionPage,
 } from "@/components/transactions/types";
-import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import { api } from "@/lib/api";
 import { useLookups } from "@/lib/use-lookups";
+import { cn } from "@/lib/utils";
 
 /** How many rows a page holds; the API accepts up to 200. */
 const LIMIT = 50;

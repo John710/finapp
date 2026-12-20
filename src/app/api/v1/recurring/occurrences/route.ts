@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { rateLimited } from "@/lib/rate-limit";
 import { loadInstallmentOccurrences } from "@/lib/server/debt-payments";
@@ -10,6 +9,7 @@ import {
   projectOccurrences,
   resolveProjectionWindow,
 } from "@/lib/server/recurring-schedule";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 
 /** GET /api/v1/recurring/occurrences?from=&to= — merged projection window. */
 export async function GET(request: NextRequest) {

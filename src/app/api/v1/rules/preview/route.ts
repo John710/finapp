@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { applyRules } from "@/lib/server/rule-engine";
 import { knownTargets } from "@/lib/server/rule-service";
 import { asInt, validateRule } from "@/lib/server/rule-validation";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 
 /**
  * POST /api/v1/rules/preview — "what would this rule do to this row?"

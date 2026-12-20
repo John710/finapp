@@ -430,8 +430,10 @@ describe("new password policy", () => {
     await assert.rejects(() =>
       createUserAccount({ login: "shortfixture", password: "eight888", internalCreate: true }),
     );
-    const [rejected] = await db.select({ id: schema.users.id })
-      .from(schema.users).where(eq(schema.users.username, "shortfixture"));
+    const [rejected] = await db
+      .select({ id: schema.users.id })
+      .from(schema.users)
+      .where(eq(schema.users.username, "shortfixture"));
     assert.equal(rejected, undefined);
 
     const legacyUserId = await createUserAccount({
@@ -440,14 +442,20 @@ describe("new password policy", () => {
       internalCreate: true,
     });
     const oldPassword = "eight888";
-    await db.update(schema.account).set({ password: await bcrypt.hash(oldPassword, 4) })
-      .where(and(eq(schema.account.userId, legacyUserId), eq(schema.account.providerId, "credential")));
+    await db
+      .update(schema.account)
+      .set({ password: await bcrypt.hash(oldPassword, 4) })
+      .where(
+        and(eq(schema.account.userId, legacyUserId), eq(schema.account.providerId, "credential")),
+      );
 
-    const response = await authPost(request(
-      "/api/auth/sign-in/username",
-      { origin },
-      { username: "legacyfixture", password: oldPassword },
-    ));
+    const response = await authPost(
+      request(
+        "/api/auth/sign-in/username",
+        { origin },
+        { username: "legacyfixture", password: oldPassword },
+      ),
+    );
     assert.equal(response.status, 200);
   });
 });

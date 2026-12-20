@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, Literata } from "next/font/google";
-import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import { AppProviders } from "@/components/providers/app-providers";
 import { localeBootstrapScript } from "@/i18n/locale-bootstrap";
 import { localeCookieName, locales } from "@/i18n/routing";
 import { preferredLocale } from "@/i18n/settings";
-
-import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { auth } from "@/lib/auth";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import {
   forwardCookies,
   getUserLang,
@@ -11,7 +12,6 @@ import {
   resolveUser,
   toWebHeaders,
 } from "@/lib/session";
-import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 /** Starts TOTP enrollment: returns the secret, otpauth URL, QR image and one-time backup codes. */
 export async function POST(request: NextRequest) {

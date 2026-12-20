@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, resolveUser } from "@/lib/session";
 import { listPacks } from "@/lib/server/rule-packs";
+import { getUserLang, resolveUser } from "@/lib/session";
 
 /** GET /api/v1/rules/packs — shipped starter packs, installed marked. */
 export async function GET(request: NextRequest) {

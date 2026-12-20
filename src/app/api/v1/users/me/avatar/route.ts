@@ -1,8 +1,8 @@
-import { avatarStore } from "@/lib/profile";
-import { ProfileError } from "@/lib/profile-contract";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { avatarStore } from "@/lib/profile";
+import { ProfileError } from "@/lib/profile-contract";
 import { getUserLang, getUserRow, jsonError, resolveUser } from "@/lib/session";
 
 /** The stored avatar image (a raster data URL in the users row). */
@@ -12,7 +12,11 @@ export async function GET(request: NextRequest) {
   const user = await getUserRow(resolved.user.userId);
   if (!user?.avatar && user?.image?.startsWith("/api/profile/avatar/")) {
     try {
-      return await avatarStore.read(user.id, user.image.slice("/api/profile/avatar/".length), user.image);
+      return await avatarStore.read(
+        user.id,
+        user.image.slice("/api/profile/avatar/".length),
+        user.image,
+      );
     } catch (error) {
       if (!(error instanceof ProfileError) || error.status !== 404) throw error;
       return jsonError("errors.avatar_not_found", await getUserLang(resolved.user.userId), 404);

@@ -13,7 +13,10 @@ import { createMutationOriginPolicy } from "@/lib/mutation-origin-policy";
  */
 import { env } from "../env.ts";
 
-const trustedMutation = createMutationOriginPolicy([env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")], { hostFallback: true });
+const trustedMutation = createMutationOriginPolicy(
+  [env.BETTER_AUTH_URL, ...env.TRUSTED_ORIGINS.split(",")],
+  { hostFallback: true },
+);
 
 /** These handlers create accounts or delegate authority to a better-auth cookie. */
 export function requiresCookieAuthority(pathname: string): boolean {

@@ -1,18 +1,18 @@
 "use client";
 import { UserRound } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import type { ProfileIdentity } from "@/lib/profile-contract";
-import { AVATAR_MAX_BYTES, AVATAR_MIME_TYPES } from "@/lib/profile-contract";
+import { useTranslations } from "next-intl";
+import { type FormEvent, useRef, useState } from "react";
 import { AuthFieldInput } from "@/components/auth/account-form";
 import { useConfirm } from "@/components/providers/confirm-provider";
+import type { ProfileIdentity } from "@/lib/profile-contract";
+import { AVATAR_MAX_BYTES, AVATAR_MIME_TYPES } from "@/lib/profile-contract";
 import {
-  ProfileSection,
   ProfileFeedback,
-  useProfileTask,
+  ProfileSection,
   profileMutation,
   profileUpdated,
+  useProfileTask,
 } from "./profile-ui";
 export function IdentitySection({
   identity,

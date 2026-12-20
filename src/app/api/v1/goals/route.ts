@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, resolveUser, storageNow } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { goalView, loadContext, resolveTracking } from "@/lib/server/goals";
+import { getUserLang, resolveUser, storageNow } from "@/lib/session";
 
 /** GET /api/v1/goals — own goals (archived excluded unless asked), with computed progress. */
 export async function GET(request: NextRequest) {

@@ -49,8 +49,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci --no-audit --fund=false
-      - name: Shared source contract
-        run: node scripts/check-suite.mjs
       - run: npm test
       - name: Production image (runs the application's production build)
         run: docker build --tag suite-ci:test .

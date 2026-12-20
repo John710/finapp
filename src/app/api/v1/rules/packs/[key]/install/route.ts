@@ -4,8 +4,8 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/session";
 import { getPack } from "@/lib/server/rule-packs";
+import { getUserLang, jsonError, resolveUser, storageNow } from "@/lib/session";
 
 /**
  * POST /api/v1/rules/packs/:key/install — copies the pack's rules into the

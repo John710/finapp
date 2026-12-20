@@ -1,9 +1,9 @@
 "use client";
-import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { type FormEvent, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { copyText } from "@/lib/clipboard";
-import { ProfileSection, ProfileFeedback, useProfileTask } from "./profile-ui";
+import { ProfileFeedback, ProfileSection, useProfileTask } from "./profile-ui";
 export function TwoFactorSection({
   enabled,
   hasPassword,

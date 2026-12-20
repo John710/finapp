@@ -4,7 +4,6 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser, toSnakeKeys } from "@/lib/session";
 import { loadRates, toDisplayNumber } from "@/lib/server/currency";
 import {
   loadInstallmentOccurrences,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/server/recurring-schedule";
 import { loadFlowRows, sumInBase } from "@/lib/server/reports";
 import { visibleAccountIds } from "@/lib/server/visibility";
+import { resolveUser, toSnakeKeys } from "@/lib/session";
 
 // The dashboard card answers "what is coming next", so it looks a horizon
 // ahead instead of the whole calendar window the projection endpoint allows.

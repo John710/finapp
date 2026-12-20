@@ -6,9 +6,9 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { schema } from "../../db/schema.ts";
-import { storageNow } from "../session.ts";
 import { decrypt } from "../crypto.ts";
 import { env } from "../env.ts";
+import { storageNow } from "../session.ts";
 import { FALLBACK_CRYPTO_LIST } from "./crypto-fallback.ts";
 import fiatCurrencies from "./fiatCurrencies.json" with { type: "json" };
 import { guardedFetch } from "./http-fetch.ts";

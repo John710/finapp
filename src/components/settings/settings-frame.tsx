@@ -6,8 +6,8 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ApiKeysPanel } from "@/components/profile/api-keys-panel";
 import { ProfileSection, profileRequest } from "@/components/profile/profile-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useI18n } from "@/i18n/client";
 import { locales } from "@/i18n/catalogue-config";
+import { useI18n } from "@/i18n/client";
 import { localeName } from "@/i18n/client-messages";
 import type { ProfileApiKey } from "@/lib/profile-contract";
 import { shellLabels } from "@/lib/shell-types";
@@ -27,6 +27,7 @@ export function SettingsFrame({
   const [error, setError] = useState(false);
   const [revision, retry] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a fresh request.
   useEffect(() => {
     const controller = new AbortController();
     void profileRequest<{ keys: ProfileApiKey[] }>("/api/profile/api-keys", {

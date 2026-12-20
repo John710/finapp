@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
 import { createUserAccount } from "@/lib/auth";
-import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/session";
 import { passwordTooLong } from "@/lib/credentials";
 import { errorBody } from "@/lib/i18n-server";
+import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/session";
 
 /** GET /api/v1/admin/users — admin only. */
 export async function GET(request: NextRequest) {

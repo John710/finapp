@@ -4,9 +4,9 @@ import { type FormEvent, useState } from "react";
 import { CurrencyPicker } from "@/components/currency-picker";
 import { FormField } from "@/components/form-field";
 import { ProfileFeedback, ProfileSection, useProfileTask } from "@/components/profile/profile-ui";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
 
 export function BaseCurrencySettings() {
   const { user, reload } = useAuth();

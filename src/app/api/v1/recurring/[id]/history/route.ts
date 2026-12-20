@@ -3,9 +3,9 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/session";
 import { rateLimited } from "@/lib/rate-limit";
 import { loadRule } from "@/lib/server/recurring-rules";
+import { getUserLang, jsonError, parseIdParam, resolveUser, toSnakeKeys } from "@/lib/session";
 
 /** GET /api/v1/recurring/:id/history?limit= — the rule's event history. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

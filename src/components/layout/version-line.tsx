@@ -1,8 +1,8 @@
 "use client";
-import { Tooltip } from "@/components/tooltip";
 
 /** Shared suite version line. The application's version/repository are data supplied by app-version. */
 import { useEffect, useState } from "react";
+import { Tooltip } from "@/components/tooltip";
 import { APP_VERSION, isNewer, LATEST_RELEASE_URL, REPOSITORY_URL } from "@/lib/app-version";
 import type { ShellLabels } from "@/lib/shell-types";
 

@@ -1,14 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-  getUserLang,
-  getUserRow,
-  isMaskedSecret,
-  jsonError,
-  resolveUser,
-} from "@/lib/session";
 import { decrypt } from "@/lib/crypto";
 import { errorBody } from "@/lib/i18n-server";
+import { getUserLang, getUserRow, isMaskedSecret, jsonError, resolveUser } from "@/lib/session";
 
 /** Tests a CoinGecko API key (the stored one when the masked preview comes back). */
 export async function POST(request: NextRequest) {

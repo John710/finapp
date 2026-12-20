@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { errorBody, getReqLang } from "@/lib/i18n-server";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import {
   forwardCookies,
   getUserRow,
@@ -9,8 +11,6 @@ import {
   mergeCookieHeader,
   profilePayload,
 } from "@/lib/session";
-import { errorBody, getReqLang } from "@/lib/i18n-server";
-import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 interface LoginBody {
   login?: string;

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import {
   forwardCookies,
   getUserLang,
@@ -9,7 +10,6 @@ import {
   resolveUser,
   toWebHeaders,
 } from "@/lib/session";
-import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 /** Confirms enrollment with a TOTP code; the session cookie rotates. */
 export async function POST(request: NextRequest) {

@@ -16,11 +16,11 @@ import { Modal } from "@/components/modal";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonRows } from "@/components/skeleton";
+import { type Locale, useI18n } from "@/i18n/client";
 import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
-import { type Locale, useI18n } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 export interface CardTerms {
   id: number;

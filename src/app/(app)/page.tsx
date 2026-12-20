@@ -22,13 +22,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/components/providers/auth-provider";
 import { BreakdownBars, TrendChart } from "@/components/reports/charts";
 import { SkeletonBlock, SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
-import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
-import { formatDate, formatMoney } from "@/lib/format";
 import { useI18n } from "@/i18n/client";
+import { api } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
 
 interface DashboardData {
   month_summary: { income: number; expense: number; net: number };

@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/session";
 import { oidcEnabled, oidcProviderName } from "@/lib/env";
 import { linkedAccountInfo } from "@/lib/oidc-profile";
 import { hasPasswordCredential } from "@/lib/password-credential";
+import { getUserLang, isApiStatus, jsonError, resolveUser, toWebHeaders } from "@/lib/session";
 
 /**
  * GET/DELETE /api/v1/users/linked-account — the linked external (OIDC)

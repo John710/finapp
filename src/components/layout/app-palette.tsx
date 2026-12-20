@@ -1,17 +1,4 @@
 "use client";
-/** FinApp search data and navigation commands for the suite palette. */
-import { useCallback, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import {
-  CommandPalette,
-  CommandPaletteButton,
-  paletteLabels,
-  type PaletteItem,
-  type PaletteSection,
-} from "./command-palette";
-import { api } from "@/lib/api";
-import { matchesQuery } from "@/lib/search";
 import {
   Activity,
   ArrowLeftRight,
@@ -29,6 +16,19 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+/** FinApp search data and navigation commands for the suite palette. */
+import { useCallback, useMemo } from "react";
+import { api } from "@/lib/api";
+import { matchesQuery } from "@/lib/search";
+import {
+  CommandPalette,
+  CommandPaletteButton,
+  type PaletteItem,
+  type PaletteSection,
+  paletteLabels,
+} from "./command-palette";
 
 const ACTIONS = [{ href: "/transactions?new=1", key: "command_palette.new_transaction" }];
 

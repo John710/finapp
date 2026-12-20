@@ -10,13 +10,13 @@
  */
 
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
-import { SiteFrame } from "@/components/layout/site-frame";
-import { FooterAdapter } from "@/components/layout/account-controls";
 import { useTranslations } from "next-intl";
+import { type ReactNode, useEffect } from "react";
+import { FooterAdapter } from "@/components/layout/account-controls";
 import { AppHeader } from "@/components/layout/app-header";
-import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
+import { SiteFrame } from "@/components/layout/site-frame";
 import { useAuth } from "@/components/providers/auth-provider";
+import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();

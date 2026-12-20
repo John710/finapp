@@ -1,12 +1,12 @@
 "use client";
-import { NEW_PASSWORD_MIN, NEW_PASSWORD_MAX } from "@/lib/profile-contract";
-import { useOidcProvider, startOidc } from "@/components/auth/oidc-adapter";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { AccountForm } from "@/components/auth/account-form";
+import { startOidc, useOidcProvider } from "@/components/auth/oidc-adapter";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
 export default function SetupPage() {
   const provider = useOidcProvider();
   const t = useTranslations("suiteAuth");

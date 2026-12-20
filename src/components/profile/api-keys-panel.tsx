@@ -1,15 +1,15 @@
 "use client";
-import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ProfileApiKey } from "@/lib/profile-contract";
-import { copyText } from "@/lib/clipboard";
+import { type FormEvent, useState } from "react";
 import { useConfirm } from "@/components/providers/confirm-provider";
+import { copyText } from "@/lib/clipboard";
+import type { ProfileApiKey } from "@/lib/profile-contract";
 import {
-  ProfileSection,
   ProfileFeedback,
-  useProfileTask,
-  profileMutation,
+  ProfileSection,
   profileDate,
+  profileMutation,
+  useProfileTask,
 } from "./profile-ui";
 export function ApiKeysPanel({
   keys,

@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import {
   MANUAL_REFRESH_MIN_INTERVAL_MINUTES,
@@ -11,6 +10,7 @@ import {
   setManualRefreshInFlight,
   updateExchangeRates,
 } from "@/lib/server/currencies";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 
 /**
  * POST /api/v1/currencies/update — throttled instance-wide: every refresh

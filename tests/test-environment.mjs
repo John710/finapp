@@ -4,18 +4,47 @@ import os from "node:os";
 import path from "node:path";
 
 const systemKeys = new Set([
-  "PATH", "HOME", "USER", "LOGNAME", "SHELL", "PWD", "TMPDIR", "TMP", "TEMP",
-  "SYSTEMROOT", "SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "APPDATA", "LOCALAPPDATA",
-  "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "LD_LIBRARY_PATH", "LANG", "LC_ALL", "CI",
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "PWD",
+  "TMPDIR",
+  "TMP",
+  "TEMP",
+  "SYSTEMROOT",
+  "SystemRoot",
+  "WINDIR",
+  "COMSPEC",
+  "PATHEXT",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "USERPROFILE",
+  "HOMEDRIVE",
+  "HOMEPATH",
+  "LD_LIBRARY_PATH",
+  "LANG",
+  "LC_ALL",
+  "CI",
 ]);
 
 export function installTestEnvironment(root) {
   if (process.env.DATABASE_URL || process.env.DATABASE_URL_FILE) {
-    throw new Error("Unit tests refuse inherited DATABASE_URL or DATABASE_URL_FILE; unset them before running tests. Use the separate disposable database contracts for SQL integration.");
+    throw new Error(
+      "Unit tests refuse inherited DATABASE_URL or DATABASE_URL_FILE; unset them before running tests. Use the separate disposable database contracts for SQL integration.",
+    );
   }
   const config = JSON.parse(readFileSync(path.join(root, "tests/environment.json"), "utf8"));
-  if (!config.defaults || typeof config.defaults !== "object" || Array.isArray(config.defaults) || Object.values(config.defaults).some((value) => typeof value !== "string") ||
-    Object.keys(config.defaults).some((key) => /^(?:DATABASE_URL|DATA_DIR|MEDIA_ROOT)(?:_FILE)?$/.test(key))) {
+  if (
+    !config.defaults ||
+    typeof config.defaults !== "object" ||
+    Array.isArray(config.defaults) ||
+    Object.values(config.defaults).some((value) => typeof value !== "string") ||
+    Object.keys(config.defaults).some((key) =>
+      /^(?:DATABASE_URL|DATA_DIR|MEDIA_ROOT)(?:_FILE)?$/.test(key),
+    )
+  ) {
     throw new Error("Invalid unit environment defaults");
   }
   const directory = mkdtempSync(path.join(os.tmpdir(), "suite-unit-"));

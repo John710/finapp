@@ -14,7 +14,9 @@ after(() => rmSync(directory, { recursive: true, force: true }));
 const setup = `const {installTestEnvironment}=await import(${JSON.stringify(environment)}); const directory=installTestEnvironment(${JSON.stringify(root)});`;
 function child(script, extra = {}) {
   return spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-    cwd: root, timeout: 10_000, encoding: "utf8",
+    cwd: root,
+    timeout: 10_000,
+    encoding: "utf8",
     env: { PATH: process.env.PATH ?? "", SYSTEMROOT: process.env.SYSTEMROOT ?? "", ...extra },
   });
 }
@@ -31,9 +33,12 @@ describe("shared unit worker environment", () => {
 
   it("discards application secrets, OIDC settings and network policy; owns and cleans all output paths", () => {
     const result = child(`${setup} console.log(JSON.stringify({directory,env:process.env}));`, {
-      OIDC_ISSUER: "https://production.invalid", OIDC_CLIENT_SECRET: "PRIVATE_VALUE",
-      AUTH_SECRET_FILE: "/production-secret", ALLOW_PRIVATE_NETWORKS: "true",
-      DATA_DIR: "/production-data", MEDIA_ROOT: "/production-media",
+      OIDC_ISSUER: "https://production.invalid",
+      OIDC_CLIENT_SECRET: "PRIVATE_VALUE",
+      AUTH_SECRET_FILE: "/production-secret",
+      ALLOW_PRIVATE_NETWORKS: "true",
+      DATA_DIR: "/production-data",
+      MEDIA_ROOT: "/production-media",
     });
     assert.equal(result.status, 0, result.stderr);
     const output = JSON.parse(result.stdout);
@@ -62,11 +67,21 @@ describe("shared unit worker environment", () => {
 
   it("initializes a real Node test worker and refuses an unsafe runner environment", () => {
     const test = path.join(directory, "worker.test.mjs");
-    writeFileSync(test, "import assert from 'node:assert/strict'; import {test} from 'node:test'; test('worker',()=>{assert.equal(process.env.NODE_ENV,'test');assert.match(process.env.DATABASE_URL,/suite-unit-/);});\n");
-    const run = (extra = {}) => spawnSync(process.execPath, ["--import", path.join(root, "tests/loader.mjs"), "--test", test], {
-      cwd: root, timeout: 15_000, encoding: "utf8",
-      env: { PATH: process.env.PATH ?? "", SYSTEMROOT: process.env.SYSTEMROOT ?? "", ...extra },
-    });
+    writeFileSync(
+      test,
+      "import assert from 'node:assert/strict'; import {test} from 'node:test'; test('worker',()=>{assert.equal(process.env.NODE_ENV,'test');assert.match(process.env.DATABASE_URL,/suite-unit-/);});\n",
+    );
+    const run = (extra = {}) =>
+      spawnSync(
+        process.execPath,
+        ["--import", path.join(root, "tests/loader.mjs"), "--test", test],
+        {
+          cwd: root,
+          timeout: 15_000,
+          encoding: "utf8",
+          env: { PATH: process.env.PATH ?? "", SYSTEMROOT: process.env.SYSTEMROOT ?? "", ...extra },
+        },
+      );
     const safe = run();
     assert.equal(safe.status, 0, safe.stderr + safe.stdout);
     const unsafe = run({ DATABASE_URL: "PRIVATE_PRODUCTION_VALUE" });

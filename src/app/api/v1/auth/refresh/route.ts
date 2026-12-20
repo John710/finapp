@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getUserRow, jsonError, profilePayload, toWebHeaders } from "@/lib/session";
 import { getReqLang } from "@/lib/i18n-server";
+import { getUserRow, jsonError, profilePayload, toWebHeaders } from "@/lib/session";
 
 /**
  * Restores the session on load: the session cookie is the only credential,

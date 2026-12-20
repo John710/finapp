@@ -6,8 +6,8 @@
  */
 
 import type { Account, Transaction } from "@/components/transactions/types";
-import { formatMoney } from "@/lib/format";
 import type { Locale, Translator } from "@/i18n/client";
+import { formatMoney } from "@/lib/format";
 
 /** How an amount is signed: money in with a plus, money out with a minus, a transfer with neither. */
 const SIGN: Record<string, string> = { income: "+", expense: "−" };

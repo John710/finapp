@@ -16,9 +16,9 @@ import { Modal } from "@/components/modal";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonRows } from "@/components/skeleton";
+import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney } from "@/lib/format";
-import { useI18n } from "@/i18n/client";
 
 export interface LoanTerms {
   id: number;

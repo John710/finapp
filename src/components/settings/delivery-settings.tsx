@@ -47,6 +47,7 @@ export function DeliverySettings() {
   const [shoutrrrUrl, setShoutrrrUrl] = useState("");
   const [shoutrrrProvider, setShoutrrrProvider] = useState("");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a fresh request.
   useEffect(() => {
     const controller = new AbortController();
     async function load() {

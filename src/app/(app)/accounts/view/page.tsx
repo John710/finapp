@@ -16,13 +16,13 @@ import { AccountFormModal } from "@/components/account-form-modal";
 import { AccountIcon } from "@/components/account-icon";
 import { CardPanel } from "@/components/cards/card-panel";
 import { GoalBar } from "@/components/goal-bar";
+import { useAuth } from "@/components/providers/auth-provider";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
+import { type Locale, useI18n } from "@/i18n/client";
 import { type Account, canManage } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
-import { cn } from "@/lib/utils";
 import { formatDate, formatMoney } from "@/lib/format";
-import { type Locale, useI18n } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
 

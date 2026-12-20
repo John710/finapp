@@ -2,14 +2,14 @@
 
 /** FinApp identity and transport adapter for the shared shell controls. */
 import { useEffect, useState } from "react";
-import type { ProfileIdentity } from "@/lib/profile-contract";
 import { ProfileMenu } from "@/components/layout/profile-menu";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
 import { useAuth } from "@/components/providers/auth-provider";
 import { normalizeLocale, useI18n } from "@/i18n/client";
 import { LOCALES, localeName } from "@/i18n/client-messages";
+import { ISSUES_URL, REPOSITORY_URL } from "@/lib/app-version";
+import type { ProfileIdentity } from "@/lib/profile-contract";
 import { defaultHelpGroups, shellLabels } from "@/lib/shell-types";
 
 function useAccountControls(names: Record<string, string> = {}) {

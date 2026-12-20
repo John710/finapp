@@ -13,13 +13,13 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { ColorPicker } from "@/components/color-picker";
 import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { SkeletonCards } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
-import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
 import { useT } from "@/i18n/client";
+import { api } from "@/lib/api";
 
 const DEFAULT_COLOR = "#7c6fde";
 

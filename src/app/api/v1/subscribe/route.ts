@@ -31,8 +31,12 @@ export async function POST(request: NextRequest) {
   const keys = sub?.keys;
   if (
     !validEndpoint(sub?.endpoint) ||
-    typeof keys?.p256dh !== "string" || !keys.p256dh || keys.p256dh.length > 500 ||
-    typeof keys.auth !== "string" || !keys.auth || keys.auth.length > 500
+    typeof keys?.p256dh !== "string" ||
+    !keys.p256dh ||
+    keys.p256dh.length > 500 ||
+    typeof keys.auth !== "string" ||
+    !keys.auth ||
+    keys.auth.length > 500
   ) {
     return jsonError("errors.invalid_request", lang, 400);
   }

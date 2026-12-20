@@ -6,8 +6,8 @@
  */
 import { and, desc, eq } from "drizzle-orm";
 import pLimit from "p-limit";
-import { deliverWebPush } from "@/lib/web-push-delivery";
 import { isUniqueViolation } from "@/lib/sql-errors";
+import { deliverWebPush } from "@/lib/web-push-delivery";
 import { insertReturning } from "../../db/helpers.ts";
 import { db } from "../../db/index.ts";
 import { schema } from "../../db/schema.ts";
@@ -120,24 +120,29 @@ export async function sendPushToAll(
       privateKey,
     },
     payload,
-    post: (endpoint, request) => pushLimit(async () => {
-      const response = await guardedFetch(endpoint, {
-        method: "POST",
-        headers: request.headers,
-        body: request.body ? new Uint8Array(request.body) : undefined,
-        redirect: "manual",
-        signal: AbortSignal.timeout(env.PUSH_SEND_TIMEOUT),
-      });
-      await response.body?.cancel().catch(() => undefined);
-      return response.status;
-    }),
+    post: (endpoint, request) =>
+      pushLimit(async () => {
+        const response = await guardedFetch(endpoint, {
+          method: "POST",
+          headers: request.headers,
+          body: request.body ? new Uint8Array(request.body) : undefined,
+          redirect: "manual",
+          signal: AbortSignal.timeout(env.PUSH_SEND_TIMEOUT),
+        });
+        await response.body?.cancel().catch(() => undefined);
+        return response.status;
+      }),
     retire: async (sub) => {
-      await db.delete(schema.pushSubscriptions).where(and(
-        eq(schema.pushSubscriptions.userId, userId),
-        eq(schema.pushSubscriptions.endpoint, sub.endpoint),
-        eq(schema.pushSubscriptions.p256Dh, sub.p256dh),
-        eq(schema.pushSubscriptions.auth, sub.auth),
-      ));
+      await db
+        .delete(schema.pushSubscriptions)
+        .where(
+          and(
+            eq(schema.pushSubscriptions.userId, userId),
+            eq(schema.pushSubscriptions.endpoint, sub.endpoint),
+            eq(schema.pushSubscriptions.p256Dh, sub.p256dh),
+            eq(schema.pushSubscriptions.auth, sub.auth),
+          ),
+        );
     },
   });
 }

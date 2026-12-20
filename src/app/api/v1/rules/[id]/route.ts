@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { deleteReturning, updateReturning } from "@/db/helpers";
 import { schema } from "@/db/schema";
+import { validateRule } from "@/lib/server/rule-validation";
 import {
   getUserLang,
   jsonError,
@@ -11,7 +12,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/session";
-import { validateRule } from "@/lib/server/rule-validation";
 
 /** PATCH /api/v1/rules/:id — partial update (only sent fields bind). */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

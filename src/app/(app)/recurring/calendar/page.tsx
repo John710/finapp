@@ -32,10 +32,10 @@ import {
   weekdayOf,
 } from "@/components/recurring/types";
 import { SkeletonBlock, SkeletonHeader } from "@/components/skeleton";
-import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
-import { formatDate, formatMoney } from "@/lib/format";
 import { type Translator, useI18n } from "@/i18n/client";
+import { api } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /** How many chips a day shows before it counts the rest. */
 const ITEMS_PER_CELL = 3;

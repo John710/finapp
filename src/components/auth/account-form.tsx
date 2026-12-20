@@ -1,8 +1,8 @@
 "use client";
-/** Shared account form primitives, validation, pending/error behavior and OIDC action. */
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { NEW_PASSWORD_MIN, NEW_PASSWORD_MAX } from "@/lib/profile-contract";
+/** Shared account form primitives, validation, pending/error behavior and OIDC action. */
+import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
 export interface AuthField {
   name: string;
   label: string;

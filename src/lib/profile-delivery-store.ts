@@ -36,7 +36,10 @@ export function createDeliveryStore<Id>(adapter: {
         subscribed: Boolean(publicKey && endpoint && (await adapter.subscribed(id, endpoint))),
       };
     },
-    async setVapid(id: Id, keys: { publicKey: string; privateKey: string; subject: string } | null) {
+    async setVapid(
+      id: Id,
+      keys: { publicKey: string; privateKey: string; subject: string } | null,
+    ) {
       const settings = {
         publicKey: keys?.publicKey ?? null,
         privateKey: keys ? adapter.encrypt(keys.privateKey) : null,
@@ -61,7 +64,11 @@ export function createDeliveryStore<Id>(adapter: {
     unsubscribe: adapter.dropSubscription,
     async saveShoutrrr(id: Id, value: string | null) {
       const targets = value === null ? null : splitShoutrrrTargets(value);
-      if (targets && (!targets.length || targets.some((url) => !/^[a-z][a-z0-9+.-]*:\/\//i.test(url) || !URL.canParse(url)))) {
+      if (
+        targets &&
+        (!targets.length ||
+          targets.some((url) => !/^[a-z][a-z0-9+.-]*:\/\//i.test(url) || !URL.canParse(url)))
+      ) {
         throw new ProfileError(400);
       }
       await adapter.setTargets(id, targets ? adapter.encrypt(targets.join("\n")) : null);

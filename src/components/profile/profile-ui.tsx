@@ -1,7 +1,7 @@
 "use client";
-/** Shared profile transport and operation lifecycle for normalized cookie-only endpoints. */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+/** Shared profile transport and operation lifecycle for normalized cookie-only endpoints. */
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 export async function profileRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(path, { credentials: "same-origin", ...init });
   const body = (await response.json().catch(() => null)) as { message?: unknown } | null;

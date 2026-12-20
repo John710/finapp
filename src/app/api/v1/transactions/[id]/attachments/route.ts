@@ -4,8 +4,8 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 import { rasterContentType } from "@/lib/image-content";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 const ALLOWED_MIME = [/^image\/(png|jpe?g|webp|gif)$/, /^application\/pdf$/, /^text\/plain$/];

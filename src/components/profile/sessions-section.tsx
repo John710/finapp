@@ -3,11 +3,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import type { ProfileSession } from "@/lib/profile-contract";
 import {
-  ProfileSection,
   ProfileFeedback,
-  useProfileTask,
-  profileMutation,
+  ProfileSection,
   profileDate,
+  profileMutation,
+  useProfileTask,
 } from "./profile-ui";
 export function SessionsSection({
   sessions,

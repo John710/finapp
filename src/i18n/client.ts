@@ -1,12 +1,13 @@
 "use client";
+import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 /** Shared locale control delegates ICU rendering to next-intl and persists the actual account preference. */
 import { useCallback } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "next/navigation";
-import { rememberLocale } from "./remember-locale";
-import { localizedPath } from "./paths";
 import { locales } from "./catalogue-config";
-import { supportedLocale, FALLBACK_LOCALE, type Locale } from "./core";
+import { FALLBACK_LOCALE, type Locale, supportedLocale } from "./core";
+import { localizedPath } from "./paths";
+import { rememberLocale } from "./remember-locale";
+
 export type { Locale } from "./core";
 export type Translator = (key: string, values?: Record<string, string | number>) => string;
 export function normalizeLocale(value: string | null | undefined): Locale {

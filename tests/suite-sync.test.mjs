@@ -2,7 +2,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
@@ -33,18 +41,46 @@ function fixture() {
   }
   const manifest = { version: 1, files: [{ id: "common", sha256: hash(source), copies }] };
   for (const project of projects) {
-    writeFileSync(path.join(base, project, "scripts/suite-files.json"), `${JSON.stringify(manifest)}\n`);
+    writeFileSync(
+      path.join(base, project, "scripts/suite-files.json"),
+      `${JSON.stringify(manifest)}\n`,
+    );
   }
-  const run = (...args) => spawnSync(process.execPath, [path.join(base, "homehub/scripts/check-suite.mjs"), ...args], {
-    encoding: "utf8", timeout: 10_000,
-    // The checker is independent of every application environment and loader.
-    env: { PATH: process.env.PATH ?? "", SYSTEMROOT: process.env.SYSTEMROOT ?? "" },
-  });
-  const peers = projects.filter((project) => project !== "homehub").flatMap((project) => ["--peer", `${project}=${path.join(base, project)}`]);
+  const run = (...args) =>
+    spawnSync(process.execPath, [path.join(base, "homehub/scripts/check-suite.mjs"), ...args], {
+      encoding: "utf8",
+      timeout: 10_000,
+      // The checker is independent of every application environment and loader.
+      env: { PATH: process.env.PATH ?? "", SYSTEMROOT: process.env.SYSTEMROOT ?? "" },
+    });
+  const peers = projects
+    .filter((project) => project !== "homehub")
+    .flatMap((project) => ["--peer", `${project}=${path.join(base, project)}`]);
   return { base, run, peers, manifest };
 }
 
 describe("copied suite source gate", () => {
+  it("compares designated labels without hashing unrelated application messages", () => {
+    const { base, run, manifest } = fixture();
+    manifest.files.push({
+      id: "shared-labels",
+      sha256: hash('{"close":"Close","save":"Save"}'),
+      copies: Object.fromEntries(
+        projects.map((project) => [project, { path: "en.json", jsonPath: ["common"] }]),
+      ),
+    });
+    const target = path.join(base, "homehub/en.json");
+    const manifestFile = path.join(base, "homehub/scripts/suite-files.json");
+    writeFileSync(manifestFile, JSON.stringify(manifest));
+    writeFileSync(
+      target,
+      JSON.stringify({ common: { save: "Save", close: "Close" }, domain: "Own text" }),
+    );
+    assert.equal(run().status, 0);
+    writeFileSync(target, JSON.stringify({ common: { save: "Changed", close: "Close" } }));
+    assert.match(run().stderr, /shared-labels/);
+  });
+
   it("checks a checkout alone and all peers, including the single-file agent region", () => {
     const { run, peers } = fixture();
     assert.equal(run().status, 0);
@@ -86,12 +122,17 @@ describe("copied suite source gate", () => {
     const changed = source.replace("1", "2");
     for (const project of projects) {
       const target = project === "homebro" ? "server.mjs" : "common.mjs";
-      writeFileSync(path.join(base, project, target), project === "homebro" ? `${changed}// end\n` : changed);
+      writeFileSync(
+        path.join(base, project, target),
+        project === "homebro" ? `${changed}// end\n` : changed,
+      );
     }
     const updated = run("--refresh", ...peers);
     assert.equal(updated.status, 0, updated.stderr);
     assert.equal(run(...peers).status, 0);
-    const manifests = projects.map((project) => readFileSync(path.join(base, project, "scripts/suite-files.json"), "utf8"));
+    const manifests = projects.map((project) =>
+      readFileSync(path.join(base, project, "scripts/suite-files.json"), "utf8"),
+    );
     assert.equal(new Set(manifests).size, 1);
   });
 

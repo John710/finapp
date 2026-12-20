@@ -16,19 +16,19 @@ import {
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
 import { Modal } from "@/components/modal";
+import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { useToast } from "@/components/providers/toast-provider";
-import { NotificationPrefsSection } from "@/components/profile/notification-prefs-section";
-import { DeliverySettings } from "@/components/settings/delivery-settings";
-import { SettingsFrame } from "@/components/settings/settings-frame";
 import { BaseCurrencySettings } from "@/components/settings/base-currency-settings";
+import { DeliverySettings } from "@/components/settings/delivery-settings";
 import { ImportModal } from "@/components/settings/import-modal";
+import { SettingsFrame } from "@/components/settings/settings-frame";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
-import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
-import { formatDate } from "@/lib/format";
 import { useI18n } from "@/i18n/client";
+import { api } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 interface Invite {
   id: number;

@@ -3,11 +3,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/session";
 import { decrypt } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { FALLBACK_CRYPTO_LIST } from "@/lib/server/crypto-fallback";
 import { type CryptoCoin, fetchCryptoList } from "@/lib/server/currencies";
+import { resolveUser } from "@/lib/session";
 
 let cryptoListCache: CryptoCoin[] | null = null;
 let cryptoListCacheTime = 0;

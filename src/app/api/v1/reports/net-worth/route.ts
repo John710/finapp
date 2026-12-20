@@ -4,13 +4,13 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/session";
 import { loadRates, toDisplayNumber } from "@/lib/server/currency";
 import { flowSign } from "@/lib/server/flows";
 import { serverTodayText } from "@/lib/server/recurring-rules";
 import { shiftMonth } from "@/lib/server/recurring-schedule";
 import { loadFlowRows, sumInBase } from "@/lib/server/reports";
 import { visibleAccountIds } from "@/lib/server/visibility";
+import { resolveUser } from "@/lib/session";
 
 /**
  * GET /api/v1/reports/net-worth?months=&base_currency= — anchored to the

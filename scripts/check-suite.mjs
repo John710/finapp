@@ -27,6 +27,35 @@ function readCopy(directory, selection) {
   const relative = typeof selection === "string" ? selection : selection.path;
   const source = normalize(readFileSync(confinedFile(directory, relative), "utf8"));
   if (typeof selection === "string") return source;
+  if ("jsonPath" in selection) {
+    if (!Array.isArray(selection.jsonPath) || selection.jsonPath.length === 0) {
+      throw new Error(`Invalid JSON path in ${relative}`);
+    }
+    let node = JSON.parse(source);
+    for (const key of selection.jsonPath) {
+      if (
+        typeof key !== "string" ||
+        node === null ||
+        typeof node !== "object" ||
+        !Object.hasOwn(node, key)
+      ) {
+        throw new Error(`Missing JSON field in ${relative}: ${selection.jsonPath.join(".")}`);
+      }
+      node = node[key];
+    }
+    function ordered(value) {
+      if (Array.isArray(value)) return value.map(ordered);
+      if (value !== null && typeof value === "object") {
+        return Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map((key) => [key, ordered(value[key])]),
+        );
+      }
+      return value;
+    }
+    return JSON.stringify(ordered(node));
+  }
   const { start, end } = selection;
   if (typeof start !== "string" || !start || typeof end !== "string" || !end) {
     throw new Error(`Invalid region in ${relative}`);
@@ -34,7 +63,8 @@ function readCopy(directory, selection) {
   const from = source.indexOf(start);
   const until = source.indexOf(end, from + start.length);
   if (
-    from < 0 || until < 0 ||
+    from < 0 ||
+    until < 0 ||
     source.indexOf(start, from + start.length) !== -1 ||
     source.indexOf(end, until + end.length) !== -1
   ) {
@@ -85,9 +115,12 @@ function run() {
   let checked = 0;
   for (const entry of manifest.files) {
     if (
-      typeof entry.id !== "string" || !entry.id || ids.has(entry.id) ||
+      typeof entry.id !== "string" ||
+      !entry.id ||
+      ids.has(entry.id) ||
       !/^[a-f0-9]{64}$/.test(entry.sha256) ||
-      !entry.copies || typeof entry.copies !== "object" ||
+      !entry.copies ||
+      typeof entry.copies !== "object" ||
       Object.keys(entry.copies).length < 2 ||
       Object.keys(entry.copies).some((name) => !projects.includes(name))
     ) {
@@ -122,14 +155,18 @@ function run() {
   if (refresh) {
     const output = `${JSON.stringify(manifest, null, 2)}\n`;
     // Validate every destination before the first write. Only tracked manifests are replaced.
-    const destinations = [...peers.values()].map((directory) => confinedFile(directory, manifestPath));
+    const destinations = [...peers.values()].map((directory) =>
+      confinedFile(directory, manifestPath),
+    );
     for (const destination of destinations) {
       const temporary = `${destination}.${process.pid}.tmp`;
       writeFileSync(temporary, output, { flag: "wx" });
       renameSync(temporary, destination);
     }
   }
-  console.log(`Suite sources: ${checked} copies, ${manifest.files.length} groups${refresh ? " refreshed" : " checked"}`);
+  console.log(
+    `Suite sources: ${checked} copies, ${manifest.files.length} groups${refresh ? " refreshed" : " checked"}`,
+  );
 }
 
 try {

@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import { t } from "@/lib/i18n-server";
 import { rateLimited } from "@/lib/rate-limit";
 import { sendShoutrrr } from "@/lib/server/shoutrrr";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 
 /** POST /api/v1/send-test-shoutrrr — sends a test shoutrrr message. */
 export async function POST(request: NextRequest) {

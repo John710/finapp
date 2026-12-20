@@ -16,9 +16,9 @@ import { FormField } from "@/components/form-field";
 import { IconPicker } from "@/components/icon-picker";
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/providers/toast-provider";
+import { useT } from "@/i18n/client";
 import { ACCOUNT_TYPES, type Account, type AccountType } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useT } from "@/i18n/client";
 
 const DEFAULT_COLOR = "#10b981";
 

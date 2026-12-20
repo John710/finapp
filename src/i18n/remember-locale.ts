@@ -1,5 +1,6 @@
 import { legacyLocaleKey, localeCookieName, locales } from "./catalogue-config";
 import { supportedLocale } from "./core";
+
 type CookieStoreLike = {
   set: (init: {
     name: string;

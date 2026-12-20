@@ -16,6 +16,7 @@
 import { Download } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import {
   BreakdownBars,
@@ -24,12 +25,11 @@ import {
   type TrendPoint,
 } from "@/components/reports/charts";
 import { SkeletonBlock, SkeletonCards, SkeletonRows } from "@/components/skeleton";
+import { useI18n } from "@/i18n/client";
 import type { Account } from "@/lib/accounts";
 import { api } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
-import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/format";
-import { useI18n } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 type Period = "today" | "week" | "month" | "custom";
 

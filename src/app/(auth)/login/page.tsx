@@ -1,12 +1,13 @@
 "use client";
-/** FinApp session transport for the shared credential form. */
-import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+/** FinApp session transport for the shared credential form. */
+import { Suspense, useEffect } from "react";
 import { CredentialForm } from "@/components/auth/account-form";
-import { useOidcProvider, startOidc } from "@/components/auth/oidc-adapter";
+import { startOidc, useOidcProvider } from "@/components/auth/oidc-adapter";
 import { useAuth } from "@/components/providers/auth-provider";
 import { safeNextPath } from "@/lib/safe-next";
+
 function LoginForm() {
   const t = useTranslations("suiteAuth");
   const router = useRouter();

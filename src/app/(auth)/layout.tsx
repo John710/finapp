@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import { Wallet } from "lucide-react";
-import { getTranslations, getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { HeaderLocale } from "@/components/layout/account-controls";
 import { SiteFooter } from "@/components/layout/site-footer";

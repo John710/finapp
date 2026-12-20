@@ -1,15 +1,15 @@
 "use client";
-/** Shared profile composition and resource lifecycle; domain account data is served through normalized adapters. */
-import { useEffect, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+/** Shared profile composition and resource lifecycle; domain account data is served through normalized adapters. */
+import { type ReactNode, useEffect, useState } from "react";
 import { localizedPath } from "@/i18n/paths";
-import type { ProfileIdentity, ProfileCredentials, ProfileSession } from "@/lib/profile-contract";
+import type { ProfileCredentials, ProfileIdentity, ProfileSession } from "@/lib/profile-contract";
 import { IdentitySection } from "./identity-section";
-import { PasswordSection } from "./password-section";
-import { TwoFactorSection } from "./two-factor-section";
 import { LinkedAccountSection } from "./linked-account";
-import { SessionsSection } from "./sessions-section";
+import { PasswordSection } from "./password-section";
 import { profileRequest } from "./profile-ui";
+import { SessionsSection } from "./sessions-section";
+import { TwoFactorSection } from "./two-factor-section";
 export function ProfilePage({
   role,
   signInPath = "/sign-in",
@@ -30,6 +30,7 @@ export function ProfilePage({
     sessions: ProfileSession[];
   } | null>(null);
   const [error, setError] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a fresh request.
   useEffect(() => {
     const controller = new AbortController();
     setError(false);

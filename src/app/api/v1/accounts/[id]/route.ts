@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { deleteReturning, updateReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { errorBody } from "@/lib/i18n-server";
 import {
   getUserLang,
   jsonError,
@@ -13,7 +14,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/session";
-import { errorBody } from "@/lib/i18n-server";
 
 interface UpdateBody {
   name?: string;

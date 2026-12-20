@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { MAX_RULES, validateRule } from "@/lib/server/rule-validation";
+import { getUserLang, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 
 /** GET /api/v1/rules — the caller's own rules in run order. */
 export async function GET(request: NextRequest) {

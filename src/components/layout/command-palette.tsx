@@ -1,21 +1,21 @@
 "use client";
 /** One suite search dialog: keyboard, async lifecycle, recents and markup are shared. */
 import { ArrowUpRight, Copy, Search } from "lucide-react";
+import { usePathname } from "next/navigation";
 import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
-  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Tooltip } from "@/components/tooltip";
 import { useBodyScrollLock, useEscapeLayer, useFocusTrap } from "@/lib/focus-trap";
-import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 import { clampSelection, isPaletteShortcut, moveSelection, selectedItem } from "@/lib/palette";
+import { OverlayLayerContext, UI_LAYERS, useOverlayLayer } from "@/lib/ui-layers";
 export const OPEN_PALETTE_EVENT = "suite:open-palette";
 export interface PaletteItem {
   key: string;
@@ -137,6 +137,7 @@ export function CommandPalette({
     input.current?.focus();
   }, [open, storageKey]);
   const trimmed = query.trim().toLowerCase();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a fresh request.
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();

@@ -1,11 +1,11 @@
 /** Shared post-authentication redirect validation; applications supply their own landing page. */
 export function safeNextPath(value: string | null | undefined, fallback = "/"): string {
   if (
-    !value ||
-    !value.startsWith("/") ||
+    !value?.startsWith("/") ||
     value.startsWith("//") ||
     value.includes("\\") ||
-    /[\s\u0000-\u0020\u007f]/u.test(value)
+    /\s/u.test(value) ||
+    [...value].some((char) => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127)
   )
     return fallback;
   try {

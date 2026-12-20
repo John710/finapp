@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
 import { createUserAccount } from "@/lib/auth";
-import { jsonError } from "@/lib/session";
 import { passwordTooLong } from "@/lib/credentials";
 import { withDbLock } from "@/lib/db-lock";
 import { env } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
+import { jsonError } from "@/lib/session";
 
 /**
  * The first run: the instance has no account yet, so the person in front of

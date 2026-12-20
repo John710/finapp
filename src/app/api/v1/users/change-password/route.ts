@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { passwordTooLong } from "@/lib/credentials";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import {
   forwardCookies,
   getUserLang,
@@ -9,8 +11,6 @@ import {
   resolveUser,
   toWebHeaders,
 } from "@/lib/session";
-import { passwordTooLong } from "@/lib/credentials";
-import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 interface ChangePasswordBody {
   current_password?: string;

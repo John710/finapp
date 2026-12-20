@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 import { updateReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { goalView, loadContext, resolveTracking } from "@/lib/server/goals";
+import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/session";
 
 interface GoalBody {
   name?: string;

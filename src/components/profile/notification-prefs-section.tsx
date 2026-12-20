@@ -11,8 +11,8 @@
 
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
 import { useT } from "@/i18n/client";
+import { api } from "@/lib/api";
 import {
   NOTIFICATION_GROUPS,
   NOTIFICATION_SOURCES,

@@ -12,4 +12,5 @@ if (process.execArgv.some((arg) => arg === "--test-isolation=none")) {
 }
 // Node's parent runner must not publish a DB URL that its workers could inherit.
 // Standalone SQL contracts import the resolver with their own explicit disposable DSN.
-if (testFile && (!runner || process.env.NODE_TEST_CONTEXT !== undefined)) installTestEnvironment(root);
+if (testFile && (!runner || process.env.NODE_TEST_CONTEXT !== undefined))
+  installTestEnvironment(root);

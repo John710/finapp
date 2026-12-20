@@ -4,6 +4,10 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { errorBody } from "@/lib/i18n-server";
+import { getDebtWithAccess } from "@/lib/server/debt-payments";
+import { currencyDigits } from "@/lib/server/debt-schedule";
+import { generateLoanSchedule, type LoanScheduleRow } from "@/lib/server/loan-schedule";
 import {
   getUserLang,
   jsonError,
@@ -12,10 +16,6 @@ import {
   storageNow,
   toSnakeKeys,
 } from "@/lib/session";
-import { errorBody } from "@/lib/i18n-server";
-import { getDebtWithAccess } from "@/lib/server/debt-payments";
-import { currencyDigits } from "@/lib/server/debt-schedule";
-import { generateLoanSchedule, type LoanScheduleRow } from "@/lib/server/loan-schedule";
 
 type Params = { params: Promise<{ id: string }> };
 type TermsRow = typeof schema.loanTerms.$inferSelect;

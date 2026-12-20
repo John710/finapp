@@ -43,7 +43,9 @@ it("retries a failed lookup after the shorter TTL or a clock rollback", async ()
     now: () => now,
     fetch: async () => {
       calls++;
-      return calls === 1 ? new Response(null, { status: 503 }) : Response.json({ tag_name: "v1.2.3" });
+      return calls === 1
+        ? new Response(null, { status: 503 })
+        : Response.json({ tag_name: "v1.2.3" });
     },
   });
   assert.equal(await latest(), null);

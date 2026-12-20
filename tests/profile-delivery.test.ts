@@ -9,7 +9,12 @@ function fixture() {
     privateKey: "stored-private",
     subject: "mailto:fixture@example.test",
     targets: "stored-target",
-  } as { publicKey: string | null; privateKey: string | null; subject: string | null; targets: string | null };
+  } as {
+    publicKey: string | null;
+    privateKey: string | null;
+    subject: string | null;
+    targets: string | null;
+  };
   const saved = new Map<string, string>();
   const store = createDeliveryStore<string>({
     settings: async () => current,
@@ -18,11 +23,15 @@ function fixture() {
       current = { ...current, ...keys };
       saved.clear();
     },
-    putSubscription: async (id, sub) => { saved.set(sub.endpoint, id); },
+    putSubscription: async (id, sub) => {
+      saved.set(sub.endpoint, id);
+    },
     dropSubscription: async (id, endpoint) => {
       if (saved.get(endpoint) === id) saved.delete(endpoint);
     },
-    setTargets: async (_id, targets) => { current = { ...current, targets }; },
+    setTargets: async (_id, targets) => {
+      current = { ...current, targets };
+    },
     encrypt: (value) => "fixture:" + value,
     checkEndpoint: async () => {},
     locked: (_id, operation) => operation(),
@@ -36,10 +45,15 @@ function fixture() {
 it("reports only public delivery details and verifies subscription ownership", async () => {
   const { store } = fixture();
   const endpoint = "https://push.example.test/device";
-  await store.subscribe("one", "current-public", { endpoint, keys: { p256dh: "key", auth: "auth" } });
+  await store.subscribe("one", "current-public", {
+    endpoint,
+    keys: { p256dh: "key", auth: "auth" },
+  });
   assert.deepEqual(await store.state("one", endpoint), {
-    publicKey: "current-public", subjectEmail: "fixture@example.test",
-    shoutrrrConfigured: true, subscribed: true,
+    publicKey: "current-public",
+    subjectEmail: "fixture@example.test",
+    shoutrrrConfigured: true,
+    subscribed: true,
   });
   assert.equal((await store.state("two", endpoint)).subscribed, false);
   await store.unsubscribe("two", endpoint);
@@ -48,13 +62,28 @@ it("reports only public delivery details and verifies subscription ownership", a
 
 it("encrypts new keys and rejects a browser attempting to save an old subscription", async () => {
   const { store, current } = fixture();
-  await store.setVapid("one", { publicKey: "next-public", privateKey: "next-private", subject: "mailto:x@example.test" });
+  await store.setVapid("one", {
+    publicKey: "next-public",
+    privateKey: "next-private",
+    subject: "mailto:x@example.test",
+  });
   assert.equal(current().privateKey, "fixture:next-private");
-  await assert.rejects(() => store.subscribe("one", "current-public", {
-    endpoint: "https://push.example.test/device", keys: { p256dh: "key", auth: "auth" },
-  }), { status: 409 });
-  await store.saveShoutrrr("one", "telegram://fixture@telegram?chats=a,b, https://hooks.example.test/x");
-  assert.equal(current().targets, "fixture:telegram://fixture@telegram?chats=a,b\nhttps://hooks.example.test/x");
+  await assert.rejects(
+    () =>
+      store.subscribe("one", "current-public", {
+        endpoint: "https://push.example.test/device",
+        keys: { p256dh: "key", auth: "auth" },
+      }),
+    { status: 409 },
+  );
+  await store.saveShoutrrr(
+    "one",
+    "telegram://fixture@telegram?chats=a,b, https://hooks.example.test/x",
+  );
+  assert.equal(
+    current().targets,
+    "fixture:telegram://fixture@telegram?chats=a,b\nhttps://hooks.example.test/x",
+  );
   await store.saveShoutrrr("one", null);
   await assert.rejects(() => store.testShoutrrr("one"), { status: 503 });
 });

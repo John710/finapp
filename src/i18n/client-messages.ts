@@ -1,6 +1,7 @@
 "use client";
 /** Synchronous non-React callers use the same ICU formatter, catalogue fallback and cookie as the provider. */
 import { createTranslator } from "next-intl";
+import { localeCookieName } from "./catalogue-config";
 import {
   FALLBACK_LOCALE,
   type MessageTree,
@@ -8,7 +9,7 @@ import {
   supportedLocale,
   withFallback,
 } from "./core";
-import { localeCookieName } from "./catalogue-config";
+
 declare const require: {
   context: (
     path: string,

@@ -21,35 +21,49 @@ const owned = (userId: number, endpoint: string) =>
   and(eq(subscriptions.userId, userId), eq(subscriptions.endpoint, endpoint));
 
 async function settings(userId: number) {
-  const [row] = await db.select({
-    publicKey: users.vapidPublicKey,
-    privateKey: users.vapidPrivateKey,
-    subject: users.vapidSubject,
-    targets: users.shoutrrrUrl,
-  }).from(users).where(eq(users.id, userId)).limit(1);
+  const [row] = await db
+    .select({
+      publicKey: users.vapidPublicKey,
+      privateKey: users.vapidPrivateKey,
+      subject: users.vapidSubject,
+      targets: users.shoutrrrUrl,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
   return row;
 }
 
 export const deliveryStore = createDeliveryStore<number>({
   settings,
   async subscribed(userId, endpoint) {
-    const [row] = await db.select({ id: subscriptions.id })
-      .from(subscriptions).where(owned(userId, endpoint)).limit(1);
+    const [row] = await db
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(owned(userId, endpoint))
+      .limit(1);
     return Boolean(row);
   },
-  rotate: (userId, keys) => writeBatch([
-    db.update(users).set({
-      vapidPublicKey: keys.publicKey,
-      vapidPrivateKey: keys.privateKey,
-      vapidSubject: keys.subject,
-      updatedAt: new Date(),
-    }).where(eq(users.id, userId)),
-    db.delete(subscriptions).where(eq(subscriptions.userId, userId)),
-  ]),
+  rotate: (userId, keys) =>
+    writeBatch([
+      db
+        .update(users)
+        .set({
+          vapidPublicKey: keys.publicKey,
+          vapidPrivateKey: keys.privateKey,
+          vapidSubject: keys.subject,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId)),
+      db.delete(subscriptions).where(eq(subscriptions.userId, userId)),
+    ]),
   async putSubscription(userId, { endpoint, keys }) {
     const values = { p256Dh: keys.p256dh, auth: keys.auth };
-    const [existing] = await db.select({ userId: subscriptions.userId })
-      .from(subscriptions).where(eq(subscriptions.endpoint, endpoint)).limit(1);
+    const [existing] = await db
+      .select({ userId: subscriptions.userId })
+      .from(subscriptions)
+      .where(eq(subscriptions.endpoint, endpoint))
+      .limit(1);
     if (existing) {
       if (existing.userId !== userId) throw new ProfileError(409);
       await db.update(subscriptions).set(values).where(owned(userId, endpoint));
@@ -57,7 +71,9 @@ export const deliveryStore = createDeliveryStore<number>({
     }
 
     try {
-      await db.insert(subscriptions).values({ ...values, endpoint, userId, createdAt: storageNow() });
+      await db
+        .insert(subscriptions)
+        .values({ ...values, endpoint, userId, createdAt: storageNow() });
     } catch (error) {
       // A different owner can race the insert despite the per-owner rotation lock.
       if (isUniqueViolation(error)) throw new ProfileError(409);
@@ -68,7 +84,9 @@ export const deliveryStore = createDeliveryStore<number>({
     await db.delete(subscriptions).where(owned(userId, endpoint));
   },
   async setTargets(userId, targets) {
-    await db.update(users).set({ shoutrrrUrl: targets, updatedAt: new Date() })
+    await db
+      .update(users)
+      .set({ shoutrrrUrl: targets, updatedAt: new Date() })
       .where(eq(users.id, userId));
   },
   encrypt(value) {
@@ -90,12 +108,15 @@ export const deliveryStore = createDeliveryStore<number>({
   },
   async testPush(userId) {
     const lang = await getUserLang(userId);
-    return sendPushToAll(userId, JSON.stringify({
-      title: t("notifications.push_test", {}, lang),
-      body: t("notifications.push_test_body", {}, lang),
-      tag: "test",
-      data: { url: "/" },
-    }));
+    return sendPushToAll(
+      userId,
+      JSON.stringify({
+        title: t("notifications.push_test", {}, lang),
+        body: t("notifications.push_test_body", {}, lang),
+        tag: "test",
+        data: { url: "/" },
+      }),
+    );
   },
   async testTargets(targets, userId) {
     const lang = await getUserLang(userId);

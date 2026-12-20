@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { resolveUser } from "@/lib/session";
 import { PROFILES } from "@/lib/server/import";
+import { resolveUser } from "@/lib/session";
 
 /** GET /api/v1/import/profiles — the CSV bank profiles. */
 export async function GET(request: NextRequest) {

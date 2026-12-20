@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { resolveUser } from "@/lib/session";
 import { bestScore, normalizeQuery } from "@/lib/search";
 import { loadVisibleRules } from "@/lib/server/recurring-rules";
 import { visibleAccountIds } from "@/lib/server/visibility";
+import { resolveUser } from "@/lib/session";
 
 /**
  * GET /api/v1/search?q=<term> — one search over everything the ledger holds.

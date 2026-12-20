@@ -1,13 +1,14 @@
 "use client";
-import { NEW_PASSWORD_MIN, NEW_PASSWORD_MAX } from "@/lib/profile-contract";
-import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Suspense, useEffect, useState } from "react";
 import { AccountForm } from "@/components/auth/account-form";
-import { useOidcProvider, startOidc } from "@/components/auth/oidc-adapter";
-import { useToast } from "@/components/providers/toast-provider";
+import { startOidc, useOidcProvider } from "@/components/auth/oidc-adapter";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useToast } from "@/components/providers/toast-provider";
 import { api } from "@/lib/api";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
+
 function InviteForm() {
   const t = useTranslations("suiteAuth");
   const locale = useLocale();

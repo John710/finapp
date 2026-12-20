@@ -31,7 +31,12 @@ export function createShoutrrrDelivery(adapter: {
           const status = await adapter.postWebhook(
             target,
             adapter.webhookBody?.(title, message) ??
-              JSON.stringify({ title, text: title ? title + "\n" + message : message, message, priority: 5 }),
+              JSON.stringify({
+                title,
+                text: title ? title + "\n" + message : message,
+                message,
+                priority: 5,
+              }),
           );
           if (status < 200 || status >= 300) failed++;
           continue;

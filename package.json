@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "format": "biome check --write .",
     "check": "biome check .",
-    "test": "npm run typecheck && npm run check && npm run test:unit && npm run test:i18n",
+    "test:shared": "node scripts/check-suite.mjs",
+    "test": "npm run typecheck && npm run check && npm run test:unit && npm run test:shared && npm run test:i18n",
     "test:unit": "node scripts/test-unit.mjs",
     "test:i18n": "node scripts/check-messages.mjs",
     "db:generate": "drizzle-kit generate"

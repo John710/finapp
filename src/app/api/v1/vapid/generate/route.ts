@@ -9,7 +9,11 @@ export async function POST(request: NextRequest) {
   const resolved = await resolveUser(request);
   if (!resolved.user) return resolved.response;
   const body = (await request.json().catch(() => ({}))) as { subject?: string };
-  if (typeof body?.subject !== "string" || body.subject.length > 248 || !/^[^@\s]+@[^@\s]+$/.test(body.subject)) {
+  if (
+    typeof body?.subject !== "string" ||
+    body.subject.length > 248 ||
+    !/^[^@\s]+@[^@\s]+$/.test(body.subject)
+  ) {
     return jsonError("errors.invalid_request", await getUserLang(resolved.user.userId), 400);
   }
   const keys = generateVAPIDKeys();

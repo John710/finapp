@@ -1,6 +1,6 @@
 /** Shared locale-aware internal paths, preserving query/hash and avoiding duplicate prefixes. */
 import { defaultLocale, localePrefix, locales } from "./catalogue-config";
-import { supportedLocale, type Locale } from "./core";
+import { type Locale, supportedLocale } from "./core";
 export function localizedPath(locale: Locale, path: string): string {
   if (!path.startsWith("/") || path.startsWith("//")) return "/";
   const match = path.match(/^([^?#]*)(.*)$/);

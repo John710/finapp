@@ -8,14 +8,19 @@ type Connection = {
   rollback(): Promise<unknown>;
   release(destroy: boolean): void | Promise<void>;
 };
-type Driver = {
-  kind: "sync";
-  inTransaction(): boolean;
-  transaction(body: () => void): () => void;
-  execute(statement: WriteStatement): void;
-} | { kind: "async"; acquire(): Promise<Connection> };
+type Driver =
+  | {
+      kind: "sync";
+      inTransaction(): boolean;
+      transaction(body: () => void): () => void;
+      execute(statement: WriteStatement): void;
+    }
+  | { kind: "async"; acquire(): Promise<Connection> };
 export class WriteBatchError extends Error {
-  constructor(cause: unknown, readonly safeToRemoveFiles: boolean) {
+  constructor(
+    cause: unknown,
+    readonly safeToRemoveFiles: boolean,
+  ) {
     super("Atomic write batch failed", { cause });
     this.name = "WriteBatchError";
   }
@@ -23,8 +28,11 @@ export class WriteBatchError extends Error {
 export function createWriteBatch(driver: Driver) {
   return async function writeBatch(queries: readonly WriteQuery[]): Promise<void> {
     let statements: WriteStatement[];
-    try { statements = queries.map((query) => query.toSQL()); }
-    catch (error) { throw new WriteBatchError(error, true); }
+    try {
+      statements = queries.map((query) => query.toSQL());
+    } catch (error) {
+      throw new WriteBatchError(error, true);
+    }
     if (driver.kind === "sync") {
       if (driver.inTransaction()) throw new WriteBatchError(new Error("Nested write batch"), true);
       let committing = false;
@@ -51,9 +59,16 @@ export function createWriteBatch(driver: Driver) {
       phase = "done";
     } catch (error) {
       let rolledBack = false;
-      try { await connection?.rollback(); rolledBack = true; } catch { destroy = true; }
+      try {
+        await connection?.rollback();
+        rolledBack = true;
+      } catch {
+        destroy = true;
+      }
       // A COMMIT failure can mean the server committed before the connection failed.
       throw new WriteBatchError(error, phase === "begin" || (phase === "write" && rolledBack));
-    } finally { await connection?.release(destroy); }
+    } finally {
+      await connection?.release(destroy);
+    }
   };
 }

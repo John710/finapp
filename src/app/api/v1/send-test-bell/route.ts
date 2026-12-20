@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, resolveUser } from "@/lib/session";
 import { t } from "@/lib/i18n-server";
 import { createNotification } from "@/lib/server/notify";
+import { getUserLang, resolveUser } from "@/lib/session";
 
 /** POST /api/v1/send-test-bell — drops a test entry into the caller's bell. */
 export async function POST(request: NextRequest) {

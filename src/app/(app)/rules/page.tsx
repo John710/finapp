@@ -19,10 +19,10 @@ import { RuleFormModal } from "@/components/rules/rule-form-modal";
 import { type PackRule, type Rule, type RulePack, ruleSummary } from "@/components/rules/types";
 import { SkeletonRows } from "@/components/skeleton";
 import { Tooltip } from "@/components/tooltip";
-import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
+import { api } from "@/lib/api";
 import { useLookups } from "@/lib/use-lookups";
+import { cn } from "@/lib/utils";
 
 /** The priority of a rule as a small editable number; it commits on blur or Enter. */
 function PriorityInput({

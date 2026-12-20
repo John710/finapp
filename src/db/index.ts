@@ -1,4 +1,3 @@
-import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
@@ -8,6 +7,7 @@ import { drizzle as drizzleMysql } from "drizzle-orm/mysql2";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { createPool as createMysqlPool } from "mysql2/promise";
 import { Pool as PgPool } from "pg";
+import { createNativeWriteBatch } from "@/lib/db-batch-adapters";
 import { databaseUrl, dialect } from "./dialect.ts";
 import * as mysqlSchema from "./schema-mysql/index.ts";
 import * as pgSchema from "./schema-pg/index.ts";
@@ -25,7 +25,9 @@ function resolveDbFile(url: string): string {
 
 let dbImpl: unknown;
 let atomicWrites: ReturnType<typeof createNativeWriteBatch>;
+
 export { atomicWrites as writeBatch };
+
 if (dialect === "pg") {
   const pool = new PgPool({ connectionString: databaseUrl });
   dbImpl = drizzlePg(pool, { schema: pgSchema });

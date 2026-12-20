@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
 import { readdirSync } from "node:fs";
 import path from "node:path";
+import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { suiteSecurityHeaders } from "./src/lib/security-headers.mjs";
 

@@ -1,10 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
-import { authClient } from "@/lib/auth-client";
-import { NEW_PASSWORD_MIN, NEW_PASSWORD_MAX } from "@/lib/profile-contract";
 import { AuthFieldInput } from "@/components/auth/account-form";
-import { ProfileSection, ProfileFeedback, useProfileTask } from "./profile-ui";
+import { authClient } from "@/lib/auth-client";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
+import { ProfileFeedback, ProfileSection, useProfileTask } from "./profile-ui";
 export function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("suiteProfile");
   const task = useProfileTask();

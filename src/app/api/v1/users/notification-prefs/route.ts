@@ -3,13 +3,13 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 import {
   isNotificationType,
   type NotificationPrefs,
   parseNotificationPrefs,
   resolveNotificationPrefs,
 } from "@/lib/server/notify-types";
+import { getUserLang, jsonError, resolveUser } from "@/lib/session";
 
 /**
  * GET/PATCH /api/v1/users/notification-prefs — the caller's per-type

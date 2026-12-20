@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { getDebtWithAccess } from "@/lib/server/debt-payments";
 import {
@@ -10,6 +9,7 @@ import {
   splitSchedule,
 } from "@/lib/server/debt-schedule";
 import { installmentCounts, replaceSchedule, scheduleError } from "@/lib/server/debts";
+import { getUserLang, jsonError, parseIdParam, resolveUser } from "@/lib/session";
 
 interface InstallmentsBody {
   rows?: { due_date?: string; amount?: string }[];

@@ -1,9 +1,9 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/components/providers/confirm-provider";
 import { authClient } from "@/lib/auth-client";
 import type { ProfileCredentials } from "@/lib/profile-contract";
-import { useConfirm } from "@/components/providers/confirm-provider";
-import { ProfileSection, ProfileFeedback, useProfileTask, profileMutation } from "./profile-ui";
+import { ProfileFeedback, ProfileSection, profileMutation, useProfileTask } from "./profile-ui";
 export function LinkedAccountSection({
   credentials,
   profileHref,

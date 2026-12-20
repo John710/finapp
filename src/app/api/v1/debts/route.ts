@@ -5,12 +5,12 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
-import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { errorBody } from "@/lib/i18n-server";
 import { loadRates } from "@/lib/server/currency";
 import { convertForAccount, paidInDebtCurrency } from "@/lib/server/debt-payments";
 import { bookDebtCreation } from "@/lib/server/debts";
 import { accountForWrite, visibleAccountIds } from "@/lib/server/visibility";
+import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 
 /**
  * GET /api/v1/debts — visible debts (own + shared) with converted

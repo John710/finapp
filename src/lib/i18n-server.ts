@@ -1,4 +1,3 @@
-import { createTranslator } from "next-intl";
 /**
  * FinApp — server-side messages for API error bodies, read from the single
  * catalogue in src/locales (the web catalogue; the image copies it to
@@ -7,13 +6,14 @@ import { createTranslator } from "next-intl";
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { createTranslator } from "next-intl";
 import {
   FALLBACK_LOCALE,
+  type MessageTree,
   messageFallback,
   resolveLocale,
   supportedLocale,
   withFallback,
-  type MessageTree,
 } from "@/i18n/core";
 
 function localesDir(): string {

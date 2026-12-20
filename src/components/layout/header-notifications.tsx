@@ -3,8 +3,8 @@ import { useRouter } from "next/navigation";
 /** FinApp notification payload and API transport. Numeric identifiers stay numeric. */
 import { useCallback } from "react";
 import { NotificationBell, type NotificationFeed } from "@/components/layout/notification-bell";
-import { api } from "@/lib/api";
 import { useI18n } from "@/i18n/client";
+import { api } from "@/lib/api";
 import { shellLabels } from "@/lib/shell-types";
 
 interface Item {

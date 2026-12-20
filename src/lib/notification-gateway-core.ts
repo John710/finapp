@@ -4,7 +4,9 @@ import http from "node:http";
 import net from "node:net";
 import type { Duplex } from "node:stream";
 
-export async function createNotificationGateway(resolveAllowedAddress: (host: string) => Promise<string>) {
+export async function createNotificationGateway(
+  resolveAllowedAddress: (host: string) => Promise<string>,
+) {
   const token = randomBytes(32).toString("hex");
   const sockets = new Set<Duplex>();
   const server = http.createServer((_request, response) => response.writeHead(405).end());

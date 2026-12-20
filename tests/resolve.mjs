@@ -17,12 +17,20 @@ registerHooks({
     } else {
       return nextResolve(specifier, context);
     }
-    for (const candidate of [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, path.join(base, "index.ts")]) {
+    for (const candidate of [
+      base,
+      `${base}.ts`,
+      `${base}.tsx`,
+      `${base}.mjs`,
+      path.join(base, "index.ts"),
+    ]) {
       try {
         if (statSync(candidate).isFile()) {
           return {
             url: pathToFileURL(candidate).href,
-            importAttributes: candidate.endsWith(".json") ? { type: "json" } : context.importAttributes,
+            importAttributes: candidate.endsWith(".json")
+              ? { type: "json" }
+              : context.importAttributes,
             shortCircuit: true,
           };
         }
