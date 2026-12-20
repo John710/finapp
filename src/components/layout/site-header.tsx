@@ -47,7 +47,9 @@ export function SiteHeader({
           href={homeHref}
           className="group rounded-field flex min-w-0 items-center gap-2.5 px-1 py-1 font-serif text-lg leading-none font-semibold md:shrink-0"
         >
-          <span className="shrink-0 text-primary transition-transform group-hover:-rotate-6">{icon}</span>
+          <span className="shrink-0 text-primary transition-transform group-hover:-rotate-6">
+            {icon}
+          </span>
           <span className="truncate">{name}</span>
         </Link>
         {links.length > 0 && (
