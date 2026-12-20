@@ -522,7 +522,7 @@
     },
     {
       "id": "src/components/layout/site-header.tsx",
-      "sha256": "254c4fa2dcbe59201992088a347e322ac167f4004a2c4860909b4f71d790c521",
+      "sha256": "36d3b287ff9eb35bd3c1e1aa503c557c72ef8a3d15b4c70ac2c039b6368a80d3",
       "copies": {
         "homehub": "src/components/layout/site-header.tsx",
         "familee": "src/components/layout/site-header.tsx",
