@@ -341,7 +341,7 @@ npm install && npm run dev
 
 Одно приложение Next.js отдаёт и интерфейс, и route handlers `/api/v1`; отдельного бэкенда запускать не нужно. Требования: Node.js 24+. База данных необязательна — SQLite работает по умолчанию (`DATABASE_URL` не задан или `file:...`); для PostgreSQL/MySQL задайте `DATABASE_URL` вида `postgres://…` или `mysql://…`. Миграции применяются при старте контейнера скриптом `scripts/migrate.mjs` (автоматического отката нет).
 
-Проверки: `npm test` запускает проверку типов TypeScript, Biome и `scripts/check-locales.mjs`, который падает, если в `src/locales/en.json` и `ru.json` разойдутся ключи.
+`npm test` запускает проверку типов TypeScript, Biome, тесты, сверку общих исходников и `scripts/check-messages.mjs` для `messages/en.json` и `messages/ru.json`.
  
 ---
  
@@ -383,7 +383,7 @@ node scripts/migrate-secrets.mjs
 
 ### Проверка контракта БД
 
-Lease-блокировки, запись и чтение результата, ограничение ключей и классификация SQL-ошибок используют общее ядро suite. Адаптеры сохраняют схемы, ID и формат времени каждого приложения. SQLite-контракты входят в `npm test`. Реальные PostgreSQL/MySQL проверяются отдельно через `scripts/test-db-core.mjs` с явным `TEST_DB_URL` для временной БД с именем `suite_db_core_*`; непустая БД отклоняется. После применения миграций к отдельной временной БД `scripts/test-db-adapter.mjs` проверяет прикладной адаптер с `TEST_APP=homehub|familee|finapp`. Для PostgreSQL Familee нужен `TEST_PG_DRIVER=postgres-js`. Запускать через `node --import ./tests/loader.mjs`; production-БД использовать нельзя. MySQL readback сохраняет полное условие владения, но не является атомарным SQL RETURNING; захват состояния проверяется через affected rows.
+Lease-блокировки, запись и чтение результата, ограничение ключей и классификация SQL-ошибок используют общее ядро suite. Адаптеры сохраняют схемы, ID и формат времени каждого приложения. SQLite-контракты входят в `npm test`. Реальные PostgreSQL/MySQL проверяются отдельно через `scripts/test-db-core.mjs` с явным `TEST_DB_URL` для временной БД с именем `suite_db_core_*`; непустая БД отклоняется. После применения миграций к отдельной временной БД `scripts/test-db-adapter.mjs` проверяет прикладной адаптер с `TEST_APP=homehub|familee|finapp`. Для PostgreSQL Familee нужен `TEST_PG_DRIVER=postgres-js`. Запускать через `node --import ./tests/resolve.mjs --test`; production-БД использовать нельзя. MySQL readback сохраняет полное условие владения, но не является атомарным SQL RETURNING; захват состояния проверяется через affected rows.
 
 ## Общие элементы приложения
 
