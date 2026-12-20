@@ -60,7 +60,7 @@ export function AuthFieldInput({
     </label>
   );
 }
-export function AccountForm({
+export function AccountForm<Name extends string>({
   title,
   hint,
   fields,
@@ -72,9 +72,9 @@ export function AccountForm({
 }: {
   title: string;
   hint?: string;
-  fields: readonly AuthField[];
+  fields: readonly (AuthField & { name: Name })[];
   submitLabel: string;
-  onSubmit: (values: Record<string, string>) => Promise<void>;
+  onSubmit: (values: Record<Name, string>) => Promise<void>;
   oidc?: OidcAction;
   initialError?: string | null;
   children?: ReactNode;
@@ -99,17 +99,17 @@ export function AccountForm({
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<
-      string,
-      string
-    >;
+    const formData = new FormData(event.currentTarget);
     if (
       fields.some((field) => field.name === "passwordConfirm") &&
-      values.password !== values.passwordConfirm
+      formData.get("password") !== formData.get("passwordConfirm")
     ) {
       setError(t("passwordsDiffer"));
       return;
     }
+    const values = Object.fromEntries(
+      fields.map(({ name }) => [name, String(formData.get(name) ?? "")]),
+    ) as Record<Name, string>;
     void run(() => onSubmit(values));
   }
   return (

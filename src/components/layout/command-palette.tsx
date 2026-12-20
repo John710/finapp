@@ -365,7 +365,7 @@ export function CommandPaletteButton({ labels }: { labels: PaletteLabels }) {
 }
 
 export function paletteLabels(
-  t: (key: string, values?: Record<string, string | number>) => string,
+  t: (key: keyof PaletteLabels, values?: Record<string, string | number>) => string,
 ): PaletteLabels {
   return {
     title: t("title"),

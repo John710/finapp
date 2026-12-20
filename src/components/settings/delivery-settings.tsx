@@ -129,7 +129,7 @@ export function DeliverySettings() {
   const supportUnavailable = !ready;
   const shoutrrrTrimmed = shoutrrrUrl.trim();
   const selectedShoutrrr = SHOUTRRR_PROVIDERS.find((provider) => provider.key === shoutrrrProvider);
-  const shoutrrrPlaceholder = selectedShoutrrr?.placeholder ?? SHOUTRRR_PROVIDERS[0].placeholder;
+  const shoutrrrPlaceholder = selectedShoutrrr?.placeholder ?? SHOUTRRR_PROVIDERS[0]?.placeholder;
 
   function enablePush() {
     const worker = registration.current;

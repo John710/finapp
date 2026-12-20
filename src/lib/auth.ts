@@ -35,8 +35,8 @@ import { env, oidcEnabled, oidcProviderName } from "./env.ts";
 import type { InviteCreation } from "./invite-lease.ts";
 import { canCreateAccount } from "./oidc.ts";
 import { oidcDiscoveryUrl, oidcProfileName } from "./oidc-profile.ts";
-import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "./profile-contract.ts";
 import { hasPasswordCredential } from "./password-credential.ts";
+import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "./profile-contract.ts";
 import { proxyIpOptions } from "./proxy-ip.ts";
 import { inviteCreationGuard, reserveInvite, usableInvite } from "./server/invites.ts";
 
@@ -166,7 +166,8 @@ export function createAuth() {
         if (!session) return;
         const userId = Number(session.user.id);
         const account = schema.account;
-        const [target] = await db.select({ provider: account.providerId })
+        const [target] = await db
+          .select({ provider: account.providerId })
           .from(account)
           .where(and(eq(account.id, id), eq(account.userId, userId)))
           .limit(1);

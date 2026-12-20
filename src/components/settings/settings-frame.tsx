@@ -17,7 +17,7 @@ export function SettingsFrame({
   children,
 }: {
   delivery: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const t = useTranslations("suiteProfile");
   const shell = useTranslations("shell");

@@ -10,8 +10,8 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { API_BASE, api } from "@/lib/api";
 import { rememberLocale } from "@/i18n/remember-locale";
+import { API_BASE, api } from "@/lib/api";
 
 export interface AuthUser {
   id: number;

@@ -1,4 +1,3 @@
-import { visibleEmail } from "@/lib/profile-contract";
 /**
  * FinApp — identity resolution for route handlers: who the caller is, from
  * a personal API token or a better-auth session cookie (the former Fastify
@@ -11,6 +10,7 @@ import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { visibleEmail } from "@/lib/profile-contract";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 import { auth } from "./auth.ts";

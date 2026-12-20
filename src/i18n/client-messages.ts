@@ -43,7 +43,7 @@ export function translate(
   if (!translator) {
     translator = createTranslator({
       locale: chosen,
-      messages: withFallback(catalogues[FALLBACK_LOCALE], catalogues[chosen]),
+      messages: withFallback(catalogues[FALLBACK_LOCALE] ?? {}, catalogues[chosen] ?? {}),
       getMessageFallback: messageFallback,
     });
     translators.set(chosen, translator);

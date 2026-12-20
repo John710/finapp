@@ -18,7 +18,7 @@
         "finapp": ".github/workflows/docker.yml",
         "homebro": ".github/workflows/docker.yml"
       },
-      "sha256": "95c1512008a5a98a9efcfc8bd9fee42aa9c7fa6719ee729110983c9f66b21c81"
+      "sha256": "d1518f6e18db8460c66951384c30051315098790a80466748b17b6327870b3d0"
     },
     {
       "id": "file-secrets-loader-inline",
@@ -309,7 +309,7 @@
         "familee": "public/sw.js",
         "finapp": "public/sw.js"
       },
-      "sha256": "f738f29e1b88d7ad7f78023bbbf7b9ed57594247c4e8560e116c5b506cb1c2ec"
+      "sha256": "7f7d021b6af0eee3e3dd69995375c1342ed1b741df31d04f1b6aded90adec748"
     },
     {
       "id": "scripts/check-messages.mjs",
@@ -439,7 +439,7 @@
         "homehub": "src/components/auth/account-form.tsx",
         "familee": "src/components/auth/account-form.tsx"
       },
-      "sha256": "684cadde73d769124df75d5887c46112edb509b4e42e9f11140bd42292908a9a"
+      "sha256": "7818a3ed5c00810a5c52c6a5b4ab3a28041b126b9e78c403e5fa0745e0dd7956"
     },
     {
       "id": "src/components/auth/auth-shell.tsx",
@@ -473,7 +473,7 @@
         "homehub": "src/components/layout/command-palette.tsx",
         "familee": "src/components/layout/command-palette.tsx"
       },
-      "sha256": "aa17180c4e4b0832a2954be4769515a58801bbe3857ef9a9768d57a5c24449fd"
+      "sha256": "bdeff778bcc8d7d8310d4fd825117c4ba7ef1cc80141305a66c4a112bf2c9c8f"
     },
     {
       "id": "src/components/layout/help-dialog.tsx",
@@ -626,7 +626,7 @@
         "familee": "src/components/settings/delivery-settings.tsx",
         "finapp": "src/components/settings/delivery-settings.tsx"
       },
-      "sha256": "541f397b604fcd13dc6ee34583d4eb35052dc6981053d0bd6ccb14d7c9bada5b"
+      "sha256": "59102fdf42dbc7a4a587436a35b26c53b5b2f6847adb8d6a455f9fbe132f8b50"
     },
     {
       "id": "src/components/settings/settings-frame.tsx",
@@ -635,7 +635,7 @@
         "familee": "src/components/settings/settings-frame.tsx",
         "finapp": "src/components/settings/settings-frame.tsx"
       },
-      "sha256": "d4ad82ed77e5876c8f61c677988a7cab855bec51f241b573031e4f0926d9c3f5"
+      "sha256": "44ca5f1ab46cc09663d7e18c11c0375eaba0da308e7f0c2df04254712b18e864"
     },
     {
       "id": "src/components/theme-toggle.tsx",
@@ -680,7 +680,7 @@
         "homehub": "src/i18n/client-messages.ts",
         "familee": "src/i18n/client-messages.ts"
       },
-      "sha256": "da993bfce7162408c65c591726230e0fb5a64b07f706491fc02848daf7afd576"
+      "sha256": "b89ab219f18761651634c2d577eb179ffb2eaa9f23335d882f1c38eb03faef2e"
     },
     {
       "id": "src/i18n/client.ts",
@@ -689,7 +689,7 @@
         "homehub": "src/i18n/client.ts",
         "familee": "src/i18n/client.ts"
       },
-      "sha256": "0db1fc4b655125dfdb0f167b446c9c3005b7b499bc6363fd516bc70ff7aadbbb"
+      "sha256": "e9cc68bac96a05c70853e9e8536a60c3c33c9025b727e6f2ac20b982367ea06d"
     },
     {
       "id": "src/i18n/core.ts",
@@ -1056,7 +1056,7 @@
         "familee": "src/lib/server/http-fetch.ts",
         "finapp": "src/lib/server/http-fetch.ts"
       },
-      "sha256": "e881b30d4837b9f67d46bec409769b05148410bb23b863e10329da2fcfb3010b"
+      "sha256": "f8dee8cf89220129953b55a8bd6155c686ca9cf1da9fc3217694f003141940a4"
     },
     {
       "id": "src/lib/server/ssrf.ts",
@@ -1064,7 +1064,7 @@
         "familee": "src/lib/server/ssrf.ts",
         "finapp": "src/lib/server/ssrf.ts"
       },
-      "sha256": "9265d6c01e85ddd7fb3bbcca7a8f59f979df82b3f355b23b135c4a344507727c"
+      "sha256": "eb0a1895b50726b00bbf2084a36fb0fdba7cf68f6e5d0fd61ba2ee3a4ddce66c"
     },
     {
       "id": "src/lib/shell-types.ts",

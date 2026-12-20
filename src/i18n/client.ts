@@ -45,5 +45,5 @@ export function useI18n() {
   return { locale, t, setLocale };
 }
 export function useT(): Translator {
-  return useTranslations();
+  return useTranslations() as Translator;
 }

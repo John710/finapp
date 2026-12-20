@@ -13,7 +13,7 @@
  */
 import dns from "node:dns/promises";
 import net from "node:net";
-import { allowedHosts, env } from "../env.ts";
+import { allowedHosts, env } from "../env";
 
 export class SsrfError extends Error {
   constructor(message: string) {
@@ -29,7 +29,7 @@ function classifyIpv4(addr: string): IpClass {
   if (parts.length !== 4 || parts.some((p) => !Number.isInteger(p) || p < 0 || p > 255)) {
     return "reserved";
   }
-  const [a, b, c] = parts;
+  const [a, b, c] = parts as [number, number, number, number];
   if (a === 0 || a === 127) return "loopback";
   if (a === 169 && b === 254) return "linklocal"; // includes 169.254.169.254 (metadata)
   if (a === 10) return "private";

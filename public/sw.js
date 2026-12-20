@@ -23,7 +23,8 @@ async function openNotification(notification) {
   const href = notification.data?.url;
   if (typeof href === "string" && URL.canParse(href, root)) {
     const candidate = new URL(href, root);
-    if (candidate.origin === root.origin && !candidate.username && !candidate.password) target = candidate;
+    if (candidate.origin === root.origin && !candidate.username && !candidate.password)
+      target = candidate;
   }
   const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   const existing = windows.find((client) => client.url === target.href);

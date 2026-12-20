@@ -9,7 +9,7 @@
  */
 import dns from "node:dns";
 import { Agent, fetch } from "undici";
-import { assertAddressAllowed, assertUrlAllowed } from "./ssrf.ts";
+import { assertAddressAllowed, assertUrlAllowed } from "./ssrf";
 
 let dispatcher: Agent | undefined;
 
