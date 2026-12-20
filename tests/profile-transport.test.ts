@@ -1,10 +1,10 @@
 /** Shared profile response contracts. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { createProfileApi } from "../src/lib/profile-api.ts";
-import { createProfileAuthApi } from "../src/lib/profile-auth-api.ts";
-import { ProfileError } from "../src/lib/profile-contract.ts";
-import { createProfileKeyApi } from "../src/lib/profile-key-api.ts";
+import type { createProfileApi } from "@/lib/profile-api";
+import { createProfileAuthApi } from "@/lib/profile-auth-api";
+import { ProfileError } from "@/lib/profile-contract";
+import { createProfileKeyApi } from "@/lib/profile-key-api";
 
 function profile(): ReturnType<typeof createProfileApi> {
   const handlers = {

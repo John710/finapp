@@ -1281,7 +1281,7 @@
         "familee": "tests/profile-transport.test.ts",
         "finapp": "tests/profile-transport.test.ts"
       },
-      "sha256": "b41de8a2651a79e46d537c543dcbeb0888ee6993f7d72b43a776f9eef36846f6"
+      "sha256": "c4dd54e899ac59e9f4ca6453e04f3b60a0da0528476aa30447e97217f18b226a"
     },
     {
       "id": "tests/proxy-ip.test.ts",
@@ -1337,6 +1337,15 @@
         "finapp": "tests/runtime-env.test.mjs"
       },
       "sha256": "133b628f2bda5a0c20a5ec1ac5da9817730fea30cf4b77db4739e1e0688f874f"
+    },
+    {
+      "id": "tests/safe-next.test.ts",
+      "copies": {
+        "homehub": "tests/safe-next.test.ts",
+        "familee": "tests/safe-next.test.ts",
+        "finapp": "tests/safe-next.test.ts"
+      },
+      "sha256": "2989ece19fd041b5ce513645215bf620de26b310c8708eff0787c52fc309d956"
     },
     {
       "id": "tests/secrets-migration.test.ts",
