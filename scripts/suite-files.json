@@ -800,6 +800,14 @@
       "sha256": "e07216a5461ff3a5d79a4c3fc9372e9a4102193d7cf4f050af977803f6eed0db"
     },
     {
+      "id": "src/lib/chart-path.ts",
+      "copies": {
+        "homehub": "src/lib/chart-path.ts",
+        "finapp": "src/lib/chart-path.ts"
+      },
+      "sha256": "014c975838708e39e57ffbfb3f54cca4c3ede7b5357c83e8de7c834832474b12"
+    },
+    {
       "id": "src/lib/clipboard.ts",
       "copies": {
         "homehub": "src/lib/clipboard.ts",
