@@ -40,8 +40,7 @@ export interface LoanScheduleRow {
 
 export type LoanParseResult<T> = { ok: true; data: T } | { ok: false; error: string };
 export type LoanScheduleResult =
-  | { ok: true; rows: LoanScheduleRow[] }
-  | { ok: false; error: string };
+  { ok: true; rows: LoanScheduleRow[] } | { ok: false; error: string };
 
 const fail = <T>(error: string): LoanParseResult<T> => ({ ok: false, error });
 

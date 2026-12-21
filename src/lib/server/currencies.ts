@@ -51,8 +51,7 @@ function isCoinGeckoError(data: unknown): boolean {
 }
 
 type FetchResult =
-  | { ok: true; data: unknown; status: number }
-  | { ok: false; error: string | null };
+  { ok: true; data: unknown; status: number } | { ok: false; error: string | null };
 
 async function coingeckoFetch(
   path: string,
