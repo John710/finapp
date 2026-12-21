@@ -459,3 +459,42 @@ describe("new password policy", () => {
     assert.equal(response.status, 200);
   });
 });
+
+it("books an integration expense once and restores the balance when deleted", async () => {
+  const { POST: create } = await import("../src/app/api/v1/integrations/transactions/route.ts");
+  const { DELETE: remove } = await import("../src/app/api/v1/transactions/[id]/route.ts");
+  const [account] = await db
+    .insert(schema.accounts)
+    .values({
+      name: "Integration expense fixture",
+      type: "cash",
+      userId: tokenOwnerId,
+      balance: "100",
+    })
+    .returning();
+  const path = "/api/v1/integrations/transactions";
+  const headers = { origin, authorization: `Bearer ${token}` };
+  const response = await create(
+    request(path, headers, {
+      account_id: account.id,
+      type: "expense",
+      amount: 12.5,
+      date: "2026-03-01",
+    }),
+  );
+  assert.equal(response.status, 201);
+  const { transaction } = await response.json();
+  const readBalance = async () => {
+    const [row] = await db.select().from(schema.accounts).where(eq(schema.accounts.id, account.id));
+    return Number(row.balance);
+  };
+  assert.equal(await readBalance(), 87.5);
+  const removed = await remove(
+    request(`/api/v1/transactions/${transaction.id}`, headers, undefined, "DELETE"),
+    {
+      params: Promise.resolve({ id: String(transaction.id) }),
+    },
+  );
+  assert.equal(removed.status, 204);
+  assert.equal(await readBalance(), 100);
+});

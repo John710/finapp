@@ -499,8 +499,8 @@ export default function SettingsPage() {
                       value={item.role}
                       onChange={(event) => void changeRole(item, event.target.value)}
                     >
-                      <option value="user">user</option>
-                      <option value="admin">admin</option>
+                      <option value="user">{t("suiteProfile.roleUser")}</option>
+                      <option value="admin">{t("suiteProfile.roleAdmin")}</option>
                     </select>
 
                     {item.totp_enabled && (
@@ -569,8 +569,8 @@ export default function SettingsPage() {
                   value={newRole}
                   onChange={(event) => setNewRole(event.target.value)}
                 >
-                  <option value="user">user</option>
-                  <option value="admin">admin</option>
+                  <option value="user">{t("suiteProfile.roleUser")}</option>
+                  <option value="admin">{t("suiteProfile.roleAdmin")}</option>
                 </select>
               </label>
               <button type="submit" className="btn btn-primary" disabled={creatingUser}>
@@ -654,8 +654,8 @@ export default function SettingsPage() {
                 value={inviteRole}
                 onChange={(event) => setInviteRole(event.target.value)}
               >
-                <option value="user">user</option>
-                <option value="admin">admin</option>
+                <option value="user">{t("suiteProfile.roleUser")}</option>
+                <option value="admin">{t("suiteProfile.roleAdmin")}</option>
               </select>
             </label>
             <label className="flex flex-col gap-1 text-sm">
@@ -690,7 +690,12 @@ export default function SettingsPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-mono text-xs">{invite.code}</span>
                       <span className="block text-base-content/60 text-xs">
-                        {invite.role} · {invite.expires_at?.slice(0, 10) ?? "∞"}
+                        {t(
+                          invite.role === "admin"
+                            ? "suiteProfile.roleAdmin"
+                            : "suiteProfile.roleUser",
+                        )}{" "}
+                        · {invite.expires_at?.slice(0, 10) ?? "∞"}
                       </span>
                     </span>
                     <span

@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Book HomeHub transactions and update account balances through the shared transaction service.
+
 - Use the shared checker for the root message catalogues.
 
 - Share iCalendar text serialization across Familee and FinApp while retaining existing event IDs and schedules.
