@@ -6,28 +6,10 @@ import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
 import { errorBody } from "@/lib/i18n-server";
+import { budgetDateText, budgetPeriodBounds } from "@/lib/server/budget-period";
 import { convertAmountDecimal, loadRates } from "@/lib/server/currency";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 import { isUniqueViolation } from "@/lib/sql-errors";
-
-function dateText(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-function periodBounds(period: string): { start: string; end: string } {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (period === "week") {
-    const mondayOffset = (start.getDay() + 6) % 7;
-    start.setDate(start.getDate() - mondayOffset);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
-    return { start: dateText(start), end: dateText(end) };
-  }
-  const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
-  return { start: dateText(start), end: dateText(end) };
-}
 
 /**
  * GET /api/v1/budgets — budgets visible to the caller (own + shared) with
@@ -98,7 +80,7 @@ export async function GET(request: NextRequest) {
   // any of the budget's tags, inside the budget's current period window.
   const spentByBudget = new Map<number, Decimal>();
   for (const { budget } of budgetRows) {
-    const { start, end } = periodBounds(budget.period);
+    const { start, end } = budgetPeriodBounds(budget.period);
     const budgetTagIds = (tagsByBudget.get(budget.id) ?? []).map((t) => t.id);
     let taggedTxIds: number[] = [];
     if (budgetTagIds.length > 0) {
@@ -178,10 +160,6 @@ interface BudgetBody {
   is_active?: boolean;
 }
 
-function todayText(): string {
-  return dateText(new Date());
-}
-
 /** POST /api/v1/budgets — a category and/or tags are required as the target. */
 export async function POST(request: NextRequest) {
   const resolved = await resolveUser(request);
@@ -221,7 +199,7 @@ export async function POST(request: NextRequest) {
         amount: String(body.amount),
         currency: body.currency || "USD",
         period: body.period as string,
-        startDate: body.start_date || todayText(),
+        startDate: body.start_date || budgetDateText(new Date()),
         createdAt: storageNow(),
       },
       schema.budgets.id,

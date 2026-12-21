@@ -9,6 +9,7 @@ import { schema } from "@/db/schema";
 import * as mysqlSchema from "@/db/schema-mysql/index";
 import * as pgSchema from "@/db/schema-pg/index";
 import { errorBody, t } from "@/lib/i18n-server";
+import { budgetPeriodBounds } from "@/lib/server/budget-period";
 import { parseTransactionKindFields } from "@/lib/server/card-debt";
 import { notify } from "@/lib/server/notify";
 import { applyRulesToTransaction } from "@/lib/server/rule-service";
@@ -18,26 +19,6 @@ import { accountForWrite } from "@/lib/server/visibility";
 import { getUserLang, storageNow, toSnakeKeys } from "@/lib/session";
 
 type TxRow = typeof schema.transactions.$inferSelect;
-
-/** Local YYYY-MM-DD for a Date. */
-function dateText(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-function periodBounds(period: string): { start: string; end: string } {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (period === "week") {
-    const mondayOffset = (start.getDay() + 6) % 7;
-    start.setDate(start.getDate() - mondayOffset);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
-    return { start: dateText(start), end: dateText(end) };
-  }
-  const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
-  return { start: dateText(start), end: dateText(end) };
-}
 
 async function adjustBalance(accountId: number, ownerId: number, delta: string): Promise<void> {
   await db
@@ -408,7 +389,7 @@ async function checkBudgetNotifications(categoryId: number, ownerId: number): Pr
     .limit(1);
   const categoryName = categoryRows[0]?.name ?? "";
   for (const budget of budgets) {
-    const { start, end } = periodBounds(budget.period);
+    const { start, end } = budgetPeriodBounds(budget.period);
     const spending = await db
       .select({ amount: schema.transactions.amount })
       .from(schema.transactions)
