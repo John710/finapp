@@ -32,6 +32,7 @@
 
 ## Features
 
+- See balance history, cash flow, accounts, upcoming payments, budgets and savings goals on one dashboard.
 - Track accounts, transactions, transfers and balances in multiple currencies.
 - Plan budgets, recurring payments, savings goals and debts.
 - Import statements, export data and share selected accounts with family members.

@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- Redesign the dashboard around balance history and cash flow, with account, budget, savings goal, upcoming payment and recent activity widgets.
+- Count the full calendar month for budget progress and budget notifications.
+
 - Prevent vertical clipping of brand names and show hover tooltips only after positioning them.
 
 ## [1.6.1] - 2026-12-21
