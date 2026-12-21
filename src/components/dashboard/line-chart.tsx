@@ -10,10 +10,27 @@ type Point = { x: number; y: number };
 
 interface Series {
   key: string;
-  points: Point[];
+  points: Array<Point | null>;
   stroke: string;
-  fill: string;
+  fill?: string;
   dot: string;
+}
+
+function segmentsFor(points: Series["points"]) {
+  const segments: Point[][] = [];
+  let active: Point[] | undefined;
+  for (const point of points) {
+    if (!point) {
+      active = undefined;
+    } else {
+      if (!active) {
+        active = [];
+        segments.push(active);
+      }
+      active.push(point);
+    }
+  }
+  return segments;
 }
 
 export function DashboardLineChart({
@@ -23,6 +40,9 @@ export function DashboardLineChart({
   onSelect,
   className,
   areaBaseline = plotHeight,
+  bands = [],
+  keyboardNavigation = false,
+  showBaseline = false,
 }: {
   series: Series[];
   labels: string[];
@@ -30,9 +50,23 @@ export function DashboardLineChart({
   onSelect: (index: number) => void;
   className?: string;
   areaBaseline?: number;
+  bands?: string[];
+  keyboardNavigation?: boolean;
+  showBaseline?: boolean;
 }) {
-  const active = series[0]?.points[activeIndex];
-  const lines = series.map((line) => ({ ...line, path: smoothChartPath(line.points) }));
+  const activeX =
+    activeIndex >= 0 ? (activeIndex / Math.max(1, labels.length - 1)) * plotWidth : null;
+  const lines = series.map((line) => {
+    const segments = segmentsFor(line.points);
+    const paths = segments.map(smoothChartPath);
+    return {
+      ...line,
+      path: paths.join(" "),
+      area: segments
+        .map((segment, index) => chartArea(paths[index], segment, areaBaseline))
+        .join(" "),
+    };
+  });
   return (
     <div className={cn("relative", className)}>
       <svg
@@ -47,17 +81,26 @@ export function DashboardLineChart({
           strokeDasharray="3 5"
           vectorEffect="non-scaling-stroke"
         />
-        {lines.map((line) => (
-          <path
-            key={line.key}
-            d={chartArea(line.path, line.points, areaBaseline)}
-            className={line.fill}
-          />
-        ))}
-        {active && (
+        {showBaseline && (
           <line
-            x1={active.x}
-            x2={active.x}
+            x1={0}
+            x2={plotWidth}
+            y1={areaBaseline}
+            y2={areaBaseline}
+            className="stroke-base-content/25"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+        {bands.map((band) => (
+          <polygon key={band} points={band} className="fill-info/14" />
+        ))}
+        {lines.map(
+          (line) => line.fill && <path key={line.key} d={line.area} className={line.fill} />,
+        )}
+        {activeX !== null && (
+          <line
+            x1={activeX}
+            x2={activeX}
             y1={0}
             y2={plotHeight}
             className="stroke-base-content/35"
@@ -108,6 +151,22 @@ export function DashboardLineChart({
               // Half-width end targets align the hit zones with the plotted months.
               labels.length > 1 && index > 0 && index < labels.length - 1 && "grow-2",
             )}
+            tabIndex={keyboardNavigation && index !== activeIndex ? -1 : undefined}
+            onKeyDown={(event) => {
+              if (!keyboardNavigation) return;
+              const offset = {
+                ArrowLeft: -1,
+                ArrowRight: 1,
+                Home: -index,
+                End: labels.length - index - 1,
+              };
+              const step = offset[event.key as keyof typeof offset];
+              if (step === undefined) return;
+              event.preventDefault();
+              const next = Math.max(0, Math.min(labels.length - 1, index + step));
+              const button = event.currentTarget.parentElement?.children[next];
+              if (button instanceof HTMLButtonElement) button.focus();
+            }}
             onFocus={() => onSelect(index)}
             onPointerEnter={() => onSelect(index)}
             onClick={() => onSelect(index)}

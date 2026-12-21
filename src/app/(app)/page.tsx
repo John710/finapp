@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { DashboardLineChart, plotHeight, plotWidth } from "@/components/dashboard/line-chart";
+import { MonthComparison, type MonthComparisonData } from "@/components/dashboard/month-comparison";
 import { useAuth } from "@/components/providers/auth-provider";
 import { BreakdownBars, monthLabel } from "@/components/reports/charts";
 import { SkeletonBlock, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
@@ -177,9 +178,21 @@ function RequestError({ error, retry }: { error: string; retry: () => void }) {
   );
 }
 
+function BalanceComparison({ currency, range }: { currency: string; range: number }) {
+  const { result, retry } = useDashboardRequest<MonthComparisonData>(
+    `/reports/balance-comparison?base_currency=${encodeURIComponent(currency)}&months=${range}`,
+  );
+  if (!result) return <SkeletonBlock className="mt-4 h-40" />;
+  if ("error" in result) return <RequestError error={result.error} retry={retry} />;
+  return <MonthComparison key={result.data.month} data={result.data} />;
+}
+
 function Balance({ data }: { data: DashboardData }) {
   const { t, locale } = useI18n();
   const [range, setRange] = useState(6);
+  const [comparisonRange, setComparisonRange] = useState(5);
+  const [mode, setMode] = useState<"history" | "comparison">("history");
+  const isComparison = mode === "comparison";
   const history = data.net_worth.slice(-range);
   const [selected, setSelected] = useState<string>();
   const selectedIndex = history.findIndex((point) => point.month === selected);
@@ -192,7 +205,8 @@ function Balance({ data }: { data: DashboardData }) {
   );
   const points = (segments[0] ?? []).map(({ x, y }) => ({ x, y: y + 12 }));
   const money = (amount: Money) => formatMoney(amount, data.base_currency, locale);
-  const selectableRanges = [3, 6, 12];
+  const selectableRanges = isComparison ? [3, 5, 12] : [3, 6, 12];
+  const activeRange = isComparison ? comparisonRange : range;
 
   return (
     <section className="min-w-0 overflow-hidden rounded-box border border-primary/30 bg-linear-to-br from-primary/14 via-base-100 to-base-100 p-4 sm:p-6">
@@ -206,19 +220,21 @@ function Balance({ data }: { data: DashboardData }) {
             {money(data.total_balance)}
           </p>
         </div>
-        {history.length > 1 && (
+        {(isComparison || history.length > 1) && (
           <fieldset className="join">
-            <legend className="sr-only">{t("dashboard.balance_period")}</legend>
+            <legend className="sr-only">
+              {t(isComparison ? "dashboard.comparison_period" : "dashboard.balance_period")}
+            </legend>
             {selectableRanges.map((length) => (
               <button
                 type="button"
                 key={length}
-                aria-pressed={range === length}
+                aria-pressed={activeRange === length}
                 className={cn(
                   "btn join-item btn-sm",
-                  range === length ? "btn-primary" : "btn-ghost",
+                  activeRange === length ? "btn-primary" : "btn-ghost",
                 )}
-                onClick={() => setRange(length)}
+                onClick={() => (isComparison ? setComparisonRange(length) : setRange(length))}
               >
                 {t("dashboard.short_months", { count: length })}
               </button>
@@ -226,38 +242,56 @@ function Balance({ data }: { data: DashboardData }) {
           </fieldset>
         )}
       </div>
-      {history.length > 1 && (
-        <div className="mt-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
-            <span className="text-base-content/65">{t("dashboard.net_worth")}</span>
-            {active && (
-              <span className="tabular-nums">
-                {monthLabel(active.month, locale)} · {money(active.balance)}
-              </span>
-            )}
+      <fieldset className="mt-4 flex flex-wrap gap-1">
+        <legend className="sr-only">{t("dashboard.balance_mode")}</legend>
+        {(["history", "comparison"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={mode === option}
+            className={cn("btn btn-sm", mode === option ? "btn-soft btn-primary" : "btn-ghost")}
+            onClick={() => setMode(option)}
+          >
+            {t(option === "history" ? "dashboard.balance_history" : "dashboard.compare_months")}
+          </button>
+        ))}
+      </fieldset>
+      {isComparison ? (
+        <BalanceComparison currency={data.base_currency} range={comparisonRange} />
+      ) : (
+        history.length > 1 && (
+          <div className="mt-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+              <span className="text-base-content/65">{t("dashboard.net_worth")}</span>
+              {active && (
+                <span className="tabular-nums">
+                  {monthLabel(active.month, locale)} · {money(active.balance)}
+                </span>
+              )}
+            </div>
+            <DashboardLineChart
+              className="mt-2 h-28"
+              series={[
+                {
+                  key: "balance",
+                  points,
+                  stroke: "stroke-primary",
+                  fill: "fill-primary/12",
+                  dot: "bg-primary",
+                },
+              ]}
+              labels={history.map(
+                (point) => `${monthLabel(point.month, locale)} · ${money(point.balance)}`,
+              )}
+              activeIndex={activeIndex}
+              onSelect={(index) => setSelected(history[index]?.month)}
+            />
+            <div className="mt-1 flex justify-between text-base-content/65 text-xs">
+              {history[0] && <span>{monthLabel(history[0].month, locale)}</span>}
+              {history.at(-1) && <span>{monthLabel(history.at(-1)?.month ?? "", locale)}</span>}
+            </div>
           </div>
-          <DashboardLineChart
-            className="mt-2 h-28"
-            series={[
-              {
-                key: "balance",
-                points,
-                stroke: "stroke-primary",
-                fill: "fill-primary/12",
-                dot: "bg-primary",
-              },
-            ]}
-            labels={history.map(
-              (point) => `${monthLabel(point.month, locale)} · ${money(point.balance)}`,
-            )}
-            activeIndex={activeIndex}
-            onSelect={(index) => setSelected(history[index]?.month)}
-          />
-          <div className="mt-1 flex justify-between text-base-content/65 text-xs">
-            {history[0] && <span>{monthLabel(history[0].month, locale)}</span>}
-            {history.at(-1) && <span>{monthLabel(history.at(-1)?.month ?? "", locale)}</span>}
-          </div>
-        </div>
+        )
       )}
     </section>
   );
