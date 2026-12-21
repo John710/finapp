@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-21
+
 - Book HomeHub transactions and update account balances through the shared transaction service.
 
 - Use the shared checker for the root message catalogues.
