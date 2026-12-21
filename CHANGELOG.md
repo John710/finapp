@@ -1,11 +1,16 @@
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-22
+
 - Use the shared HomeHub chart helpers for smooth balance and cash flow charts. Compare daily cumulative balance changes with the median and middle 50% of previous months.
 
 - Redesign the dashboard around balance history and cash flow, with account, budget, savings goal, upcoming payment and recent activity widgets.
 - Count the full calendar month for budget progress and budget notifications.
 
 - Prevent vertical clipping of brand names and show hover tooltips only after positioning them.
+
+- Update shared frontend, tooling and notification dependencies and align the GitHub Actions workflow.
+- Refresh the dashboard screenshot.
 
 ## [1.6.1] - 2026-12-21
 
