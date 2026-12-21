@@ -20,6 +20,7 @@ import { SkeletonBlock, SkeletonHeader, SkeletonRows } from "@/components/skelet
 import { type Locale, useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import type { ProjectedOccurrence } from "@/lib/server/recurring-schedule";
 import { cn } from "@/lib/utils";
 
 type Money = number | string;
@@ -34,9 +35,8 @@ interface Account {
 }
 
 interface Activity {
-  id: string | number;
   date: string;
-  amount: Money;
+  amount?: Money;
   type?: string;
 }
 
@@ -48,6 +48,7 @@ interface DashboardData {
   accounts: Account[];
   recent_transactions: Array<
     Activity & {
+      id: number;
       note?: string | null;
       account_name?: string | null;
       account_currency?: string | null;
@@ -58,16 +59,16 @@ interface DashboardData {
     monthly_commitments: number;
     active_count: number;
     window: { from: string; to: string };
-    upcoming: Array<Activity & { name?: string; currency?: string }>;
+    upcoming: ProjectedOccurrence[];
   };
   debts_summary: { owed: number; lent: number; count: number };
   base_currency: string;
 }
 
 interface CategoryRow {
-  category_id: number | null;
-  category_name: string | null;
-  category_color: string | null;
+  id: number | null;
+  name: string | null;
+  color: string;
   type: string;
   total: number;
   percentage: number;
@@ -353,9 +354,9 @@ function Categories({ day, currency }: { day: string; currency: string }) {
           .filter((row) => row.type === "expense" && Number(row.total) > 0)
           .slice(0, 5)
           .map((row) => ({
-            key: String(row.category_id ?? "none"),
-            label: row.category_name ?? t("transactions.no_category"),
-            color: row.category_color,
+            key: String(row.id ?? "none"),
+            label: row.name ?? t("transactions.no_category"),
+            color: row.color,
             value: Number(row.total),
             share: row.percentage,
           }))
@@ -493,6 +494,7 @@ function ActivityRow({
 }
 
 function activityAmount(item: Activity, currency: string | null | undefined, locale: Locale) {
+  if (item.amount === undefined) return "—";
   const value = Number(item.amount);
   const absolute = currency
     ? formatMoney(Math.abs(value), currency, locale)
@@ -640,7 +642,11 @@ export default function DashboardPage() {
               <ul className={rowsClass}>
                 {data.recurring.upcoming.slice(0, 4).map((item) => (
                   <ActivityRow
-                    key={item.id}
+                    key={
+                      item.kind === "debt_installment"
+                        ? `installment:${item.installment_id}`
+                        : `rule:${item.rule_id}:${item.date}`
+                    }
                     title={item.name || t("dashboard.upcoming_occurrences")}
                     detail={formatDate(item.date, locale)}
                     amount={activityAmount(item, item.currency, locale)}
