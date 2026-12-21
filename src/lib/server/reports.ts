@@ -31,6 +31,8 @@ export interface FlowFilters {
   mode: "parentOnly" | "category";
   /** Only rows booked by a recurring rule (the recurring-plan actual). */
   recurringOnly?: boolean;
+  /** Only operations that have been booked to the balance. */
+  postedOnly?: boolean;
 }
 
 /** Transaction rows over the visible accounts, classified into flow types. */
@@ -47,6 +49,7 @@ export async function loadFlowRows(visible: number[], filters: FlowFilters): Pro
   if (filters.accountId) conditions.push(eq(schema.transactions.accountId, filters.accountId));
   if (filters.type) conditions.push(eq(schema.transactions.type, filters.type));
   if (filters.recurringOnly) conditions.push(isNotNull(schema.transactions.recurringRuleId));
+  if (filters.postedOnly) conditions.push(eq(schema.transactions.postingStatus, "posted"));
 
   const rows = await db
     .select({
