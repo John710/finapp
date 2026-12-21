@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Prevent vertical clipping of brand names and show hover tooltips only after positioning them.
+
 ## [1.6.1] - 2026-12-21
 
 - Book HomeHub transactions and update account balances through the shared transaction service.

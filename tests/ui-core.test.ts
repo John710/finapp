@@ -241,6 +241,36 @@ describe("shared suite modal behavior", () => {
     assert.equal(document.querySelector('[role="tooltip"]'), null);
   });
 
+  it("measures a new tooltip while it is hidden and replaces the previous one", async () => {
+    await mount(
+      h(
+        "div",
+        null,
+        h(Tooltip, { label: "First tip", children: button("First", { id: "first-tip" }) }),
+        h(Tooltip, { label: "Second tip", children: button("Second", { id: "second-tip" }) }),
+      ),
+    );
+    for (const [id, left, label] of [
+      ["first-tip", 180, "First tip"],
+      ["second-tip", 400, "Second tip"],
+    ] as const) {
+      const control = document.getElementById(id);
+      assert.ok(control?.parentElement);
+      control.parentElement.getBoundingClientRect = () => {
+        const bubble = document.querySelector<HTMLElement>('[role="tooltip"]');
+        assert.equal(bubble?.style.visibility, "hidden");
+        return new window.DOMRect(left, 100, 40, 24);
+      };
+      await act(async () => control.focus());
+      const tips = document.querySelectorAll<HTMLElement>('[role="tooltip"]');
+      assert.equal(tips.length, 1);
+      assert.equal(tips[0].textContent, label);
+      assert.equal(tips[0].style.visibility, "");
+      assert.ok(Number.parseFloat(tips[0].style.left) >= left);
+      assert.ok(Number.parseFloat(tips[0].style.top) > 0);
+    }
+  });
+
   it("gives a dropdown inside a simultaneously nested dialog the first Escape", async () => {
     let inner = 0;
     let outer = 0;

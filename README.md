@@ -423,7 +423,7 @@ Set `TEST_APP` to the project name (`homehub`, `familee` or `finapp`); Familee's
 
 ## Shared application controls
 
-The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts.
+The suite header, desktop/mobile navigation, account menu, language and theme controls, help dialog, notification feed, and footer share one implementation across HomeHub, Familee and FinApp. Help lists the implemented Ctrl/Cmd+K, ?, and Escape shortcuts. Notification failures remain visible and can be retried; failed read requests keep unread counts intact. Shared React/DOM contracts cover these controls alongside the modal contracts. The brand line allows room for descenders, and hover tooltips are shown after their viewport position is calculated.
 
 
 Domain tests use Node strict assertions directly; the historical expect/matchObject compatibility shim has been removed. The shared test helper only applies SQLite migrations. This conversion reuses the already prepared suite-final changes instead of keeping a second assertion implementation.

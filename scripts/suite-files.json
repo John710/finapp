@@ -522,7 +522,7 @@
     },
     {
       "id": "src/components/layout/site-header.tsx",
-      "sha256": "7bbf5fe66c12102f315c0d6809cd082f3a5030f3876b362ccc3ee921a3d80e0f",
+      "sha256": "68f2f3109bd16a398ad501b6ac928f23be1d5cf30a4750f0f2491208a0d6890c",
       "copies": {
         "homehub": "src/components/layout/site-header.tsx",
         "familee": "src/components/layout/site-header.tsx",
@@ -657,7 +657,7 @@
     },
     {
       "id": "src/components/tooltip.tsx",
-      "sha256": "1f526c2771f5a0540f05fea1e1d7eb5e1fa0388e01220cde7a8e554cad4c962d",
+      "sha256": "ab5781a0c9b92f6c1b5fb9bb32a01f20d49bd8444ebd0b1550ca40ce6387993e",
       "copies": {
         "homehub": "src/components/tooltip.tsx",
         "familee": "src/components/tooltip.tsx",
@@ -1402,7 +1402,7 @@
     },
     {
       "id": "tests/ui-core.test.ts",
-      "sha256": "c0e73d60ff24d06311cb786091301629b688793ee3844377566d64abda696fd2",
+      "sha256": "d53210c6b4b40d8427e76a4b13c0bce1f8715edeb183d5b7ffb1199e36c17da5",
       "copies": {
         "homehub": "tests/ui-core.test.ts",
         "familee": "tests/ui-core.test.ts",
