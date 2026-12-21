@@ -1402,7 +1402,7 @@
     },
     {
       "id": "tests/ui-core.test.ts",
-      "sha256": "d53210c6b4b40d8427e76a4b13c0bce1f8715edeb183d5b7ffb1199e36c17da5",
+      "sha256": "e004fec8799576be2a34734dd0447cb5cf0cec724bbf588393022bb03e9dec08",
       "copies": {
         "homehub": "tests/ui-core.test.ts",
         "familee": "tests/ui-core.test.ts",

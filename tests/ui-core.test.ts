@@ -264,10 +264,12 @@ describe("shared suite modal behavior", () => {
       await act(async () => control.focus());
       const tips = document.querySelectorAll<HTMLElement>('[role="tooltip"]');
       assert.equal(tips.length, 1);
-      assert.equal(tips[0].textContent, label);
-      assert.equal(tips[0].style.visibility, "");
-      assert.ok(Number.parseFloat(tips[0].style.left) >= left);
-      assert.ok(Number.parseFloat(tips[0].style.top) > 0);
+      const tip = tips[0];
+      assert.ok(tip);
+      assert.equal(tip.textContent, label);
+      assert.equal(tip.style.visibility, "");
+      assert.ok(Number.parseFloat(tip.style.left) >= left);
+      assert.ok(Number.parseFloat(tip.style.top) > 0);
     }
   });
 
