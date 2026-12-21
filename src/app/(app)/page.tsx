@@ -14,11 +14,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
+import { DashboardLineChart, plotHeight, plotWidth } from "@/components/dashboard/line-chart";
 import { useAuth } from "@/components/providers/auth-provider";
-import { BreakdownBars, monthLabel, TrendChart } from "@/components/reports/charts";
+import { BreakdownBars, monthLabel } from "@/components/reports/charts";
 import { SkeletonBlock, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
 import { type Locale, useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
+import { projectChartSeries } from "@/lib/chart-path";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import type { ProjectedOccurrence } from "@/lib/server/recurring-schedule";
 import { cn } from "@/lib/utils";
@@ -180,16 +182,15 @@ function Balance({ data }: { data: DashboardData }) {
   const [range, setRange] = useState(6);
   const history = data.net_worth.slice(-range);
   const [selected, setSelected] = useState<string>();
-  const active = history.find((point) => point.month === selected) ?? history.at(-1);
-  const values = history.map((point) => point.balance);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const points = history.map((point, index) => ({
-    ...point,
-    x: (index / Math.max(1, history.length - 1)) * 600,
-    y: max === min ? 64 : 109 - ((point.balance - min) / (max - min)) * 94,
-  }));
-  const trace = points.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+  const selectedIndex = history.findIndex((point) => point.month === selected);
+  const activeIndex = selectedIndex < 0 ? history.length - 1 : selectedIndex;
+  const active = history[activeIndex];
+  const { segments } = projectChartSeries(
+    history.map((point) => point.balance),
+    plotWidth,
+    plotHeight - 24,
+  );
+  const points = (segments[0] ?? []).map(({ x, y }) => ({ x, y: y + 12 }));
   const money = (amount: Money) => formatMoney(amount, data.base_currency, locale);
   const selectableRanges = [3, 6, 12];
 
@@ -235,45 +236,23 @@ function Balance({ data }: { data: DashboardData }) {
               </span>
             )}
           </div>
-          <div className="relative mt-2">
-            <svg
-              viewBox="0 0 600 120"
-              preserveAspectRatio="none"
-              className="h-28 w-full"
-              aria-hidden
-            >
-              <path
-                className="stroke-base-content/15"
-                d="M0,30 H600 M0,60 H600 M0,90 H600"
-                strokeDasharray="4 5"
-              />
-              <polygon className="fill-primary/12" points={`0,120 ${trace} 600,120`} />
-              <polyline
-                className="stroke-primary"
-                points={trace}
-                fill="none"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <div className="absolute inset-0 flex">
-              {points.map((point) => (
-                <button
-                  type="button"
-                  key={point.month}
-                  className={cn(
-                    "min-w-0 flex-1 border-primary/45 border-b-2 outline-offset-2 focus-visible:outline focus-visible:outline-primary",
-                    point.month !== active?.month && "border-transparent",
-                  )}
-                  aria-label={`${monthLabel(point.month, locale)} · ${money(point.balance)}`}
-                  aria-pressed={point.month === active?.month}
-                  onFocus={() => setSelected(point.month)}
-                  onPointerEnter={() => setSelected(point.month)}
-                  onClick={() => setSelected(point.month)}
-                />
-              ))}
-            </div>
-          </div>
+          <DashboardLineChart
+            className="mt-2 h-28"
+            series={[
+              {
+                key: "balance",
+                points,
+                stroke: "stroke-primary",
+                fill: "fill-primary/12",
+                dot: "bg-primary",
+              },
+            ]}
+            labels={history.map(
+              (point) => `${monthLabel(point.month, locale)} · ${money(point.balance)}`,
+            )}
+            activeIndex={activeIndex}
+            onSelect={(index) => setSelected(history[index]?.month)}
+          />
           <div className="mt-1 flex justify-between text-base-content/65 text-xs">
             {history[0] && <span>{monthLabel(history[0].month, locale)}</span>}
             {history.at(-1) && <span>{monthLabel(history.at(-1)?.month ?? "", locale)}</span>}
@@ -281,6 +260,98 @@ function Balance({ data }: { data: DashboardData }) {
         </div>
       )}
     </section>
+  );
+}
+
+function CashFlow({ data }: { data: DashboardData }) {
+  const { t, locale } = useI18n();
+  const [selected, setSelected] = useState<string>();
+  if (data.trend.length === 0) return <Empty>{t("dashboard.no_chart_data")}</Empty>;
+
+  // The trend and balance use the same server month. A month without flows is zero.
+  const byMonth = new Map(data.trend.map((entry) => [entry.month, entry]));
+  const months = data.net_worth.slice(-6).map(({ month }) => ({
+    month,
+    income: byMonth.get(month)?.income ?? 0,
+    expense: byMonth.get(month)?.expense ?? 0,
+  }));
+  const selectedIndex = months.findIndex((entry) => entry.month === selected);
+  const activeIndex = selectedIndex < 0 ? months.length - 1 : selectedIndex;
+  const active = months[activeIndex];
+  if (!active) return <Empty>{t("dashboard.no_chart_data")}</Empty>;
+
+  const values = months.flatMap(({ income, expense }) => [income, expense]);
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const incomeLabel = t("dashboard.month_income");
+  const expenseLabel = t("dashboard.month_expense");
+  const money = (amount: number) => formatMoney(amount, data.base_currency, locale);
+  const y = (value: number) =>
+    plotHeight - 8 - ((value - low) / (high - low || 1)) * (plotHeight - 20);
+  const project = (key: "income" | "expense") =>
+    months.map((entry, index) => ({
+      x: (index / Math.max(1, months.length - 1)) * plotWidth,
+      y: y(entry[key]),
+    }));
+
+  return (
+    <div>
+      <dl className="mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+        <div className="flex items-baseline gap-x-2">
+          <dt className="flex items-center gap-1.5 text-base-content/70">
+            <span className="size-2 rounded-full bg-success" aria-hidden />
+            {incomeLabel}
+          </dt>
+          <dd className="font-medium tabular-nums">{money(active.income)}</dd>
+        </div>
+        <div className="flex items-baseline gap-x-2">
+          <dt className="flex items-center gap-1.5 text-base-content/70">
+            <span className="size-2 rounded-full bg-error" aria-hidden />
+            {expenseLabel}
+          </dt>
+          <dd className="font-medium tabular-nums">{money(active.expense)}</dd>
+        </div>
+        <div className="ms-auto text-base-content/65 text-xs">
+          {monthLabel(active.month, locale)}
+        </div>
+      </dl>
+      <DashboardLineChart
+        className="h-36 md:h-44"
+        areaBaseline={y(0)}
+        series={[
+          {
+            key: "income",
+            points: project("income"),
+            stroke: "stroke-success",
+            fill: "fill-success/12",
+            dot: "bg-success",
+          },
+          {
+            key: "expense",
+            points: project("expense"),
+            stroke: "stroke-error",
+            fill: "fill-error/8",
+            dot: "bg-error",
+          },
+        ]}
+        labels={months.map(
+          (entry) =>
+            `${monthLabel(entry.month, locale)}, ${incomeLabel} ${money(entry.income)}, ${expenseLabel} ${money(entry.expense)}`,
+        )}
+        activeIndex={activeIndex}
+        onSelect={(index) => setSelected(months[index]?.month)}
+      />
+      <div className="mt-2 grid auto-cols-fr grid-flow-col gap-1 text-center text-base-content/65 text-xs">
+        {months.map(({ month }, index) => (
+          <span
+            key={month}
+            className={cn(index === activeIndex && "font-medium text-base-content")}
+          >
+            {monthLabel(month, locale)}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -567,23 +638,7 @@ export default function DashboardPage() {
             href="/reports"
             icon={ChartNoAxesCombined}
           >
-            {data.trend.length > 0 ? (
-              <>
-                <div className="mb-3 flex flex-wrap gap-3 text-base-content/70 text-xs">
-                  <span className="flex items-center gap-1.5">
-                    <span className="size-2 rounded-full bg-success" aria-hidden />
-                    {t("dashboard.month_income")}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="size-2 rounded-full bg-error" aria-hidden />
-                    {t("dashboard.month_expense")}
-                  </span>
-                </div>
-                <TrendChart points={data.trend} locale={locale} currency={data.base_currency} />
-              </>
-            ) : (
-              <Empty>{t("dashboard.no_chart_data")}</Empty>
-            )}
+            <CashFlow data={data} />
           </Panel>
           <Panel
             title={t("dashboard.recent_activity")}
