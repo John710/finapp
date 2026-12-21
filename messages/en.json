@@ -1311,6 +1311,7 @@
     "sessionStarted": "Started {date}",
     "sessions": "Active sessions",
     "sessionsHint": "Review devices signed in to your account.",
+    "sessionsReauthenticate": "Sign out and sign in again to view your active sessions.",
     "unknownDevice": "Unknown device",
     "signOut": "Sign out",
     "backupHint": "Keep these backup codes in a safe place.",

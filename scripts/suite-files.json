@@ -186,7 +186,7 @@
           ]
         }
       },
-      "sha256": "c5dfbcfe8342f8a0c769b6f2b9b3b231eefb74103d9cbe02e721ab4e84a27899"
+      "sha256": "79cb3a63cf0faa20ab741fe998a872324b32fc8d11de4097091a28a3fe16b9e3"
     },
     {
       "id": "messages/ru.json#shell",
@@ -300,7 +300,7 @@
           ]
         }
       },
-      "sha256": "96d36e905044af19249b18333559b4388c7f222aeea87bde05b29bf389b17da4"
+      "sha256": "90651b3626c8cf8910445e5786ced7465fa6b71b47da378825bea30354ec06c6"
     },
     {
       "id": "public/sw.js",
@@ -599,7 +599,7 @@
         "familee": "src/components/profile/profile-page.tsx",
         "finapp": "src/components/profile/profile-page.tsx"
       },
-      "sha256": "3c8d79bd4caf38e6c8692243768b1f68e3e9ea051e1aa3e86517cddf0d8a6296"
+      "sha256": "75ee46ffa8066ce9b8f620d6d6c4abcb5798d2726eed1567c54f055642650654"
     },
     {
       "id": "src/components/profile/profile-ui.tsx",
@@ -617,7 +617,7 @@
         "familee": "src/components/profile/sessions-section.tsx",
         "finapp": "src/components/profile/sessions-section.tsx"
       },
-      "sha256": "6c3cba5c33f641fd2172979ae6079f85141f4450b4fd92492e5a0085a675d4bc"
+      "sha256": "03daaab0d7343c98b96d490b7ca3bb17897e2f8de4eca72eeb63b18c78e013d4"
     },
     {
       "id": "src/components/profile/two-factor-section.tsx",
@@ -958,7 +958,7 @@
         "familee": "src/lib/profile-auth-api.ts",
         "finapp": "src/lib/profile-auth-api.ts"
       },
-      "sha256": "9fe258932da79ba2981d9244d5b6ca60d4348f496bacce90bfbde7cea740f108"
+      "sha256": "c8b08277daf46603012691583b0d27b81f435ed07c3c9c9e8f277532ef7eb5bc"
     },
     {
       "id": "src/lib/profile-contract.ts",
@@ -1290,7 +1290,7 @@
         "familee": "tests/profile-transport.test.ts",
         "finapp": "tests/profile-transport.test.ts"
       },
-      "sha256": "c4dd54e899ac59e9f4ca6453e04f3b60a0da0528476aa30447e97217f18b226a"
+      "sha256": "8e08e6705578df73e05830e0beecde6da39b8652d5731555603fe9934b7efc2c"
     },
     {
       "id": "tests/proxy-ip.test.ts",

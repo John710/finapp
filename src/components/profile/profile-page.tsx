@@ -28,6 +28,7 @@ export function ProfilePage({
     identity: ProfileIdentity;
     credentials: ProfileCredentials;
     sessions: ProfileSession[];
+    reauthenticationRequired?: boolean;
   } | null>(null);
   const [error, setError] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a fresh request.
@@ -41,11 +42,14 @@ export function ProfilePage({
           profileRequest<ProfileCredentials>("/api/profile/credentials", {
             signal: controller.signal,
           }),
-          profileRequest<{ sessions: ProfileSession[] }>("/api/profile/session-list", {
-            signal: controller.signal,
-          }),
+          profileRequest<{ sessions: ProfileSession[]; reauthenticationRequired?: boolean }>(
+            "/api/profile/session-list",
+            {
+              signal: controller.signal,
+            },
+          ),
         ]);
-        if (!controller.signal.aborted) setData({ identity, credentials, sessions: list.sessions });
+        if (!controller.signal.aborted) setData({ identity, credentials, ...list });
       } catch {
         if (!controller.signal.aborted) setError(true);
       }
@@ -106,6 +110,7 @@ export function ProfilePage({
           />
           <SessionsSection
             sessions={data.sessions}
+            reauthenticationRequired={data.reauthenticationRequired}
             onChange={(sessions) =>
               setData((current) => (current ? { ...current, sessions } : current))
             }

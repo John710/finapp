@@ -1,6 +1,7 @@
 /** Shared profile response contracts. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { APIError } from "better-auth/api";
 import type { createProfileApi } from "@/lib/profile-api";
 import { createProfileAuthApi } from "@/lib/profile-auth-api";
 import { ProfileError } from "@/lib/profile-contract";
@@ -95,4 +96,45 @@ test("a credential row with no password does not authorize OIDC unlinking", asyn
   );
   assert.equal(rejected.status, 403);
   assert.equal(unlinked, false);
+});
+
+test("an older sign-in only hides the session list and does not authorize revocation", async () => {
+  let failure: APIError | undefined = APIError.from("FORBIDDEN", {
+    code: "SESSION_NOT_FRESH",
+    message: "Session is not fresh",
+  });
+  let revoked = false;
+  const handlers = createProfileAuthApi({
+    profile: profile(),
+    providerName: null,
+    hasPassword: async () => true,
+    twoFactorEnabled: async () => false,
+    api: {
+      getSession: async () => ({ session: { id: 1 } }),
+      listSessions: async () => {
+        if (failure) throw failure;
+        return [];
+      },
+      listUserAccounts: async () => [],
+      revokeSession: async () => {
+        revoked = true;
+      },
+      revokeOtherSessions: async () => {},
+      unlinkAccount: async () => {},
+    },
+  });
+  const url = "https://profile.example/api/profile/session-list";
+  const get = () => handlers.GET_SESSIONS(new Request(url));
+  const stale = await get();
+  assert.equal(stale.status, 200);
+  assert.deepEqual(await stale.json(), { sessions: [], reauthenticationRequired: true });
+  await assert.rejects(handlers.DELETE_SESSION(new Request(url, { method: "DELETE" }), "1"), {
+    statusCode: 403,
+  });
+  assert.equal(revoked, false);
+
+  failure = APIError.from("FORBIDDEN", { code: "FORBIDDEN", message: "Forbidden" });
+  await assert.rejects(get(), { statusCode: 403 });
+  failure = undefined;
+  assert.deepEqual(await (await get()).json(), { sessions: [] });
 });

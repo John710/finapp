@@ -11,10 +11,12 @@ import {
 } from "./profile-ui";
 export function SessionsSection({
   sessions,
+  reauthenticationRequired,
   onChange,
   onCurrentRevoked,
 }: {
   sessions: ProfileSession[];
+  reauthenticationRequired?: boolean;
   onChange: (sessions: ProfileSession[]) => void;
   onCurrentRevoked: () => void;
 }) {
@@ -39,6 +41,13 @@ export function SessionsSection({
       await profileMutation("/api/profile/session-list", "DELETE");
       onChange(sessions.filter((session) => session.current));
     }, t("saved"));
+  }
+  if (reauthenticationRequired) {
+    return (
+      <ProfileSection title={t("sessions")} hint={t("sessionsHint")}>
+        <p className="text-base-content/60 text-sm">{t("sessionsReauthenticate")}</p>
+      </ProfileSection>
+    );
   }
   return (
     <ProfileSection title={t("sessions")} hint={t("sessionsHint")}>

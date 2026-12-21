@@ -1,4 +1,5 @@
 /** Cookie-only credential/session transport. Tokens are used internally for revocation, never DTOs. */
+import { APIError } from "better-auth/api";
 import type { createProfileApi } from "@/lib/profile-api";
 import { type ProfileCredentials, ProfileError, type ProfileSession } from "@/lib/profile-contract";
 
@@ -70,7 +71,19 @@ export function createProfileAuthApi(adapter: {
         await current(request);
         const session = await adapter.api.getSession({ headers: request.headers });
         if (!session) throw new ProfileError(401);
-        const rows = await adapter.api.listSessions({ headers: request.headers });
+        const rows = await adapter.api.listSessions({ headers: request.headers }).catch((error) => {
+          if (
+            error instanceof APIError &&
+            error.statusCode === 403 &&
+            error.body?.code === "SESSION_NOT_FRESH"
+          ) {
+            return null;
+          }
+          throw error;
+        });
+        if (rows === null) {
+          return Response.json({ sessions: [], reauthenticationRequired: true });
+        }
         const sessions: ProfileSession[] = rows.map((row) => ({
           id: String(row.id),
           current: String(row.id) === String(session.session.id),
