@@ -18,7 +18,7 @@
         "finapp": ".github/workflows/docker.yml",
         "homebro": ".github/workflows/docker.yml"
       },
-      "sha256": "0364e50522c011436537479c908f078800759d74dc6ea2a87265d6e1a5158021"
+      "sha256": "e046809360b71449634b687572753be31e96131fc465a2886d198f1796071443"
     },
     {
       "id": "file-secrets-loader-inline",
@@ -1416,7 +1416,7 @@
         "familee": "tools/shoutrrr/go.mod",
         "finapp": "tools/shoutrrr/go.mod"
       },
-      "sha256": "ea29a134d4ce7ed48556e2a52d62c9d11972fee858b800501ca462825dd556c9"
+      "sha256": "f7c6b098b2d5defa9bf297f796096bdd82d6987edcc38b48e7281c2a2cb9700f"
     },
     {
       "id": "tools/shoutrrr/go.sum",
@@ -1425,7 +1425,7 @@
         "familee": "tools/shoutrrr/go.sum",
         "finapp": "tools/shoutrrr/go.sum"
       },
-      "sha256": "a365a21ee01ad3435983490a8478fbc4a23ffb9194b9bf9b4fab24f0234046b6"
+      "sha256": "e0e81cea6aeb2f3c95c641fded6b274a79f0fdf354a5bd23475af6fe9d45501e"
     },
     {
       "id": "tools/shoutrrr/main.go",
