@@ -18,7 +18,7 @@
         "finapp": ".github/workflows/docker.yml",
         "homebro": ".github/workflows/docker.yml"
       },
-      "sha256": "3f67de303251be8791f683c48d8b2067489a1c8c066d55e24614ba2ab33dcf3d"
+      "sha256": "0364e50522c011436537479c908f078800759d74dc6ea2a87265d6e1a5158021"
     },
     {
       "id": "file-secrets-loader-inline",
