@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Use the shared HomeHub chart helpers for smooth balance and cash flow charts. Compare daily cumulative balance changes with the median and middle 50% of previous months.
+
 - Redesign the dashboard around balance history and cash flow, with account, budget, savings goal, upcoming payment and recent activity widgets.
 - Count the full calendar month for budget progress and budget notifications.
 
