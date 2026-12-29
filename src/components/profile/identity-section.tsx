@@ -39,10 +39,11 @@ export function IdentitySection({
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const login = username.trim();
     void task.run(async () => {
       const next = await profileMutation<ProfileIdentity>("/api/profile/identity", "PATCH", {
         displayName: name.trim(),
-        username: username.trim() || null,
+        username: login === (identity.username ?? "") ? undefined : login || null,
       });
       setName(next.displayName);
       setUsername(next.username ?? "");
@@ -147,7 +148,7 @@ export function IdentitySection({
               className="input w-full"
               autoComplete="username"
               required={usernameRequired}
-              pattern="[a-zA-Z0-9_.]{3,30}"
+              pattern={username === (identity.username ?? "") ? undefined : "[a-zA-Z0-9_.]{3,30}"}
               value={username}
               onChange={(event) => setUsername(event.target.value)}
             />

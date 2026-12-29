@@ -1,12 +1,14 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { isAccountLogin, normalizeAccountEmail } from "@/lib/account-login";
 import { createUserAccount } from "@/lib/auth";
 import { passwordTooLong } from "@/lib/credentials";
 import { withDbLock } from "@/lib/db-lock";
-import { env } from "@/lib/env";
 import { getReqLang } from "@/lib/i18n-server";
+import { NEW_PASSWORD_MIN } from "@/lib/profile-contract";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { jsonError } from "@/lib/session";
 
@@ -20,19 +22,26 @@ import { jsonError } from "@/lib/session";
  * marked internal, which keeps the auth create hook out of the way.
  */
 
-interface SetupBody {
-  login?: string;
-  password?: string;
-  language?: string;
-}
+const setupBody = z.object({
+  login: z.string().optional(),
+  email: z.string().optional(),
+  password: z.string().optional(),
+  language: z.string().optional(),
+});
 
 export async function POST(request: NextRequest) {
-  const body = (await request.json().catch(() => ({}))) as SetupBody;
-  const lang = body.language || getReqLang(request.headers) || env.DEFAULT_LANG || "en";
-  if (!body.login || !body.password) {
+  const parsed = setupBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError("errors.invalid_request", getReqLang(request.headers), 400);
+  const { login, password, language } = parsed.data;
+  const lang = getReqLang(request.headers, language);
+  if (!login || !password) {
     return jsonError("auth.invalid_credentials", lang, 400);
   }
-  if (passwordTooLong(body.password)) {
+  if (!isAccountLogin(login)) return jsonError("registration.invalidLogin", lang, 400);
+  const email = normalizeAccountEmail(parsed.data.email ?? "");
+  if (!email) return jsonError("registration.invalidEmail", lang, 400);
+  if (password.length < NEW_PASSWORD_MIN) return jsonError("auth.password_too_short", lang, 400);
+  if (passwordTooLong(password)) {
     return jsonError("auth.password_too_long", lang, 400);
   }
   if (rateLimited(`setup:${clientIp(request.headers)}`)) {
@@ -46,8 +55,9 @@ export async function POST(request: NextRequest) {
     }
     // The first account is the administrator.
     await createUserAccount({
-      login: body.login as string,
-      password: body.password as string,
+      login,
+      email,
+      password,
       language: lang,
       role: "admin",
       internalCreate: true,

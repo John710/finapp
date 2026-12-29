@@ -46,7 +46,7 @@ async function main() {
     "Explicit disposable CI services are required",
   );
   const app = JSON.parse(fs.readFileSync("package.json", "utf8")).name;
-  assert.ok(["homehub", "familee", "finapp"].includes(app));
+  assert.ok(["homehub", "familee", "finapp", "fitapp"].includes(app));
   const dummy = {
     AUTH_SECRET: "fixture-secret-0123456789abcdef0123456789",
     BETTER_AUTH_SECRET: "fixture-secret-0123456789abcdef0123456789",

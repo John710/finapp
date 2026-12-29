@@ -47,6 +47,7 @@ function amountText(value: string | number): string {
 interface TransactionFormProps {
   /** The row being edited, or null when a new one is being written. */
   editing: Transaction | null;
+  initialType?: TransactionType;
   accounts: Account[];
   categories: Category[];
   tags: Tag[];
@@ -57,6 +58,7 @@ interface TransactionFormProps {
 
 export function TransactionForm({
   editing,
+  initialType = "expense",
   accounts,
   categories,
   tags,
@@ -66,7 +68,7 @@ export function TransactionForm({
   const t = useT();
   const toast = useToast();
 
-  const [type, setType] = useState<TransactionType>(editing?.type ?? "expense");
+  const [type, setType] = useState<TransactionType>(editing?.type ?? initialType);
   const [amount, setAmount] = useState(editing ? amountText(editing.amount) : "");
   const [accountId, setAccountId] = useState(
     editing ? String(editing.account_id) : accounts[0] ? String(accounts[0].id) : "",

@@ -4,6 +4,9 @@
 
 <h1 align="center">FinApp</h1>
 
+On phones, the tab bar opens the overview, transactions, accounts and planning.
+Use **Add** to start a new expense, income or transfer.
+
 <p align="center">A self-hosted app for personal and household finances.</p>
 
 <p align="center">
@@ -54,6 +57,21 @@ docker compose up -d
 ```
 
 Open `http://localhost:6253` and complete the initial setup.
+
+### OpenID Connect
+
+Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` to show the provider
+on the sign-in page. Register the application's public URL followed by
+`/api/auth/callback/oidc` as the callback. Use a confidential client with the
+authorization-code grant and the `openid profile email` scopes. In Docker,
+mount a secret and set `OIDC_CLIENT_SECRET_FILE` as the alternative to
+`OIDC_CLIENT_SECRET`.
+
+### Account email
+
+Set `AUTH_SMTP_URL_FILE` (or `AUTH_SMTP_URL`) and `AUTH_SMTP_FROM` to enable email
+confirmation and password recovery. Use an SMTP relay with STARTTLS (`smtp://`) or
+implicit TLS (`smtps://`). See [.env.example](.env.example) for the variable names.
 
 ## Documentation
 

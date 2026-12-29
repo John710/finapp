@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 /** Shared profile composition and resource lifecycle; domain account data is served through normalized adapters. */
 import { type ReactNode, useEffect, useState } from "react";
+import { AccountMailForm } from "@/components/auth/account-mail-form";
 import { localizedPath } from "@/i18n/paths";
 import type { ProfileCredentials, ProfileIdentity, ProfileSession } from "@/lib/profile-contract";
 import { IdentitySection } from "./identity-section";
@@ -13,12 +14,10 @@ import { TwoFactorSection } from "./two-factor-section";
 export function ProfilePage({
   role,
   signInPath = "/sign-in",
-  usernameRequired = false,
   children,
 }: {
   role: string;
   signInPath?: string;
-  usernameRequired?: boolean;
   children?: ReactNode;
 }) {
   const t = useTranslations("suiteProfile");
@@ -87,8 +86,9 @@ export function ProfilePage({
               setData((current) => (current ? { ...current, identity } : current))
             }
             role={role}
-            usernameRequired={usernameRequired}
+            usernameRequired={data.credentials.hasPassword && Boolean(data.identity.username)}
           />
+          <AccountMailForm mode="change" />
           <PasswordSection hasPassword={data.credentials.hasPassword} />
           <TwoFactorSection
             enabled={data.credentials.twoFactorEnabled}

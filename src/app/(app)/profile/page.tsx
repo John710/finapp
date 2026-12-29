@@ -9,7 +9,6 @@ export default function ProfilePage() {
     <SharedProfilePage
       role={t(user?.role === "admin" ? "roleAdmin" : "roleUser")}
       signInPath="/login"
-      usernameRequired
     />
   );
 }

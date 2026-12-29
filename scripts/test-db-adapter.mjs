@@ -13,7 +13,7 @@ assert.match(
     : /^\/suite_db_core_[a-z0-9_]+$/,
 );
 const app = process.env.TEST_APP;
-assert.ok(["homehub", "familee", "finapp"].includes(app));
+assert.ok(["homehub", "familee", "finapp", "fitapp"].includes(app));
 process.env.DATABASE_URL = url.href;
 const dialect = url.protocol === "file:" ? "sqlite" : url.protocol === "mysql:" ? "mysql" : "pg";
 const schema = await import(`../src/db/schema-${dialect}/index.ts`);
@@ -77,8 +77,9 @@ it(`actual ${app} storage adapter on ${dialect}`, async (test) => {
       const release = await acquireDbLock(resource, 0);
       const [row] = await db.select().from(table).where(eq(key, storedKey));
       assert.ok(row);
-      assert.equal(typeof row.id, app === "finapp" ? "number" : "string");
-      assert.equal(typeof row.updatedAt, app === "finapp" ? "string" : "object");
+      const stringTimestamps = app === "finapp" || app === "fitapp";
+      assert.equal(typeof row.id, stringTimestamps ? "number" : "string");
+      assert.equal(typeof row.updatedAt, stringTimestamps ? "string" : "object");
       await assert.rejects(acquireDbLock(resource, 0), /Resource is busy/);
       await release();
       assert.equal((await db.select().from(table).where(eq(key, storedKey))).length, 0);
@@ -89,7 +90,9 @@ it(`actual ${app} storage adapter on ${dialect}`, async (test) => {
         const old = await acquireDbLock(resource, 0);
         await db
           .update(table)
-          .set({ updatedAt: app === "finapp" ? "2000-01-01 00:00:00" : new Date(0) })
+          .set({
+            updatedAt: app === "finapp" || app === "fitapp" ? "2000-01-01 00:00:00" : new Date(0),
+          })
           .where(eq(key, storedKey));
         const release = await acquireDbLock(resource, 0);
         await old();
@@ -101,7 +104,7 @@ it(`actual ${app} storage adapter on ${dialect}`, async (test) => {
       const values = {
         [key === table.lockKey ? "lockKey" : "stateKey"]: "helper-fixture",
         [token === table.token ? "token" : "valueJson"]: "fixture",
-        updatedAt: app === "finapp" ? "2000-01-01 00:00:00" : new Date(0),
+        updatedAt: app === "finapp" || app === "fitapp" ? "2000-01-01 00:00:00" : new Date(0),
       };
       if (app === "homehub") values.id = "suite-helper-explicit";
       const row = await insertReturning(table, values, table.id);

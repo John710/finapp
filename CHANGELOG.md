@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
+- Add mobile tabs and quick entry for expenses, income and transfers.
+- Fix admin account creation and split account, data and integration settings into separate pages.
+
+- Keep the sign-in page open after the first administrator account is created.
+
+- Use the shared username and email fields for password registration and prefill the recipient email on new invitation links.
+
+- Explain the accepted administrator login format during setup and return validation errors for invalid registration data.
+- Sample compose: add `no-new-privileges` to the bundled database and memory/CPU resource limits to both services, matching the home-server ceilings, and pin both services to static addresses on an explicit subnet.
+
 ## [1.6.2] - 2026-12-22
 
 - Use the shared HomeHub chart helpers for smooth balance and cash flow charts. Compare daily cumulative balance changes with the median and middle 50% of previous months.

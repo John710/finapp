@@ -33,7 +33,7 @@ export const profileApi = createProfileApi({
   },
   avatar: avatarStore,
   origin: rejectUntrustedMutation,
-  usernameRequired: true,
+  hasPassword: hasPasswordCredential,
   legacyAvatarUrl: "/api/v1/users/me/avatar",
   async actor(request) {
     const session = await auth.api.getSession({ headers: request.headers });

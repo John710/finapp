@@ -1,4 +1,6 @@
 /** Shared profile DTOs and input validation; login and application roles are separate concerns. */
+import { isAccountLogin } from "@/lib/account-login";
+
 export type ProfileIdentity = {
   id: string | number;
   displayName: string;
@@ -64,7 +66,7 @@ export function identityPatch(
       patch.username = null;
       patch.displayUsername = null;
     } else {
-      if (typeof body.username !== "string" || !/^[a-zA-Z0-9_.]{3,30}$/.test(body.username))
+      if (typeof body.username !== "string" || !isAccountLogin(body.username))
         throw new ProfileError(400);
       patch.username = body.username.toLowerCase();
       patch.displayUsername = body.username;

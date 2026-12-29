@@ -56,19 +56,29 @@ export function useProfileTask() {
 export function ProfileFeedback({
   error,
   message,
+  reveal = false,
 }: {
   error: string | null;
   message: string | null;
+  reveal?: boolean;
 }) {
+  const result = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (reveal && (error || message)) result.current?.scrollIntoView({ block: "nearest" });
+  }, [error, message, reveal]);
   return (
     <>
       {error && (
-        <p role="alert" className="text-error text-sm">
+        <p ref={result} role="alert" className="scroll-my-24 text-error text-sm">
           {error}
         </p>
       )}
       {message && (
-        <p role="status" className="text-success text-sm">
+        <p
+          ref={error ? undefined : result}
+          role="status"
+          className="scroll-my-24 text-success text-sm"
+        >
           {message}
         </p>
       )}

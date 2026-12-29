@@ -23,6 +23,7 @@ import {
 import { startApplication } from "./runtime-start.mjs";
 
 loadSecretFiles([
+  "AUTH_SMTP_URL",
   "DATABASE_URL",
   "BETTER_AUTH_SECRET",
   "ENCRYPTION_KEY",

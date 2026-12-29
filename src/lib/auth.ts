@@ -19,6 +19,7 @@
  *   mint an account invite-free. Internal server-side creation (setup,
  *   admin-created users) carries a private async context, never an HTTP header.
  */
+
 import { AsyncLocalStorage } from "node:async_hooks";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -27,8 +28,22 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { genericOAuth, twoFactor, username } from "better-auth/plugins";
 import { and, count, eq } from "drizzle-orm";
+import {
+  accountEmailOptions,
+  accountMailEnabled,
+  accountVerification,
+  sendAccountMail,
+} from "@/lib/account-mail";
 import { db, dialect } from "../db/index.ts";
 import { dialectSchema, schema } from "../db/schema.ts";
+import {
+  ACCOUNT_LOGIN_MAX,
+  ACCOUNT_LOGIN_MIN,
+  hasAccountLoginCharacters,
+  isAccountLogin,
+  matchesInvitationEmail,
+  normalizeAccountEmail,
+} from "./account-login.ts";
 import { passwordTooLong } from "./credentials.ts";
 import { acquireDbLock } from "./db-lock.ts";
 import { env, oidcEnabled, oidcProviderName } from "./env.ts";
@@ -123,7 +138,15 @@ export function createAuth() {
       provider: dialect,
       schema: dialectSchema,
     }),
+    ...(accountMailEnabled ? { emailVerification: accountVerification } : {}),
     emailAndPassword: {
+      ...(accountMailEnabled
+        ? {
+            revokeSessionsOnPasswordReset: true,
+            sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) =>
+              sendAccountMail(user.email, url, "reset"),
+          }
+        : {}),
       enabled: true,
       minPasswordLength: NEW_PASSWORD_MIN,
       maxPasswordLength: NEW_PASSWORD_MAX,
@@ -147,6 +170,23 @@ export function createAuth() {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (
+          ctx.path === "/change-email" &&
+          (typeof ctx.body?.newEmail !== "string" || !normalizeAccountEmail(ctx.body.newEmail))
+        ) {
+          throw APIError.from("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Invalid email" });
+        }
+        if (ctx.path === "/sign-up/email" && internalCreation.getStore() !== true) {
+          if (typeof ctx.body?.username !== "string" || !isAccountLogin(ctx.body.username)) {
+            throw APIError.from("BAD_REQUEST", {
+              code: "INVALID_USERNAME",
+              message: "Invalid username",
+            });
+          }
+          if (typeof ctx.body?.email !== "string" || !normalizeAccountEmail(ctx.body.email)) {
+            throw APIError.from("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Invalid email" });
+          }
+        }
         const proposedPassword =
           ctx.path === "/sign-up/email"
             ? ctx.body?.password
@@ -258,6 +298,12 @@ export function createAuth() {
               });
             }
             const bag = ctx?.context as CreationContext | undefined;
+            if (!matchesInvitationEmail(inv.email, userRecord.email)) {
+              throw APIError.from("FORBIDDEN", {
+                code: "INVITATION_EMAIL_MISMATCH",
+                message: "This invitation was issued to a different email address",
+              });
+            }
             const claim = bag ? await reserveInvite(inv.id) : null;
             if (!claim || !bag) {
               throw APIError.from("FORBIDDEN", {
@@ -284,7 +330,11 @@ export function createAuth() {
       },
     },
     plugins: [
-      username(),
+      username({
+        minUsernameLength: ACCOUNT_LOGIN_MIN,
+        maxUsernameLength: ACCOUNT_LOGIN_MAX,
+        usernameValidator: hasAccountLoginCharacters,
+      }),
       // allowPasswordless lets an OIDC-only account (no local password)
       // manage 2FA; OIDC sign-ins themselves rely on the provider's login.
       twoFactor({ issuer: "FinApp", allowPasswordless: true }),
@@ -301,6 +351,7 @@ export function createAuth() {
       max: 100,
     },
     user: {
+      changeEmail: accountEmailOptions,
       modelName: "users",
       additionalFields: {
         role: {
@@ -326,9 +377,9 @@ export type Auth = ReturnType<typeof createAuth>;
 
 /**
  * Creates an account the way the legacy INSERT INTO users did, but through
- * better-auth so the credential lands in `account` (and the username in
- * `users.username`): a random synthetic email (never displayed, never used
- * for mail), plus language/role when given. Returns the numeric user id.
+ * better-auth so the credential lands in `account` and the username in
+ * `users.username`. A synthetic email remains available for legacy internal
+ * callers. Returns the numeric user id.
  * Throws better-auth's APIError on a duplicate username.
  *
  * `inviteCode` presents the invitation the create-user hook consumes;
@@ -336,6 +387,7 @@ export type Auth = ReturnType<typeof createAuth>;
  */
 export async function createUserAccount(input: {
   login: string;
+  email?: string;
   password: string;
   language?: string;
   role?: string;
@@ -350,7 +402,7 @@ export async function createUserAccount(input: {
     auth.api.signUpEmail({
       body: {
         name: input.login,
-        email: `u${crypto.randomUUID()}@finapp.invalid`,
+        email: input.email ?? `u${crypto.randomUUID()}@finapp.invalid`,
         username: input.login,
         password: input.password,
       },

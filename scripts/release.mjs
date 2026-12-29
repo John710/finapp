@@ -77,7 +77,13 @@ async function publish() {
   const tag = process.env.GITHUB_REF_NAME;
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
   validatePackageTag(tag, pkg.version);
-  const labels = { homehub: "HomeHub", familee: "Familee", finapp: "FinApp", homebro: "HomeBro" };
+  const labels = {
+    homehub: "HomeHub",
+    familee: "Familee",
+    finapp: "FinApp",
+    fitapp: "FitApp",
+    homebro: "HomeBro",
+  };
   if (!labels[pkg.name]) throw new Error("Unknown suite application");
   const pages = JSON.parse(
     run("gh", [

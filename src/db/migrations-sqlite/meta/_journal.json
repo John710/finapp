@@ -71,6 +71,13 @@
       "when": 1797206400000,
       "tag": "0009_api_token_display",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797206400001,
+      "tag": "0010_invite_email",
+      "breakpoints": true
     }
   ]
 }

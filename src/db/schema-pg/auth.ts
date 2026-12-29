@@ -78,6 +78,7 @@ export const invites = pgTable(
   {
     id: serial().primaryKey().notNull(),
     code: varchar({ length: 64 }).notNull(),
+    email: varchar("email", { length: 254 }),
     role: varchar({ length: 16 }).default("user").notNull(),
     createdBy: integer("created_by"),
     createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),

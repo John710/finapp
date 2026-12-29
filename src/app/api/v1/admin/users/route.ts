@@ -1,11 +1,13 @@
 import { desc, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { isAccountLogin, normalizeAccountEmail } from "@/lib/account-login";
 import { createUserAccount } from "@/lib/auth";
 import { passwordTooLong } from "@/lib/credentials";
-import { errorBody } from "@/lib/i18n-server";
+import { NEW_PASSWORD_MIN } from "@/lib/profile-contract";
 import { getUserLang, isApiStatus, jsonError, resolveUser } from "@/lib/session";
 
 /** GET /api/v1/admin/users — admin only. */
@@ -37,11 +39,12 @@ export async function GET(request: NextRequest) {
   );
 }
 
-interface CreateUserBody {
-  login?: string;
-  password?: string;
-  role?: string;
-}
+const createUserBody = z.object({
+  login: z.string(),
+  email: z.string(),
+  password: z.string(),
+  role: z.enum(["admin", "user"]).optional(),
+});
 
 /** POST /api/v1/admin/users — admin creates an account (registration stays closed). */
 export async function POST(request: NextRequest) {
@@ -51,18 +54,22 @@ export async function POST(request: NextRequest) {
   if (resolved.user.role !== "admin") {
     return jsonError("errors.admin_only", lang, 403);
   }
-  const body = (await request.json().catch(() => ({}))) as CreateUserBody;
-  if (!body.login || !body.password) {
-    return jsonError("errors.invalid_request", lang, 400);
-  }
-  if (passwordTooLong(body.password)) {
+  const parsed = createUserBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError("errors.invalid_request", lang, 400);
+  const { login, password, role } = parsed.data;
+  if (!isAccountLogin(login)) return jsonError("registration.invalidLogin", lang, 400);
+  const email = normalizeAccountEmail(parsed.data.email);
+  if (!email) return jsonError("registration.invalidEmail", lang, 400);
+  if (password.length < NEW_PASSWORD_MIN) return jsonError("auth.password_too_short", lang, 400);
+  if (passwordTooLong(password)) {
     return jsonError("auth.password_too_long", lang, 400);
   }
   try {
     const userId = await createUserAccount({
-      login: body.login,
-      password: body.password,
-      role: body.role || "user",
+      login,
+      email,
+      password,
+      role: role || "user",
       internalCreate: true,
     });
     const rows = await db
@@ -87,8 +94,12 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (err) {
-    if (isApiStatus(err, 409) || isApiStatus(err, 422)) {
-      return NextResponse.json(errorBody("errors.login_taken", {}, lang), { status: 409 });
+    const code = (err as { body?: { code?: string } } | null)?.body?.code;
+    if (code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+      return jsonError("registration.emailTaken", lang, 409);
+    }
+    if (code === "USERNAME_IS_ALREADY_TAKEN" || isApiStatus(err, 409) || isApiStatus(err, 422)) {
+      return jsonError("registration.loginTaken", lang, 409);
     }
     throw err;
   }

@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect } from "react";
 import { FooterAdapter } from "@/components/layout/account-controls";
 import { AppHeader } from "@/components/layout/app-header";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { useAuth } from "@/components/providers/auth-provider";
 import { SkeletonCards, SkeletonHeader, SkeletonRows } from "@/components/skeleton";
@@ -50,6 +51,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SiteFrame header={<AppHeader />} footer={<FooterAdapter />} skipLabel={t("skipToContent")}>
       {children}
+      <MobileNav />
     </SiteFrame>
   );
 }

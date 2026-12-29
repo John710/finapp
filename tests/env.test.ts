@@ -17,7 +17,8 @@ import { invalidIntegers, validIntegers } from "./env-contract-vectors.mjs";
 const project = JSON.parse(readFileSync("package.json", "utf8")).name as
   | "homehub"
   | "familee"
-  | "finapp";
+  | "finapp"
+  | "fitapp";
 function child(script: string, extra: Record<string, string> = {}, args: string[] = []) {
   return spawnSync(process.execPath, [...args, "--input-type=module", "-e", script], {
     encoding: "utf8",
@@ -134,9 +135,11 @@ describe("shared optional OIDC settings", () => {
     const defaults =
       project === "finapp"
         ? { PORT: 6253, PUSH_SEND_TIMEOUT: 10000 }
-        : project === "familee"
-          ? { DATABASE_POOL_MAX: 10, MEDIA_MAX_UPLOAD_MB: 25 }
-          : {};
+        : project === "fitapp"
+          ? { PORT: 6254, PUSH_SEND_TIMEOUT: 10000 }
+          : project === "familee"
+            ? { DATABASE_POOL_MAX: 10, MEDIA_MAX_UPLOAD_MB: 25 }
+            : {};
     for (const [name, value] of Object.entries(defaults)) {
       assert.equal(result.env[name], value);
       assert.equal(decoded(importEnv({ [name]: " " })).env[name], value);
@@ -180,7 +183,7 @@ describe("standalone startup port gate", () => {
     );
     try {
       for (const [setting, expected] of [
-        ["", project === "finapp" ? "6253" : "3000"],
+        ["", project === "finapp" ? "6253" : project === "fitapp" ? "6254" : "3000"],
         [" 4321 ", "4321"],
       ] as [string, string][]) {
         const result = child(
@@ -228,7 +231,7 @@ describe("real Next configuration", () => {
             item.key === "X-Frame-Options" && item.value === "SAMEORIGIN",
         ),
       );
-    } else if (project === "finapp") {
+    } else if (project === "finapp" || project === "fitapp") {
       assert.match(csp ?? "", /default-src 'self'/);
       assert.match(csp ?? "", /frame-ancestors 'none'/);
       assert.ok(

@@ -4,7 +4,7 @@ import { readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const projects = ["homehub", "familee", "finapp", "homebro"];
+const projects = ["homehub", "familee", "finapp", "fitapp", "homebro"];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifestPath = "scripts/suite-files.json";
 const normalize = (text) => text.replace(/\r\n/g, "\n");
@@ -102,7 +102,7 @@ function run() {
   }
   peers.set(project, root);
   if (refresh && projects.some((name) => !peers.has(name))) {
-    throw new Error("Refreshing requires explicit paths to all four suite checkouts");
+    throw new Error("Refreshing requires explicit paths to all five suite checkouts");
   }
 
   const manifestText = normalize(readFileSync(path.join(root, manifestPath), "utf8"));

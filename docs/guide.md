@@ -295,7 +295,6 @@ finapp/
 │   └── locales/           # Web i18n translations
 ├── messages/              # Server-side i18n catalogue (API error bodies)
 ├── scripts/               # Runtime migrator, entrypoint, locale check, release notes
-├── docs/adr/              # architecture decisions, one page each
 ├── .github/workflows/     # CI/CD
 ├── .env.example
 ├── docker-compose.yml

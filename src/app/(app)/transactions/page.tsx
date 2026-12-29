@@ -92,10 +92,19 @@ function TransactionsScreen() {
   const [ruleDraft, setRuleDraft] = useState<RuleDraft | null>(null);
   const [ruleOpen, setRuleOpen] = useState(false);
 
-  // The search (and a bookmark) can open the form directly: /transactions?new=1
-  useEffect(() => {
-    if (params.get("new") === "1") setFormOpen(true);
-  }, [params]);
+  // The search, mobile actions and bookmarks can open the form directly.
+  const linked = params.get("new") === "1";
+  const entry = params.get("entry");
+  const initialType = entry === "income" || entry === "transfer" ? entry : "expense";
+
+  function closeForm() {
+    setFormOpen(false);
+    if (!linked) return;
+    const query = new URLSearchParams(params.toString());
+    query.delete("new");
+    query.delete("entry");
+    router.replace(query.size ? `/transactions?${query}` : "/transactions", { scroll: false });
+  }
 
   // The handlers below keep their identity across renders, so they read the filters from here.
   const filtersRef = useRef(filters);
@@ -250,15 +259,17 @@ function TransactionsScreen() {
 
       {list}
 
-      {formOpen && (
+      {(formOpen || linked) && (
         <TransactionForm
-          editing={editing}
+          key={linked ? initialType : (editing?.id ?? "new")}
+          editing={linked ? null : editing}
+          initialType={linked ? initialType : undefined}
           accounts={accounts}
           categories={categories}
           tags={tags}
-          onClose={() => setFormOpen(false)}
+          onClose={closeForm}
           onSaved={() => {
-            setFormOpen(false);
+            closeForm();
             refresh();
           }}
         />

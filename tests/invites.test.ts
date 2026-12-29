@@ -319,6 +319,7 @@ describe("real HTTP account-creation failures", () => {
           headers: { "content-type": "application/json", "x-forwarded-for": `192.0.2.${++client}` },
           body: JSON.stringify({
             login: "routeretry",
+            email: "routeretry@example.com",
             password: "fixture-password-123",
             language: "en",
           }),

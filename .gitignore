@@ -33,3 +33,19 @@ test_audit.mjs
 
 # A copy of a deployment file kept while a release is swapped out
 *.bak-*
+
+# Local development instructions and internal technical documentation
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+TODO.md
+/.claude/
+/.codex/
+/.cursor/
+/.github/copilot-instructions.md
+/docs/adr/
+/docs/internal/
+/docs/technical/
+/docs/architecture.md
+/docs/product-brief.md

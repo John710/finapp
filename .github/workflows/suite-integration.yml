@@ -1,0 +1,36 @@
+name: Suite integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: suite/current
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+      - name: Fetch peer repositories and verify the shared sources
+        env:
+          GH_TOKEN: ${{ secrets.SUITE_REPOSITORIES_TOKEN || github.token }}
+          APP: ${{ github.event.repository.name }}
+        working-directory: suite
+        run: |
+          set -euo pipefail
+          app="${APP,,}"
+          mv -- current "$app"
+          for peer in fitapp finapp familee homehub homebro; do
+            if [[ "$peer" != "$app" ]]; then
+              gh repo clone "$GITHUB_REPOSITORY_OWNER/$peer" "$peer" -- --depth=1
+            fi
+          done
+          cd fitapp
+          npm run test:shared -- --peer homehub=../homehub --peer familee=../familee --peer finapp=../finapp --peer homebro=../homebro

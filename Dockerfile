@@ -44,6 +44,8 @@ ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 RUN npm run build
 
 FROM base AS run
+ARG SOURCE_REVISION=
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=6253 \

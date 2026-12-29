@@ -4,13 +4,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { AccountForm } from "@/components/auth/account-form";
 import { startOidc, useOidcProvider } from "@/components/auth/oidc-adapter";
+import { registrationFields } from "@/components/auth/registration-fields";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
-import { api } from "@/lib/api";
-import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
+import { isAccountLogin } from "@/lib/account-login";
+import { API_BASE } from "@/lib/api";
 
 function InviteForm() {
   const t = useTranslations("suiteAuth");
+  const registration = useTranslations("registration");
   const locale = useLocale();
   const params = useSearchParams();
   const router = useRouter();
@@ -18,26 +20,60 @@ function InviteForm() {
   const { acceptInvite } = useAuth();
   const provider = useOidcProvider();
   const code = params.get("code") ?? "";
-  const [state, setState] = useState<"checking" | "valid" | "invalid">("checking");
+  const [revision, retry] = useState(0);
+  const [state, setState] = useState<
+    | "checkingInvitation"
+    | "invalidInvitation"
+    | "expiredInvitation"
+    | "usedInvitation"
+    | "invitationUnavailable"
+    | { email: string | null }
+  >("checkingInvitation");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the retry counter starts a new check.
   useEffect(() => {
     const controller = new AbortController();
-    setState("checking");
+    setState("checkingInvitation");
     void (async () => {
       try {
-        if (!code) throw new Error("Missing code");
-        await api(`/invite/${encodeURIComponent(code)}`, { signal: controller.signal });
-        if (!controller.signal.aborted) setState("valid");
+        if (!code) {
+          setState("invalidInvitation");
+          return;
+        }
+        const response = await fetch(`${API_BASE}/invite/${encodeURIComponent(code)}`, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (controller.signal.aborted) return;
+        if (response.status === 404) setState("invalidInvitation");
+        else if (response.status === 409) setState("usedInvitation");
+        else if (response.status === 410) setState("expiredInvitation");
+        else if (!response.ok) setState("invitationUnavailable");
+        else {
+          const invite: { email: string | null } = await response.json();
+          if (!controller.signal.aborted) setState(invite);
+        }
       } catch {
-        if (!controller.signal.aborted) setState("invalid");
+        if (!controller.signal.aborted) setState("invitationUnavailable");
       }
     })();
     return () => controller.abort();
-  }, [code]);
-  if (state !== "valid")
+  }, [code, revision]);
+  if (typeof state === "string")
     return (
-      <p role="status" className="text-sm">
-        {t(state === "checking" ? "checkingInvitation" : "invalidInvitation")}
-      </p>
+      <div className="flex flex-col items-start gap-3">
+        <p role={state === "checkingInvitation" ? "status" : "alert"} className="text-sm">
+          {t(state)}
+        </p>
+        {state === "invitationUnavailable" && (
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => retry(revision + 1)}
+          >
+            {t("retryInvitation")}
+          </button>
+        )}
+      </div>
     );
   return (
     <AccountForm
@@ -45,35 +81,10 @@ function InviteForm() {
       hint={t("inviteHint")}
       submitLabel={t("accept")}
       oidc={provider ? { providerName: provider, start: () => startOidc(code) } : undefined}
-      fields={[
-        {
-          name: "username",
-          label: t("username"),
-          autoComplete: "username",
-          required: true,
-          minLength: 3,
-        },
-        {
-          name: "password",
-          label: t("password"),
-          type: "password",
-          autoComplete: "new-password",
-          required: true,
-          minLength: NEW_PASSWORD_MIN,
-          maxLength: NEW_PASSWORD_MAX,
-        },
-        {
-          name: "passwordConfirm",
-          label: t("passwordConfirm"),
-          type: "password",
-          autoComplete: "new-password",
-          required: true,
-          minLength: NEW_PASSWORD_MIN,
-          maxLength: NEW_PASSWORD_MAX,
-        },
-      ]}
+      fields={registrationFields(t, registration("invalidLogin"), state.email ?? undefined)}
       onSubmit={async (values) => {
-        await acceptInvite(code, values.username, values.password, locale);
+        if (!isAccountLogin(values.username)) throw new Error(registration("invalidLogin"));
+        await acceptInvite(code, values.username, values.email, values.password, locale);
         toast.success(t("accountCreated"));
         router.replace("/login");
       }}

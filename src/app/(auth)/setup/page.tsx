@@ -4,12 +4,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { AccountForm } from "@/components/auth/account-form";
 import { startOidc, useOidcProvider } from "@/components/auth/oidc-adapter";
+import { registrationFields } from "@/components/auth/registration-fields";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
-import { NEW_PASSWORD_MAX, NEW_PASSWORD_MIN } from "@/lib/profile-contract";
+import { isAccountLogin } from "@/lib/account-login";
 export default function SetupPage() {
   const provider = useOidcProvider();
   const t = useTranslations("suiteAuth");
+  const registration = useTranslations("registration");
   const locale = useLocale();
   const router = useRouter();
   const toast = useToast();
@@ -19,41 +21,17 @@ export default function SetupPage() {
     if (user) router.replace("/");
     else if (!setupRequired) router.replace("/login");
   }, [checked, user, setupRequired, router]);
+  if (!checked || user || !setupRequired) return null;
   return (
     <AccountForm
       title={t("setup")}
       hint={t("setupHint")}
       submitLabel={t("createAccount")}
       oidc={provider ? { providerName: provider, start: () => startOidc() } : undefined}
-      fields={[
-        {
-          name: "username",
-          label: t("username"),
-          autoComplete: "username",
-          required: true,
-          minLength: 3,
-        },
-        {
-          name: "password",
-          label: t("password"),
-          type: "password",
-          autoComplete: "new-password",
-          required: true,
-          minLength: NEW_PASSWORD_MIN,
-          maxLength: NEW_PASSWORD_MAX,
-        },
-        {
-          name: "passwordConfirm",
-          label: t("passwordConfirm"),
-          type: "password",
-          autoComplete: "new-password",
-          required: true,
-          minLength: NEW_PASSWORD_MIN,
-          maxLength: NEW_PASSWORD_MAX,
-        },
-      ]}
+      fields={registrationFields(t, registration("invalidLogin"))}
       onSubmit={async (values) => {
-        await setup(values.username, values.password, locale);
+        if (!isAccountLogin(values.username)) throw new Error(registration("invalidLogin"));
+        await setup(values.username, values.email, values.password, locale);
         toast.success(t("accountCreated"));
         router.replace("/login");
       }}

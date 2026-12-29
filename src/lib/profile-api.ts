@@ -37,7 +37,7 @@ export function createProfileApi(adapter: {
   origin(request: Request): Response | null | Promise<Response | null>;
   error(request: Request, status: number): Response | Promise<Response>;
   locales: readonly string[];
-  usernameRequired?: boolean;
+  hasPassword?(id: Id): Promise<boolean>;
   legacyAvatarUrl?: string;
   avatar: ReturnType<typeof createAvatarStore>;
 }) {
@@ -93,10 +93,14 @@ export function createProfileApi(adapter: {
         async () => {
           const row = await current(request);
           const body = await request.json().catch(() => null);
-          await adapter.update(
-            row.id,
-            identityPatch(body, adapter.locales, adapter.usernameRequired),
-          );
+          const clearingUsername = body?.username === null && Boolean(row.username);
+          const usernameRequired = clearingUsername && Boolean(await adapter.hasPassword?.(row.id));
+          const patch = identityPatch(body, adapter.locales, usernameRequired);
+          if (!row.username && patch.username === null) {
+            delete patch.username;
+            delete patch.displayUsername;
+          }
+          if (Object.keys(patch).length) await adapter.update(row.id, patch);
           const updated = await adapter.read(row.id);
           if (!updated) throw new ProfileError(401);
           return Response.json(identity(updated));

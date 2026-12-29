@@ -4,7 +4,7 @@
 import { Bell, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { profileMutation, profileRequest } from "@/components/profile/profile-ui";
+import { ProfileFeedback, profileMutation, profileRequest } from "@/components/profile/profile-ui";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { detectShoutrrrProvider, SHOUTRRR_PROVIDERS } from "@/lib/delivery-providers";
 
@@ -445,16 +445,7 @@ export function DeliverySettings() {
         </div>
       </div>
 
-      {message && (
-        <p role="status" className="text-success text-sm">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-error text-sm">
-          {error}
-        </p>
-      )}
+      <ProfileFeedback error={error} message={message} reveal />
     </section>
   );
 }

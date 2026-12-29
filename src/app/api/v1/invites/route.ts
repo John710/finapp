@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { insertReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
+import { normalizeAccountEmail } from "@/lib/account-login";
 import { getUserLang, jsonError, resolveUser, storageNow, toSnakeKeys } from "@/lib/session";
 
 /** How long a fresh invite stays usable unless the administrator says otherwise. */
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest) {
     .select({
       id: schema.invites.id,
       code: schema.invites.code,
+      email: schema.invites.email,
       role: schema.invites.role,
       createdAt: schema.invites.createdAt,
       expiresAt: schema.invites.expiresAt,
@@ -35,6 +37,7 @@ export async function GET(request: NextRequest) {
 }
 
 interface CreateInviteBody {
+  email?: unknown;
   role?: string;
   expires_in_days?: number;
 }
@@ -48,6 +51,8 @@ export async function POST(request: NextRequest) {
     return jsonError("errors.not_allowed", lang, 403);
   }
   const body = (await request.json().catch(() => ({}))) as CreateInviteBody;
+  const email = typeof body?.email === "string" ? normalizeAccountEmail(body.email) : null;
+  if (!email) return jsonError("registration.invalidEmail", lang, 400);
   const role = body.role === "admin" ? "admin" : "user";
   const rawDays = body.expires_in_days;
   const days = Number.isInteger(rawDays)
@@ -58,13 +63,14 @@ export async function POST(request: NextRequest) {
 
   const created = await insertReturning(
     schema.invites,
-    { code, role, createdBy: resolved.user.userId, expiresAt },
+    { code, email, role, createdBy: resolved.user.userId, expiresAt },
     schema.invites.id,
   );
   return NextResponse.json(
     {
       id: created.id,
       code: created.code,
+      email: created.email,
       role: created.role,
       created_at: created.createdAt,
       expires_at: created.expiresAt,

@@ -93,7 +93,7 @@ export function NotificationPrefsSection() {
               </div>
             );
           })}
-          <ProfileFeedback error={task.error} message={task.message} />
+          <ProfileFeedback error={task.error} message={task.message} reveal />
         </div>
       ) : loadError ? (
         <div className="flex items-center justify-between gap-3">

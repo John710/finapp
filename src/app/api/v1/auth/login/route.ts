@@ -34,8 +34,8 @@ interface LoginBody {
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as LoginBody;
   const lang = getReqLang(request.headers, body.language);
-  const login = body.login ?? "";
-  const password = body.password ?? "";
+  const login = typeof body.login === "string" ? body.login.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
 
   if (rateLimited(`login:${clientIp(request.headers)}`)) {
     return jsonError("errors.too_many_requests", lang, 429);
@@ -46,20 +46,22 @@ export async function POST(request: NextRequest) {
     headers: Headers;
   };
   try {
-    signIn = (await auth.api.signInUsername({
-      body: { username: login, password },
+    const options = {
       headers: new Headers({ cookie: request.headers.get("cookie") ?? "" }),
-      returnHeaders: true,
-    })) as unknown as typeof signIn;
+      returnHeaders: true as const,
+    };
+    signIn = (await (login.includes("@")
+      ? auth.api.signInEmail({ ...options, body: { email: login, password } })
+      : auth.api.signInUsername({
+          ...options,
+          body: { username: login, password },
+        }))) as unknown as typeof signIn;
   } catch (err) {
     // 422 covers a syntactically invalid username (the plugin rejects the
     // value before any lookup): it is still just invalid credentials, and
     // answering differently would leak which usernames even parse.
     if (!isApiStatus(err, 401) && !isApiStatus(err, 400) && !isApiStatus(err, 422)) throw err;
-    console.warn(
-      { login, ip: clientIp(request.headers), reason: "invalid_credentials" },
-      "Login failed",
-    );
+    console.warn({ ip: clientIp(request.headers), reason: "invalid_credentials" }, "Login failed");
     return jsonError("auth.invalid_credentials", lang, 401);
   }
 

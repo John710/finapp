@@ -29,13 +29,14 @@ function storedTime(value: unknown): number {
 }
 
 /** The invite behind a code, when it is still unused and unexpired. */
-export async function usableInvite(code: unknown) {
+export async function inspectInvite(code: unknown) {
   const value = String(code || "").trim();
-  if (!value) return null;
+  if (!value) return { status: "invalid" } as const;
   const rows = await db
     .select({
       id: schema.invites.id,
       role: schema.invites.role,
+      email: schema.invites.email,
       expiresAt: schema.invites.expiresAt,
       usedAt: schema.invites.usedAt,
     })
@@ -43,9 +44,16 @@ export async function usableInvite(code: unknown) {
     .where(eq(schema.invites.code, value))
     .limit(1);
   const invite = rows[0];
-  if (!invite || invite.usedAt !== null) return null;
-  if (invite.expiresAt !== null && !(storedTime(invite.expiresAt) > Date.now())) return null;
-  return invite;
+  if (!invite) return { status: "invalid" } as const;
+  if (invite.usedAt !== null) return { status: "used" } as const;
+  if (invite.expiresAt !== null && !(storedTime(invite.expiresAt) > Date.now()))
+    return { status: "expired" } as const;
+  return { status: "ready", invite } as const;
+}
+
+export async function usableInvite(code: unknown) {
+  const result = await inspectInvite(code);
+  return result.status === "ready" ? result.invite : null;
 }
 
 export type InviteClaim = SharedInviteClaim<number>;

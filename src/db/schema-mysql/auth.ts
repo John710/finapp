@@ -80,6 +80,7 @@ export const invites = mysqlTable(
   {
     id: int().autoincrement().primaryKey(),
     code: varchar({ length: 64 }).notNull(),
+    email: varchar("email", { length: 254 }),
     role: varchar({ length: 16 }).default("user").notNull(),
     createdBy: int("created_by"),
     createdAt: datetime("created_at", { mode: "string" }).default(sql`CURRENT_TIMESTAMP`).notNull(),

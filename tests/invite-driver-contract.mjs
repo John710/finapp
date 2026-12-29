@@ -28,7 +28,7 @@ export async function inviteDriverContract(test, { db, schema, dialect, app, ins
   // MySQL DATETIME(0) rounds fractional writes; align the fixture clock to stored precision.
   let time = Math.floor(Date.now() / 1000) * 1000;
   const stamp = (value) =>
-    app === "finapp"
+    app === "finapp" || app === "fitapp"
       ? new Date(value).toISOString().slice(0, -1).replace("T", " ")
       : new Date(value);
   const consumedAt = app === "familee" ? "acceptedAt" : "usedAt";
@@ -135,7 +135,7 @@ export async function inviteDriverContract(test, { db, schema, dialect, app, ins
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-      if (app !== "finapp") values.id = randomUUID();
+      if (app !== "finapp" && app !== "fitapp") values.id = randomUUID();
       await db.insert(credential).values(values);
       assert.equal(affectedRows(await discard(authUser.id)), 0);
       assert.equal(
@@ -156,6 +156,14 @@ export async function inviteDriverContract(test, { db, schema, dialect, app, ins
           slug: `fixture-${randomUUID()}`,
           title: "Fixture",
           createdBy: domainUser.id,
+        });
+      else if (app === "fitapp")
+        await insert(schema.products, {
+          userId: domainUser.id,
+          name: "Fixture",
+          source: "custom",
+          unitKind: "g",
+          kcal: "100",
         });
       else await insert(schema.accounts, { userId: domainUser.id, name: "Fixture", type: "cash" });
       assert.equal(affectedRows(await discard(domainUser.id)), 0);

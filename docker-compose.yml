@@ -3,6 +3,15 @@ services:
     image: postgres:17-alpine
     container_name: finapp-db
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    # Resources: standalone sample database; modest ceiling for a single-user install.
+    mem_limit: 512m
+    mem_reservation: 256m
+    cpus: "0.50"
+    networks:
+      default:
+        ipv4_address: 172.29.0.2
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-finapp}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (e.g. openssl rand -hex 16)}
@@ -36,6 +45,14 @@ services:
       # Optional: unset, the entrypoint generates one into the data volume.
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:6253}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_CLIENT_SECRET_FILE: ${OIDC_CLIENT_SECRET_FILE:-}
+      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
+      AUTH_SMTP_FROM: ${AUTH_SMTP_FROM:-}
+      AUTH_SMTP_URL: ${AUTH_SMTP_URL:-}
+      AUTH_SMTP_URL_FILE: ${AUTH_SMTP_URL_FILE:-}
       PORT: ${PORT:-6253}
       TZ: ${TZ:-UTC}
       DEFAULT_LANG: ${DEFAULT_LANG:-en}
@@ -52,7 +69,20 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
+    # Resources: same ceilings as on the home server (memory peak ~103 MiB there).
+    mem_limit: 512m
+    mem_reservation: 256m
+    cpus: "0.50"
+    networks:
+      default:
+        ipv4_address: 172.29.0.3
 
 volumes:
   finapp_db_data:
   finapp_data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24

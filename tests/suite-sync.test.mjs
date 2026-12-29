@@ -17,7 +17,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const directory = mkdtempSync(path.join(os.tmpdir(), "suite-source-contract-"));
-const projects = ["homehub", "familee", "finapp", "homebro"];
+const projects = ["homehub", "familee", "finapp", "fitapp", "homebro"];
 const source = "export const value = 1;\n";
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const script = fileURLToPath(new URL("../scripts/check-suite.mjs", import.meta.url));
@@ -86,7 +86,7 @@ describe("copied suite source gate", () => {
     assert.equal(run().status, 0);
     const checked = run(...peers);
     assert.equal(checked.status, 0, checked.stderr);
-    assert.match(checked.stdout, /4 copies/);
+    assert.match(checked.stdout, /5 copies/);
   });
 
   it("fails on source drift or peer manifest drift", () => {
@@ -111,13 +111,13 @@ describe("copied suite source gate", () => {
     const { base, run, peers } = fixture();
     const target = path.join(base, "homehub/scripts/suite-files.json");
     const before = readFileSync(target, "utf8");
-    assert.match(run("--refresh").stderr, /all four/);
+    assert.match(run("--refresh").stderr, /all five/);
     writeFileSync(path.join(base, "finapp/common.mjs"), "different\n");
     assert.match(run("--refresh", ...peers).stderr, /copies differ/);
     assert.equal(readFileSync(target, "utf8"), before);
   });
 
-  it("refreshes identical changes in all four copies and subsequently checks them", () => {
+  it("refreshes identical changes in all five copies and subsequently checks them", () => {
     const { base, run, peers } = fixture();
     const changed = source.replace("1", "2");
     for (const project of projects) {

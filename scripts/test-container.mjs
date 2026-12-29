@@ -45,7 +45,7 @@ try {
   const variable =
     app === "homehub"
       ? "APP_ENCRYPTION_KEY"
-      : app === "finapp"
+      : app === "finapp" || app === "fitapp"
         ? "ENCRYPTION_KEY"
         : app === "familee"
           ? "BETTER_AUTH_SECRET"

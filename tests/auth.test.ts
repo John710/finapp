@@ -38,6 +38,7 @@ describe("plugin-created accounts", () => {
   it("signs in with the exact and the lowercased username", async () => {
     const id = await createUserAccount({
       login: "Alice",
+      email: "alice@example.com",
       password: "alice-password-123",
       role: "user",
     });
@@ -114,7 +115,11 @@ describe("migrated legacy accounts (migration 0001 shape)", () => {
 describe("registration choke (databaseHooks)", () => {
   it("refuses a later account without an invite", async () => {
     await assert.rejects(
-      createUserAccount({ login: "gatecrash", password: "gatecrash-password-1" }),
+      createUserAccount({
+        login: "gatecrash",
+        email: "gatecrash@example.com",
+        password: "gatecrash-password-1",
+      }),
       (err: unknown) => {
         const e = err as { statusCode?: number; status?: number | string };
         return e.statusCode === 403 || e.status === 403 || e.status === "FORBIDDEN";
@@ -128,6 +133,7 @@ describe("registration choke (databaseHooks)", () => {
     await db.insert(schema.invites).values({ code, role: "user", expiresAt });
     const id = await createUserAccount({
       login: "invited",
+      email: "invited@example.com",
       password: "invited-password-123",
       inviteCode: code,
     });
@@ -137,6 +143,7 @@ describe("registration choke (databaseHooks)", () => {
     await assert.rejects(
       createUserAccount({
         login: "seconduse",
+        email: "seconduse@example.com",
         password: "seconduse-password-1",
         inviteCode: code,
       }),

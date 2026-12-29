@@ -1,0 +1,1 @@
+ALTER TABLE invites ADD COLUMN email VARCHAR(254);

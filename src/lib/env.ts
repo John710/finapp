@@ -25,6 +25,13 @@ const envSchema = z.object({
     .optional()
     .transform((value) => parsePositiveInteger(value, 6253, "PORT", 65535)),
   NODE_ENV: z.string().default("development"),
+  AUTH_SMTP_URL: z
+    .string()
+    .url()
+    .regex(/^smtps?:\/\//)
+    .or(z.literal(""))
+    .optional(),
+  AUTH_SMTP_FROM: z.string().optional(),
   DATABASE_URL: z.string().min(1).default("file:./data/finapp.db"),
   DATA_DIR: z.string().optional(),
   BETTER_AUTH_SECRET: z.string().optional(),

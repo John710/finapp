@@ -1,6 +1,6 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { copyText } from "@/lib/clipboard";
 import type { ProfileApiKey } from "@/lib/profile-contract";
@@ -25,6 +25,10 @@ export function ApiKeysPanel({
   const [name, setName] = useState("");
   const [secret, setSecret] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const receipt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (secret) receipt.current?.scrollIntoView({ block: "nearest" });
+  }, [secret]);
   function create(event: FormEvent) {
     event.preventDefault();
     void task.run(async () => {
@@ -69,7 +73,7 @@ export function ApiKeysPanel({
         </button>
       </form>
       {secret && (
-        <div className="flex flex-col gap-2 rounded-box bg-base-200 p-3">
+        <div ref={receipt} className="flex scroll-my-24 flex-col gap-2 rounded-box bg-base-200 p-3">
           <p className="text-sm">{t("onceSecretHint")}</p>
           <code className="break-all font-mono text-sm">{secret}</code>
           <button
@@ -123,7 +127,7 @@ export function ApiKeysPanel({
       ) : (
         <p className="text-base-content/60 text-sm">{t("noApiKeys")}</p>
       )}
-      <ProfileFeedback {...task} />
+      <ProfileFeedback {...task} reveal />
     </ProfileSection>
   );
 }

@@ -75,6 +75,7 @@ export const invites = sqliteTable(
   {
     id: integer().primaryKey({ autoIncrement: true }),
     code: text().notNull(),
+    email: text("email"),
     role: text().default("user").notNull(),
     createdBy: integer("created_by"),
     createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),

@@ -91,12 +91,43 @@ before(async () => {
 
   // Exercise the real setup route and its outer DB lock, not just the helper.
   const { POST: setup } = await import("../src/app/api/v1/setup/route.ts");
+  for (const [login, password, code] of [
+    ["Администратор", "fixture-password-123", "INVALID_LOGIN"],
+    ["admin-name", "fixture-password-123", "INVALID_LOGIN"],
+    ["a".repeat(31), "fixture-password-123", "INVALID_LOGIN"],
+    ["boundaryadmin", "too-short", "PASSWORD_TOO_SHORT"],
+    [123, "fixture-password-123", "INVALID_REQUEST"],
+  ] as const) {
+    const invalid = await setup(
+      request(
+        "/api/v1/setup",
+        { origin },
+        { login, email: "boundaryadmin@example.com", password, language: "ru" },
+      ),
+    );
+    assert.equal(invalid.status, 400);
+    assert.equal((await invalid.json()).error, code);
+  }
+  const missingEmail = await setup(
+    request(
+      "/api/v1/setup",
+      { origin },
+      {
+        login: "boundaryadmin",
+        password: "fixture-password-123",
+      },
+    ),
+  );
+  assert.equal(missingEmail.status, 400);
+  assert.equal((await missingEmail.json()).error, "INVALID_EMAIL");
+  assert.deepEqual(await db.select({ id: schema.users.id }).from(schema.users), []);
   const response = await setup(
     request(
       "/api/v1/setup",
       { origin },
       {
         login: "boundaryadmin",
+        email: "BoundaryAdmin@Example.com",
         password: "fixture-password-123",
         language: "en",
       },
@@ -107,6 +138,7 @@ before(async () => {
   assert.ok(admin);
   adminId = admin.id;
   assert.equal(admin.role, "admin");
+  assert.equal(admin.email, "boundaryadmin@example.com");
   assert.equal(admin.bootstrapKey, "initial-admin");
 
   const login = await authPost(
@@ -125,6 +157,18 @@ before(async () => {
     .map((value) => value.split(";")[0])
     .join("; ");
   assert.match(sessionCookie, /session_token=/);
+  const { POST: loginRoute } = await import("../src/app/api/v1/auth/login/route.ts");
+  const emailLogin = await loginRoute(
+    request(
+      "/api/v1/auth/login",
+      { origin },
+      {
+        login: "boundaryadmin@example.com",
+        password: "fixture-password-123",
+      },
+    ),
+  );
+  assert.equal(emailLogin.status, 200);
   tokenOwnerId = await createUserAccount({
     login: "tokenowner",
     password: "fixture-password-123",
@@ -156,6 +200,7 @@ describe("internal account-creation capability", () => {
         { origin, cookie: sessionCookie },
         {
           login: "adminmade",
+          email: "adminmade@example.com",
           password: "fixture-password-123",
           role: "user",
         },
@@ -194,14 +239,40 @@ describe("internal account-creation capability", () => {
 
   it("preserves invite-route creation and consumes its invite", async () => {
     const code = "boundary-route-invite";
-    await db.insert(schema.invites).values({ code, role: "user" });
-    const { POST: accept } = await import("../src/app/api/v1/invite/[code]/route.ts");
+    await db
+      .insert(schema.invites)
+      .values({ code, role: "user", email: "routeinvited@example.com" });
+    const { GET: lookup, POST: accept } = await import("../src/app/api/v1/invite/[code]/route.ts");
+    const params = { params: Promise.resolve({ code }) };
+    const details = await lookup(
+      request(`/api/v1/invite/${code}`, { origin }, undefined, "GET"),
+      params,
+    );
+    assert.equal((await details.json()).email, "routeinvited@example.com");
+    assert.equal(details.headers.get("cache-control"), "private, no-store");
+    const mismatch = await accept(
+      request(
+        `/api/v1/invite/${code}`,
+        { origin },
+        {
+          login: "routeinvited",
+          email: "wrong@example.com",
+          password: "fixture-password-123",
+        },
+      ),
+      params,
+    );
+    assert.equal(mismatch.status, 403);
+    const [available] = await db.select().from(schema.invites).where(eq(schema.invites.code, code));
+    assert.equal(available?.usedAt, null);
+    assert.equal(available?.reservationToken, null);
     const response = await accept(
       request(
         `/api/v1/invite/${code}`,
         { origin },
         {
           login: "routeinvited",
+          email: "RouteInvited@example.com",
           password: "fixture-password-123",
         },
       ),
@@ -216,6 +287,7 @@ describe("internal account-creation capability", () => {
         { origin },
         {
           login: "routereused",
+          email: "routereused@example.com",
           password: "fixture-password-123",
         },
       ),
@@ -226,11 +298,16 @@ describe("internal account-creation capability", () => {
 
   it("accepts and consumes the OIDC invite cookie at the shared creation hook", async () => {
     const code = "oidc/invite cookie";
-    await db.insert(schema.invites).values({ code, role: "admin" });
+    await db
+      .insert(schema.invites)
+      .values({ code, role: "admin", email: "cookieinvited@example.com" });
     const headers = {
       cookie: `finapp_oidc_invite=${encodeURIComponent(code)}`,
       "x-finapp-internal": "forged",
     };
+    const mismatch = await signup("cookiewrong", headers);
+    assert.equal(mismatch.status, 403);
+    assert.equal((await mismatch.json()).code, "INVITATION_EMAIL_MISMATCH");
     const response = await signup("cookieinvited", headers);
     assert.equal(response.status, 200);
     const [user] = await db

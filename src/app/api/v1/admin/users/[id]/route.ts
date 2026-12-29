@@ -2,11 +2,14 @@ import bcrypt from "bcryptjs";
 import { and, count, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { updateReturning } from "@/db/helpers";
 import { db } from "@/db/index";
 import { schema } from "@/db/schema";
 import { passwordTooLong } from "@/lib/credentials";
 import { errorBody } from "@/lib/i18n-server";
+import { hasPasswordCredential } from "@/lib/password-credential";
+import { NEW_PASSWORD_MIN } from "@/lib/profile-contract";
 import { getUserLang, jsonError, parseIdParam, resolveUser, storageNow } from "@/lib/session";
 
 /** Every credential that outlives a password reset: sessions, API tokens, feed tokens. */
@@ -19,11 +22,11 @@ async function revokeUserCredentials(userId: number): Promise<void> {
     .where(eq(schema.recurringFeedTokens.userId, userId));
 }
 
-interface PatchUserBody {
-  password?: string;
-  role?: string;
-  reset_2fa?: boolean;
-}
+const patchUserBody = z.object({
+  password: z.string().optional(),
+  role: z.enum(["admin", "user"]).optional(),
+  reset_2fa: z.boolean().optional(),
+});
 
 /** PATCH /api/v1/admin/users/:id — role, password reset, 2FA recovery. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -36,11 +39,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const userId = resolved.user.userId;
   const id = parseIdParam((await params).id);
   if (id === null) return jsonError("errors.invalid_request", lang, 400);
-  const body = (await request.json().catch(() => ({}))) as PatchUserBody;
-  const { password, role, reset_2fa: reset2fa } = body;
+  const parsed = patchUserBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError("errors.invalid_request", lang, 400);
+  const { password, role, reset_2fa: reset2fa } = parsed.data;
 
-  if (password && passwordTooLong(password)) {
-    return jsonError("auth.password_too_long", lang, 400);
+  if (password !== undefined) {
+    if (password.length < NEW_PASSWORD_MIN) return jsonError("auth.password_too_short", lang, 400);
+    if (passwordTooLong(password)) return jsonError("auth.password_too_long", lang, 400);
+    if (!(await hasPasswordCredential(id))) {
+      const [target] = await db
+        .select({ id: schema.users.id })
+        .from(schema.users)
+        .where(eq(schema.users.id, id))
+        .limit(1);
+      return target
+        ? jsonError("suiteProfile.passwordless", lang, 422)
+        : jsonError("errors.user_not_found", lang, 404);
+    }
   }
   if (role === "user" && id === userId) {
     return jsonError("errors.admin_last", lang, 400);

@@ -2,11 +2,92 @@
   "version": 1,
   "files": [
     {
+      "id": "src/lib/account-login.ts",
+      "copies": {
+        "homehub": "src/lib/account-login.ts",
+        "familee": "src/lib/account-login.ts",
+        "finapp": "src/lib/account-login.ts",
+        "fitapp": "src/lib/account-login.ts"
+      },
+      "sha256": "3841031b12acbef2b17a8a8ec91c07d36e716ce1e70a9c85f2b886b8deb003f5"
+    },
+    {
+      "id": "src/components/auth/registration-fields.ts",
+      "copies": {
+        "homehub": "src/components/auth/registration-fields.ts",
+        "familee": "src/components/auth/registration-fields.ts",
+        "finapp": "src/components/auth/registration-fields.ts",
+        "fitapp": "src/components/auth/registration-fields.ts"
+      },
+      "sha256": "706f87776d93e7c2f9bc147294cd68697c8707d314823eb7987d7098b0ab1ecb"
+    },
+    {
+      "id": "messages/en.json#registration",
+      "copies": {
+        "homehub": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "familee": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "finapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "fitapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "registration"
+          ]
+        }
+      },
+      "sha256": "7f5a882b587e49cca29f4301bdc2d33b8c1f3c631b9c65633bffa41b7b073a7f"
+    },
+    {
+      "id": "messages/ru.json#registration",
+      "copies": {
+        "homehub": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "familee": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "finapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "registration"
+          ]
+        },
+        "fitapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "registration"
+          ]
+        }
+      },
+      "sha256": "5d93740368bef945c10cd1e003fddca0c943936d185a768e6d442fcfbe46368e"
+    },
+    {
       "id": ".dockerignore",
       "copies": {
         "homehub": ".dockerignore",
         "familee": ".dockerignore",
-        "finapp": ".dockerignore"
+        "finapp": ".dockerignore",
+        "fitapp": ".dockerignore"
       },
       "sha256": "4f203ba1a4049f20f4f66d2bb5c84fc278a437acf86b4c92018fcff5e323fc0b"
     },
@@ -16,9 +97,10 @@
         "homehub": ".github/workflows/docker.yml",
         "familee": ".github/workflows/docker.yml",
         "finapp": ".github/workflows/docker.yml",
-        "homebro": ".github/workflows/docker.yml"
+        "homebro": ".github/workflows/docker.yml",
+        "fitapp": ".github/workflows/docker.yml"
       },
-      "sha256": "e046809360b71449634b687572753be31e96131fc465a2886d198f1796071443"
+      "sha256": "5169b5b07c3013698fcbdef8f503a95e809bb847c9927e6008c45c72055eea58"
     },
     {
       "id": "file-secrets-loader-inline",
@@ -41,6 +123,11 @@
         "homebro": {
           "end": "// suite:file-secrets:end",
           "path": "server.mjs",
+          "start": "// suite:file-secrets:start"
+        },
+        "fitapp": {
+          "end": "// suite:file-secrets:end",
+          "path": "scripts/runtime-env.mjs",
           "start": "// suite:file-secrets:start"
         }
       },
@@ -94,6 +181,12 @@
           "jsonPath": [
             "shell"
           ]
+        },
+        "fitapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "shell"
+          ]
         }
       },
       "sha256": "390d03b59378c509cde14fb6d5900fafc538bcdc529c7152acb5d6c0fe1c3d64"
@@ -118,9 +211,15 @@
           "jsonPath": [
             "suiteAuth"
           ]
+        },
+        "fitapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "suiteAuth"
+          ]
         }
       },
-      "sha256": "7842bcada196fe898e4c3390f3500bd8322d8c664b5f7a62fc4f194b336d72f4"
+      "sha256": "95ab34a296ecb3cc35a30063bfa3a15457cc94f7ff178b8a791e03399adf8483"
     },
     {
       "id": "messages/en.json#suiteDelivery",
@@ -138,6 +237,12 @@
           ]
         },
         "finapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "suiteDelivery"
+          ]
+        },
+        "fitapp": {
           "path": "messages/en.json",
           "jsonPath": [
             "suiteDelivery"
@@ -184,6 +289,12 @@
           "jsonPath": [
             "suiteProfile"
           ]
+        },
+        "fitapp": {
+          "path": "messages/en.json",
+          "jsonPath": [
+            "suiteProfile"
+          ]
         }
       },
       "sha256": "79cb3a63cf0faa20ab741fe998a872324b32fc8d11de4097091a28a3fe16b9e3"
@@ -204,6 +315,12 @@
           ]
         },
         "finapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "shell"
+          ]
+        },
+        "fitapp": {
           "path": "messages/ru.json",
           "jsonPath": [
             "shell"
@@ -232,9 +349,15 @@
           "jsonPath": [
             "suiteAuth"
           ]
+        },
+        "fitapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "suiteAuth"
+          ]
         }
       },
-      "sha256": "8835db9afaa0b0a7c492fbde16a9e7ab261e9bf3b2a17d64ca87894e580a3ab3"
+      "sha256": "fa53255c5e1591839bf51da8af5e05577153b6678daffdc2aed3c8697fd2705b"
     },
     {
       "id": "messages/ru.json#suiteDelivery",
@@ -252,6 +375,12 @@
           ]
         },
         "finapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "suiteDelivery"
+          ]
+        },
+        "fitapp": {
           "path": "messages/ru.json",
           "jsonPath": [
             "suiteDelivery"
@@ -298,6 +427,12 @@
           "jsonPath": [
             "suiteProfile"
           ]
+        },
+        "fitapp": {
+          "path": "messages/ru.json",
+          "jsonPath": [
+            "suiteProfile"
+          ]
         }
       },
       "sha256": "90651b3626c8cf8910445e5786ced7465fa6b71b47da378825bea30354ec06c6"
@@ -307,7 +442,8 @@
       "copies": {
         "homehub": "public/sw.js",
         "familee": "public/sw.js",
-        "finapp": "public/sw.js"
+        "finapp": "public/sw.js",
+        "fitapp": "public/sw.js"
       },
       "sha256": "7f7d021b6af0eee3e3dd69995375c1342ed1b741df31d04f1b6aded90adec748"
     },
@@ -316,7 +452,8 @@
       "copies": {
         "familee": "scripts/check-messages.mjs",
         "finapp": "scripts/check-messages.mjs",
-        "homehub": "scripts/check-messages.mjs"
+        "homehub": "scripts/check-messages.mjs",
+        "fitapp": "scripts/check-messages.mjs"
       },
       "sha256": "bc1974d4e90b3273192236a2895c605abd4fbc8ae2021437cabf3608697d9dbd"
     },
@@ -326,7 +463,8 @@
         "homehub": "scripts/release-notes.mjs",
         "familee": "scripts/release-notes.mjs",
         "finapp": "scripts/release-notes.mjs",
-        "homebro": "scripts/release-notes.mjs"
+        "homebro": "scripts/release-notes.mjs",
+        "fitapp": "scripts/release-notes.mjs"
       },
       "sha256": "535525167cf152545929addaca8ef1ea8067cc1a72a4b15faab1bf9c4f3868f2"
     },
@@ -336,16 +474,18 @@
         "homehub": "scripts/release.mjs",
         "familee": "scripts/release.mjs",
         "finapp": "scripts/release.mjs",
-        "homebro": "scripts/release.mjs"
+        "homebro": "scripts/release.mjs",
+        "fitapp": "scripts/release.mjs"
       },
-      "sha256": "ecb61c2fe51b86e28c779c47288743adc9d4aa7fbf55b690eeeaa919a22a5b7f"
+      "sha256": "269e630a551777fa21f7a26d4537c9727d8a19095acab05f1bcaeb810da5035e"
     },
     {
       "id": "scripts/runtime-env.mjs",
       "copies": {
         "homehub": "scripts/runtime-env.mjs",
         "familee": "scripts/runtime-env.mjs",
-        "finapp": "scripts/runtime-env.mjs"
+        "finapp": "scripts/runtime-env.mjs",
+        "fitapp": "scripts/runtime-env.mjs"
       },
       "sha256": "d0dcc661db5bf8090abf62069673c80571d569723d3b2a3f6e29320ef94b15fc"
     },
@@ -354,7 +494,8 @@
       "copies": {
         "homehub": "scripts/runtime-start.mjs",
         "familee": "scripts/runtime-start.mjs",
-        "finapp": "scripts/runtime-start.mjs"
+        "finapp": "scripts/runtime-start.mjs",
+        "fitapp": "scripts/runtime-start.mjs"
       },
       "sha256": "249fd4ce8ce5ea07803e7e1b7cbfa15628e713f7aa00cfcbb9870ea215543a6e"
     },
@@ -363,7 +504,8 @@
       "copies": {
         "homehub": "scripts/stage-drivers.mjs",
         "familee": "scripts/stage-drivers.mjs",
-        "finapp": "scripts/stage-drivers.mjs"
+        "finapp": "scripts/stage-drivers.mjs",
+        "fitapp": "scripts/stage-drivers.mjs"
       },
       "sha256": "57649b320402b90c43a575aa661a4e3ef9f8fd2a6ee73dcb79915fac1e3651d4"
     },
@@ -373,26 +515,29 @@
         "homehub": "scripts/test-container.mjs",
         "familee": "scripts/test-container.mjs",
         "finapp": "scripts/test-container.mjs",
-        "homebro": "scripts/test-container.mjs"
+        "homebro": "scripts/test-container.mjs",
+        "fitapp": "scripts/test-container.mjs"
       },
-      "sha256": "1a6210f4e117fc8ec6a08c4536ed091589d0e3b6320d882ac64e457c6cba2868"
+      "sha256": "ac0d5b58c04b839686f25101695087cec5fc4fb81f29a022834fed5b29a8804a"
     },
     {
       "id": "scripts/test-databases.mjs",
       "copies": {
         "homehub": "scripts/test-databases.mjs",
         "familee": "scripts/test-databases.mjs",
-        "finapp": "scripts/test-databases.mjs"
+        "finapp": "scripts/test-databases.mjs",
+        "fitapp": "scripts/test-databases.mjs"
       },
-      "sha256": "e73fd8e33d6839f767031237e2462acda59b65f090539a6c79de85d96daa36fb"
+      "sha256": "41d4d8cbd72da08bd41f67c6dcc3b66edb7d1c862ead263570695a31b8d05187"
     },
     {
       "id": "scripts/test-db-adapter.mjs",
-      "sha256": "6101cbb7530d004d347fc97e43bc88282845aa90fae892e97f7eecb045f6e616",
+      "sha256": "88ccbd4b2640f58e55664cec78fc52f32055256f9fe5b5893d2a55fa2b42af7b",
       "copies": {
         "homehub": "scripts/test-db-adapter.mjs",
         "familee": "scripts/test-db-adapter.mjs",
-        "finapp": "scripts/test-db-adapter.mjs"
+        "finapp": "scripts/test-db-adapter.mjs",
+        "fitapp": "scripts/test-db-adapter.mjs"
       }
     },
     {
@@ -401,7 +546,8 @@
       "copies": {
         "homehub": "scripts/test-db-core.mjs",
         "familee": "scripts/test-db-core.mjs",
-        "finapp": "scripts/test-db-core.mjs"
+        "finapp": "scripts/test-db-core.mjs",
+        "fitapp": "scripts/test-db-core.mjs"
       }
     },
     {
@@ -410,7 +556,8 @@
         "homehub": "scripts/test-unit.mjs",
         "familee": "scripts/test-unit.mjs",
         "finapp": "scripts/test-unit.mjs",
-        "homebro": "scripts/test-unit.mjs"
+        "homebro": "scripts/test-unit.mjs",
+        "fitapp": "scripts/test-unit.mjs"
       },
       "sha256": "17a9c812a22a6604943de277c579a9035847e6202c8397f026735466d2daeb1e"
     },
@@ -419,7 +566,8 @@
       "copies": {
         "homehub": "src/app/api/profile/delivery/route.ts",
         "familee": "src/app/api/profile/delivery/route.ts",
-        "finapp": "src/app/api/profile/delivery/route.ts"
+        "finapp": "src/app/api/profile/delivery/route.ts",
+        "fitapp": "src/app/api/profile/delivery/route.ts"
       },
       "sha256": "e9cb0b5182c0f5cb11e0d4bfd73ec0b83878ca6978aa0e77848bdd9540ef0293"
     },
@@ -428,7 +576,8 @@
       "copies": {
         "homehub": "src/app/suite-theme.css",
         "familee": "src/app/suite-theme.css",
-        "finapp": "src/app/suite-theme.css"
+        "finapp": "src/app/suite-theme.css",
+        "fitapp": "src/app/suite-theme.css"
       },
       "sha256": "a937b17e191f208c5d2cafcb838f822758fbcc48355f69dbdb0ca601cf4413f3"
     },
@@ -437,7 +586,8 @@
       "copies": {
         "finapp": "src/components/auth/account-form.tsx",
         "homehub": "src/components/auth/account-form.tsx",
-        "familee": "src/components/auth/account-form.tsx"
+        "familee": "src/components/auth/account-form.tsx",
+        "fitapp": "src/components/auth/account-form.tsx"
       },
       "sha256": "7818a3ed5c00810a5c52c6a5b4ab3a28041b126b9e78c403e5fa0745e0dd7956"
     },
@@ -446,7 +596,8 @@
       "copies": {
         "finapp": "src/components/auth/auth-shell.tsx",
         "homehub": "src/components/auth/auth-shell.tsx",
-        "familee": "src/components/auth/auth-shell.tsx"
+        "familee": "src/components/auth/auth-shell.tsx",
+        "fitapp": "src/components/auth/auth-shell.tsx"
       },
       "sha256": "857d08961d2e5664819289520847b597c118b0814f131036bf8e0925da4d2184"
     },
@@ -464,14 +615,15 @@
         "homehub": "src/components/auth/sign-in-form.tsx",
         "familee": "src/components/auth/sign-in-form.tsx"
       },
-      "sha256": "bd7c051efb9ffe40e6d44d54bc5eeb99b92a62ca6d1238c414f9c2bf011f6224"
+      "sha256": "a3d1d10cdd136eba785231aabf6f1e0ed65cc308108227bb36586c821134dfae"
     },
     {
       "id": "src/components/layout/command-palette.tsx",
       "copies": {
         "finapp": "src/components/layout/command-palette.tsx",
         "homehub": "src/components/layout/command-palette.tsx",
-        "familee": "src/components/layout/command-palette.tsx"
+        "familee": "src/components/layout/command-palette.tsx",
+        "fitapp": "src/components/layout/command-palette.tsx"
       },
       "sha256": "bdeff778bcc8d7d8310d4fd825117c4ba7ef1cc80141305a66c4a112bf2c9c8f"
     },
@@ -481,7 +633,8 @@
       "copies": {
         "homehub": "src/components/layout/help-dialog.tsx",
         "familee": "src/components/layout/help-dialog.tsx",
-        "finapp": "src/components/layout/help-dialog.tsx"
+        "finapp": "src/components/layout/help-dialog.tsx",
+        "fitapp": "src/components/layout/help-dialog.tsx"
       }
     },
     {
@@ -490,7 +643,8 @@
       "copies": {
         "homehub": "src/components/layout/notification-bell.tsx",
         "familee": "src/components/layout/notification-bell.tsx",
-        "finapp": "src/components/layout/notification-bell.tsx"
+        "finapp": "src/components/layout/notification-bell.tsx",
+        "fitapp": "src/components/layout/notification-bell.tsx"
       }
     },
     {
@@ -499,7 +653,8 @@
       "copies": {
         "homehub": "src/components/layout/profile-menu.tsx",
         "familee": "src/components/layout/profile-menu.tsx",
-        "finapp": "src/components/layout/profile-menu.tsx"
+        "finapp": "src/components/layout/profile-menu.tsx",
+        "fitapp": "src/components/layout/profile-menu.tsx"
       }
     },
     {
@@ -508,7 +663,18 @@
       "copies": {
         "homehub": "src/components/layout/site-footer.tsx",
         "familee": "src/components/layout/site-footer.tsx",
-        "finapp": "src/components/layout/site-footer.tsx"
+        "finapp": "src/components/layout/site-footer.tsx",
+        "fitapp": "src/components/layout/site-footer.tsx"
+      }
+    },
+    {
+      "id": "src/components/layout/mobile-tab-bar.tsx",
+      "sha256": "80ee88c3dc989cdb2a1cb98b590bef7ff7b6b5f25d7b2fbd4a167c197cad7fd3",
+      "copies": {
+        "finapp": "src/components/layout/mobile-tab-bar.tsx",
+        "familee": "src/components/layout/mobile-tab-bar.tsx",
+        "homehub": "src/components/layout/mobile-tab-bar.tsx",
+        "fitapp": "src/components/layout/mobile-tab-bar.tsx"
       }
     },
     {
@@ -516,7 +682,8 @@
       "copies": {
         "finapp": "src/components/layout/site-frame.tsx",
         "homehub": "src/components/layout/site-frame.tsx",
-        "familee": "src/components/layout/site-frame.tsx"
+        "familee": "src/components/layout/site-frame.tsx",
+        "fitapp": "src/components/layout/site-frame.tsx"
       },
       "sha256": "0b5eb5b11f437476dc6eb283ca9008ec4eb7b40e6ce69ce5ee86850d8086a530"
     },
@@ -526,7 +693,8 @@
       "copies": {
         "homehub": "src/components/layout/site-header.tsx",
         "familee": "src/components/layout/site-header.tsx",
-        "finapp": "src/components/layout/site-header.tsx"
+        "finapp": "src/components/layout/site-header.tsx",
+        "fitapp": "src/components/layout/site-header.tsx"
       }
     },
     {
@@ -535,7 +703,8 @@
       "copies": {
         "homehub": "src/components/layout/version-line.tsx",
         "familee": "src/components/layout/version-line.tsx",
-        "finapp": "src/components/layout/version-line.tsx"
+        "finapp": "src/components/layout/version-line.tsx",
+        "fitapp": "src/components/layout/version-line.tsx"
       }
     },
     {
@@ -544,7 +713,8 @@
       "copies": {
         "homehub": "src/components/locale-switcher.tsx",
         "familee": "src/components/locale-switcher.tsx",
-        "finapp": "src/components/locale-switcher.tsx"
+        "finapp": "src/components/locale-switcher.tsx",
+        "fitapp": "src/components/locale-switcher.tsx"
       }
     },
     {
@@ -552,25 +722,28 @@
       "copies": {
         "homehub": "src/components/profile/api-keys-panel.tsx",
         "familee": "src/components/profile/api-keys-panel.tsx",
-        "finapp": "src/components/profile/api-keys-panel.tsx"
+        "finapp": "src/components/profile/api-keys-panel.tsx",
+        "fitapp": "src/components/profile/api-keys-panel.tsx"
       },
-      "sha256": "e8478cc24335cc23591e2fb62f8afa9f8a51aa55e665ea8f3b1dd984cba1c79a"
+      "sha256": "a94f635a19aa1d7f9d88a9ea67084c2d493b0b27f3d473c387ce2403c108a19e"
     },
     {
       "id": "src/components/profile/identity-section.tsx",
       "copies": {
         "homehub": "src/components/profile/identity-section.tsx",
         "familee": "src/components/profile/identity-section.tsx",
-        "finapp": "src/components/profile/identity-section.tsx"
+        "finapp": "src/components/profile/identity-section.tsx",
+        "fitapp": "src/components/profile/identity-section.tsx"
       },
-      "sha256": "b778b5088a323b3dd7cf1e4267826bcf23a95bd44f6b9468523debcaf6d728b5"
+      "sha256": "4d134796d2127948c3952ce16c45ec3883360590bd5b3d2bc977fad43247c721"
     },
     {
       "id": "src/components/profile/linked-account.tsx",
       "copies": {
         "homehub": "src/components/profile/linked-account.tsx",
         "familee": "src/components/profile/linked-account.tsx",
-        "finapp": "src/components/profile/linked-account.tsx"
+        "finapp": "src/components/profile/linked-account.tsx",
+        "fitapp": "src/components/profile/linked-account.tsx"
       },
       "sha256": "3761e1904f975e7b04a89bc09be3e343f16e1416abcfa08e1aedfb3b02777445"
     },
@@ -579,16 +752,18 @@
       "copies": {
         "homehub": "src/components/profile/notification-prefs-section.tsx",
         "familee": "src/components/profile/notification-prefs-section.tsx",
-        "finapp": "src/components/profile/notification-prefs-section.tsx"
+        "finapp": "src/components/profile/notification-prefs-section.tsx",
+        "fitapp": "src/components/profile/notification-prefs-section.tsx"
       },
-      "sha256": "44269294af6095184190adde0b80804725436ad15656b008446f08f1b4c522f0"
+      "sha256": "bf6aa9838f12e8e0f3520c5e6372ec4dadf30c96fb9c09b35dc7b889e9bddee9"
     },
     {
       "id": "src/components/profile/password-section.tsx",
       "copies": {
         "homehub": "src/components/profile/password-section.tsx",
         "familee": "src/components/profile/password-section.tsx",
-        "finapp": "src/components/profile/password-section.tsx"
+        "finapp": "src/components/profile/password-section.tsx",
+        "fitapp": "src/components/profile/password-section.tsx"
       },
       "sha256": "f7feaa23c6c333f4bff259d3f34470556bd9180aa90d8a017213b2587221d447"
     },
@@ -597,25 +772,28 @@
       "copies": {
         "homehub": "src/components/profile/profile-page.tsx",
         "familee": "src/components/profile/profile-page.tsx",
-        "finapp": "src/components/profile/profile-page.tsx"
+        "finapp": "src/components/profile/profile-page.tsx",
+        "fitapp": "src/components/profile/profile-page.tsx"
       },
-      "sha256": "75ee46ffa8066ce9b8f620d6d6c4abcb5798d2726eed1567c54f055642650654"
+      "sha256": "3867015c591ccc091275307b592fcfdc7b442c08a59641e9b30401a2158d07a8"
     },
     {
       "id": "src/components/profile/profile-ui.tsx",
       "copies": {
         "homehub": "src/components/profile/profile-ui.tsx",
         "familee": "src/components/profile/profile-ui.tsx",
-        "finapp": "src/components/profile/profile-ui.tsx"
+        "finapp": "src/components/profile/profile-ui.tsx",
+        "fitapp": "src/components/profile/profile-ui.tsx"
       },
-      "sha256": "e5744d68ef622f19d064636b6848cd28d2a93f7fb037c346b936369772146ce1"
+      "sha256": "7554ab0ebca1068d6c0177fb29709a17e69e8f5de5fec04b94f64f6aba30f1e8"
     },
     {
       "id": "src/components/profile/sessions-section.tsx",
       "copies": {
         "homehub": "src/components/profile/sessions-section.tsx",
         "familee": "src/components/profile/sessions-section.tsx",
-        "finapp": "src/components/profile/sessions-section.tsx"
+        "finapp": "src/components/profile/sessions-section.tsx",
+        "fitapp": "src/components/profile/sessions-section.tsx"
       },
       "sha256": "03daaab0d7343c98b96d490b7ca3bb17897e2f8de4eca72eeb63b18c78e013d4"
     },
@@ -624,7 +802,8 @@
       "copies": {
         "homehub": "src/components/profile/two-factor-section.tsx",
         "familee": "src/components/profile/two-factor-section.tsx",
-        "finapp": "src/components/profile/two-factor-section.tsx"
+        "finapp": "src/components/profile/two-factor-section.tsx",
+        "fitapp": "src/components/profile/two-factor-section.tsx"
       },
       "sha256": "02994e91c8356cfbc2030b23a5580bfbd2f691d562763025fda2417ecedd872a"
     },
@@ -633,18 +812,20 @@
       "copies": {
         "homehub": "src/components/settings/delivery-settings.tsx",
         "familee": "src/components/settings/delivery-settings.tsx",
-        "finapp": "src/components/settings/delivery-settings.tsx"
+        "finapp": "src/components/settings/delivery-settings.tsx",
+        "fitapp": "src/components/settings/delivery-settings.tsx"
       },
-      "sha256": "59102fdf42dbc7a4a587436a35b26c53b5b2f6847adb8d6a455f9fbe132f8b50"
+      "sha256": "bcce841a7ee1b2f6d8afd1b28d2795db9d88b1a6a342959bd3924680ef251469"
     },
     {
       "id": "src/components/settings/settings-frame.tsx",
       "copies": {
         "homehub": "src/components/settings/settings-frame.tsx",
         "familee": "src/components/settings/settings-frame.tsx",
-        "finapp": "src/components/settings/settings-frame.tsx"
+        "finapp": "src/components/settings/settings-frame.tsx",
+        "fitapp": "src/components/settings/settings-frame.tsx"
       },
-      "sha256": "837b2d05fe2b79061452e6018d95d277a8acac16d94d8312e347d4135415b940"
+      "sha256": "81cfa579596aac34ae9f6bd1e96be37de0630d127bd7a941c50fd6adba6403bc"
     },
     {
       "id": "src/components/theme-toggle.tsx",
@@ -652,7 +833,8 @@
       "copies": {
         "homehub": "src/components/theme-toggle.tsx",
         "familee": "src/components/theme-toggle.tsx",
-        "finapp": "src/components/theme-toggle.tsx"
+        "finapp": "src/components/theme-toggle.tsx",
+        "fitapp": "src/components/theme-toggle.tsx"
       }
     },
     {
@@ -661,7 +843,8 @@
       "copies": {
         "homehub": "src/components/tooltip.tsx",
         "familee": "src/components/tooltip.tsx",
-        "finapp": "src/components/tooltip.tsx"
+        "finapp": "src/components/tooltip.tsx",
+        "fitapp": "src/components/tooltip.tsx"
       }
     },
     {
@@ -670,7 +853,8 @@
       "copies": {
         "homehub": "src/components/ui/confirm-dialog.tsx",
         "familee": "src/components/ui/confirm-dialog.tsx",
-        "finapp": "src/components/ui/confirm-dialog.tsx"
+        "finapp": "src/components/ui/confirm-dialog.tsx",
+        "fitapp": "src/components/ui/confirm-dialog.tsx"
       }
     },
     {
@@ -679,7 +863,8 @@
       "copies": {
         "homehub": "src/components/ui/dialog-shell.tsx",
         "familee": "src/components/ui/dialog-shell.tsx",
-        "finapp": "src/components/ui/dialog-shell.tsx"
+        "finapp": "src/components/ui/dialog-shell.tsx",
+        "fitapp": "src/components/ui/dialog-shell.tsx"
       }
     },
     {
@@ -687,7 +872,8 @@
       "copies": {
         "finapp": "src/i18n/client-messages.ts",
         "homehub": "src/i18n/client-messages.ts",
-        "familee": "src/i18n/client-messages.ts"
+        "familee": "src/i18n/client-messages.ts",
+        "fitapp": "src/i18n/client-messages.ts"
       },
       "sha256": "b89ab219f18761651634c2d577eb179ffb2eaa9f23335d882f1c38eb03faef2e"
     },
@@ -696,7 +882,8 @@
       "copies": {
         "finapp": "src/i18n/client.ts",
         "homehub": "src/i18n/client.ts",
-        "familee": "src/i18n/client.ts"
+        "familee": "src/i18n/client.ts",
+        "fitapp": "src/i18n/client.ts"
       },
       "sha256": "e9cc68bac96a05c70853e9e8536a60c3c33c9025b727e6f2ac20b982367ea06d"
     },
@@ -706,7 +893,8 @@
       "copies": {
         "homehub": "src/i18n/core.ts",
         "familee": "src/i18n/core.ts",
-        "finapp": "src/i18n/core.ts"
+        "finapp": "src/i18n/core.ts",
+        "fitapp": "src/i18n/core.ts"
       }
     },
     {
@@ -714,7 +902,8 @@
       "copies": {
         "finapp": "src/i18n/formats.ts",
         "homehub": "src/i18n/formats.ts",
-        "familee": "src/i18n/formats.ts"
+        "familee": "src/i18n/formats.ts",
+        "fitapp": "src/i18n/formats.ts"
       },
       "sha256": "a5a52378cfc49a58a1824250c938cb8684a5ca2b583b6a2e9843a85a2d1901e7"
     },
@@ -723,7 +912,8 @@
       "copies": {
         "finapp": "src/i18n/locale-bootstrap.ts",
         "homehub": "src/i18n/locale-bootstrap.ts",
-        "familee": "src/i18n/locale-bootstrap.ts"
+        "familee": "src/i18n/locale-bootstrap.ts",
+        "fitapp": "src/i18n/locale-bootstrap.ts"
       },
       "sha256": "4e3c01db9ba62107934678feb65b24bca1bdb660f3405869fb576eb9dc7927cd"
     },
@@ -732,7 +922,8 @@
       "copies": {
         "finapp": "src/i18n/paths.ts",
         "homehub": "src/i18n/paths.ts",
-        "familee": "src/i18n/paths.ts"
+        "familee": "src/i18n/paths.ts",
+        "fitapp": "src/i18n/paths.ts"
       },
       "sha256": "897be2b971858a9dece71be3b47bc7bd13c02b42589ff2f90e47b4ed8959ab59"
     },
@@ -741,7 +932,8 @@
       "copies": {
         "finapp": "src/i18n/remember-locale.ts",
         "homehub": "src/i18n/remember-locale.ts",
-        "familee": "src/i18n/remember-locale.ts"
+        "familee": "src/i18n/remember-locale.ts",
+        "fitapp": "src/i18n/remember-locale.ts"
       },
       "sha256": "46b84ef3425b47df9d92b74d2921e1e6bb32f1612d372195ddc0370870b4447f"
     },
@@ -750,7 +942,8 @@
       "copies": {
         "finapp": "src/i18n/request.ts",
         "homehub": "src/i18n/request.ts",
-        "familee": "src/i18n/request.ts"
+        "familee": "src/i18n/request.ts",
+        "fitapp": "src/i18n/request.ts"
       },
       "sha256": "68c31a75b5bd03d239b2f715163ebf9cff250e8bed7c38abcf6d0363c410b3dd"
     },
@@ -759,7 +952,8 @@
       "copies": {
         "finapp": "src/i18n/routing.ts",
         "homehub": "src/i18n/routing.ts",
-        "familee": "src/i18n/routing.ts"
+        "familee": "src/i18n/routing.ts",
+        "fitapp": "src/i18n/routing.ts"
       },
       "sha256": "7d9ea43c29b5e31b13a2454703ca8953c7e2be40f78ae93aa6f1aab947dbce74"
     },
@@ -768,7 +962,8 @@
       "copies": {
         "finapp": "src/i18n/server-locale.ts",
         "homehub": "src/i18n/server-locale.ts",
-        "familee": "src/i18n/server-locale.ts"
+        "familee": "src/i18n/server-locale.ts",
+        "fitapp": "src/i18n/server-locale.ts"
       },
       "sha256": "071eef50c612c7e22d9e7426c06270994809b36c9b3087f6f11fb3b86fa0fee4"
     },
@@ -777,7 +972,8 @@
       "copies": {
         "homehub": "src/lib/api-key-token.ts",
         "familee": "src/lib/api-key-token.ts",
-        "finapp": "src/lib/api-key-token.ts"
+        "finapp": "src/lib/api-key-token.ts",
+        "fitapp": "src/lib/api-key-token.ts"
       },
       "sha256": "23b78bda7978ec6fa7ef70ea07c670c64c06cc9b4a19a34241a9681e65819dfb"
     },
@@ -786,7 +982,8 @@
       "copies": {
         "homehub": "src/lib/auth-client.ts",
         "familee": "src/lib/auth-client.ts",
-        "finapp": "src/lib/auth-client.ts"
+        "finapp": "src/lib/auth-client.ts",
+        "fitapp": "src/lib/auth-client.ts"
       },
       "sha256": "c0fe52cdb7a1cc555d2500d17040cc01157669fcfc3afd432eacba89c534b011"
     },
@@ -795,15 +992,25 @@
       "copies": {
         "homehub": "src/lib/avatar-store.ts",
         "familee": "src/lib/avatar-store.ts",
-        "finapp": "src/lib/avatar-store.ts"
+        "finapp": "src/lib/avatar-store.ts",
+        "fitapp": "src/lib/avatar-store.ts"
       },
       "sha256": "e07216a5461ff3a5d79a4c3fc9372e9a4102193d7cf4f050af977803f6eed0db"
+    },
+    {
+      "id": "src/components/dashboard/line-chart.tsx",
+      "copies": {
+        "finapp": "src/components/dashboard/line-chart.tsx",
+        "fitapp": "src/components/dashboard/line-chart.tsx"
+      },
+      "sha256": "9b7103ae7c587cf4fff828bb2aaeaa61c3f03ca60411ce21a6cb145030545ca1"
     },
     {
       "id": "src/lib/chart-path.ts",
       "copies": {
         "homehub": "src/lib/chart-path.ts",
-        "finapp": "src/lib/chart-path.ts"
+        "finapp": "src/lib/chart-path.ts",
+        "fitapp": "src/lib/chart-path.ts"
       },
       "sha256": "014c975838708e39e57ffbfb3f54cca4c3ede7b5357c83e8de7c834832474b12"
     },
@@ -812,7 +1019,8 @@
       "copies": {
         "homehub": "src/lib/clipboard.ts",
         "familee": "src/lib/clipboard.ts",
-        "finapp": "src/lib/clipboard.ts"
+        "finapp": "src/lib/clipboard.ts",
+        "fitapp": "src/lib/clipboard.ts"
       },
       "sha256": "541126837877826f8263f08e7228c809663608444fa1a17b45cd1c97e833bbd9"
     },
@@ -821,7 +1029,8 @@
       "copies": {
         "homehub": "src/lib/db-batch-adapters.ts",
         "familee": "src/lib/db-batch-adapters.ts",
-        "finapp": "src/lib/db-batch-adapters.ts"
+        "finapp": "src/lib/db-batch-adapters.ts",
+        "fitapp": "src/lib/db-batch-adapters.ts"
       },
       "sha256": "6d333fbbaf0be74917233ab82defafeba1c728457da3fa686181ba91d8b6f7ed"
     },
@@ -831,7 +1040,8 @@
       "copies": {
         "homehub": "src/lib/db-lease.ts",
         "familee": "src/lib/db-lease.ts",
-        "finapp": "src/lib/db-lease.ts"
+        "finapp": "src/lib/db-lease.ts",
+        "fitapp": "src/lib/db-lease.ts"
       }
     },
     {
@@ -840,7 +1050,8 @@
       "copies": {
         "homehub": "src/lib/db-result.ts",
         "familee": "src/lib/db-result.ts",
-        "finapp": "src/lib/db-result.ts"
+        "finapp": "src/lib/db-result.ts",
+        "fitapp": "src/lib/db-result.ts"
       }
     },
     {
@@ -848,7 +1059,8 @@
       "copies": {
         "homehub": "src/lib/db-write-batch.ts",
         "familee": "src/lib/db-write-batch.ts",
-        "finapp": "src/lib/db-write-batch.ts"
+        "finapp": "src/lib/db-write-batch.ts",
+        "fitapp": "src/lib/db-write-batch.ts"
       },
       "sha256": "b99f1533184b36bd09a1e12e34b77bd0af89664de4e3579ba3f536b48e4c29da"
     },
@@ -858,7 +1070,8 @@
       "copies": {
         "homehub": "src/lib/db-write.ts",
         "familee": "src/lib/db-write.ts",
-        "finapp": "src/lib/db-write.ts"
+        "finapp": "src/lib/db-write.ts",
+        "fitapp": "src/lib/db-write.ts"
       }
     },
     {
@@ -866,7 +1079,8 @@
       "copies": {
         "homehub": "src/lib/delivery-providers.ts",
         "familee": "src/lib/delivery-providers.ts",
-        "finapp": "src/lib/delivery-providers.ts"
+        "finapp": "src/lib/delivery-providers.ts",
+        "fitapp": "src/lib/delivery-providers.ts"
       },
       "sha256": "37a2c1c883b491159c6b5b332121adeb1f7f7b76ff7e46c9c994a076c6bdd698"
     },
@@ -876,7 +1090,8 @@
       "copies": {
         "homehub": "src/lib/env-parsers.mjs",
         "familee": "src/lib/env-parsers.mjs",
-        "finapp": "src/lib/env-parsers.mjs"
+        "finapp": "src/lib/env-parsers.mjs",
+        "fitapp": "src/lib/env-parsers.mjs"
       }
     },
     {
@@ -885,14 +1100,16 @@
       "copies": {
         "homehub": "src/lib/focus-trap.ts",
         "familee": "src/lib/focus-trap.ts",
-        "finapp": "src/lib/focus-trap.ts"
+        "finapp": "src/lib/focus-trap.ts",
+        "fitapp": "src/lib/focus-trap.ts"
       }
     },
     {
       "id": "src/lib/ical-text.ts",
       "copies": {
         "familee": "src/lib/ical-text.ts",
-        "finapp": "src/lib/ical-text.ts"
+        "finapp": "src/lib/ical-text.ts",
+        "fitapp": "src/lib/ical-text.ts"
       },
       "sha256": "80750a3e343c6ba0bae8b3b380c12c37fc91df67fe0a269099a5285cb4ced5e4"
     },
@@ -901,7 +1118,8 @@
       "copies": {
         "homehub": "src/lib/image-content.ts",
         "familee": "src/lib/image-content.ts",
-        "finapp": "src/lib/image-content.ts"
+        "finapp": "src/lib/image-content.ts",
+        "fitapp": "src/lib/image-content.ts"
       },
       "sha256": "81ce965d14a510c67881eb5276a4911b6cf6f7e4b7681a05662dc50a47e9e10d"
     },
@@ -911,7 +1129,8 @@
       "copies": {
         "homehub": "src/lib/invite-lease.ts",
         "familee": "src/lib/invite-lease.ts",
-        "finapp": "src/lib/invite-lease.ts"
+        "finapp": "src/lib/invite-lease.ts",
+        "fitapp": "src/lib/invite-lease.ts"
       }
     },
     {
@@ -919,7 +1138,8 @@
       "copies": {
         "homehub": "src/lib/mutation-origin-policy.ts",
         "familee": "src/lib/mutation-origin-policy.ts",
-        "finapp": "src/lib/mutation-origin-policy.ts"
+        "finapp": "src/lib/mutation-origin-policy.ts",
+        "fitapp": "src/lib/mutation-origin-policy.ts"
       },
       "sha256": "83df1b8433215fe1eaf4d90f0e9926cb9d604b7e5fa7abb0e8d975a79051a0a3"
     },
@@ -928,7 +1148,8 @@
       "copies": {
         "homehub": "src/lib/notification-gateway-core.ts",
         "familee": "src/lib/notification-gateway-core.ts",
-        "finapp": "src/lib/notification-gateway-core.ts"
+        "finapp": "src/lib/notification-gateway-core.ts",
+        "fitapp": "src/lib/notification-gateway-core.ts"
       },
       "sha256": "ba3c8b4a9da9c089200c5ce67fba8ec56394a3a640f9123a944a940b8aa70c24"
     },
@@ -937,7 +1158,8 @@
       "copies": {
         "homehub": "src/lib/notification-targets.ts",
         "familee": "src/lib/notification-targets.ts",
-        "finapp": "src/lib/notification-targets.ts"
+        "finapp": "src/lib/notification-targets.ts",
+        "fitapp": "src/lib/notification-targets.ts"
       },
       "sha256": "700ee67944a660199b1213c6e16ff6667be8e74ee39a78a032e8ac85ef2ed033"
     },
@@ -946,7 +1168,8 @@
       "copies": {
         "homehub": "src/lib/oidc-profile.ts",
         "familee": "src/lib/oidc-profile.ts",
-        "finapp": "src/lib/oidc-profile.ts"
+        "finapp": "src/lib/oidc-profile.ts",
+        "fitapp": "src/lib/oidc-profile.ts"
       },
       "sha256": "061c0be55355c107aead64299a4a97d065f015424e9c91528f902e0034ad5f71"
     },
@@ -955,16 +1178,18 @@
       "copies": {
         "homehub": "src/lib/profile-api.ts",
         "familee": "src/lib/profile-api.ts",
-        "finapp": "src/lib/profile-api.ts"
+        "finapp": "src/lib/profile-api.ts",
+        "fitapp": "src/lib/profile-api.ts"
       },
-      "sha256": "a1868fb63b3e0f6f109936d28116bac6226768f46e5ed26544599ef12e09b671"
+      "sha256": "514f61a8c3c1223aa5c4ce06d376969c7c4c74b0aa3f031088456709f9dc6c17"
     },
     {
       "id": "src/lib/profile-auth-api.ts",
       "copies": {
         "homehub": "src/lib/profile-auth-api.ts",
         "familee": "src/lib/profile-auth-api.ts",
-        "finapp": "src/lib/profile-auth-api.ts"
+        "finapp": "src/lib/profile-auth-api.ts",
+        "fitapp": "src/lib/profile-auth-api.ts"
       },
       "sha256": "c8b08277daf46603012691583b0d27b81f435ed07c3c9c9e8f277532ef7eb5bc"
     },
@@ -973,16 +1198,18 @@
       "copies": {
         "familee": "src/lib/profile-contract.ts",
         "finapp": "src/lib/profile-contract.ts",
-        "homehub": "src/lib/profile-contract.ts"
+        "homehub": "src/lib/profile-contract.ts",
+        "fitapp": "src/lib/profile-contract.ts"
       },
-      "sha256": "c108bdcdf1612bfc9d9c75f97bcf22483b6376bd7d8915136b4e5897f6fa04d5"
+      "sha256": "376657dcc3c4a1525d8fb8a1ad7f26b95f2b66aeb0e3500d39414e22a04c182a"
     },
     {
       "id": "src/lib/profile-delivery-api.ts",
       "copies": {
         "homehub": "src/lib/profile-delivery-api.ts",
         "familee": "src/lib/profile-delivery-api.ts",
-        "finapp": "src/lib/profile-delivery-api.ts"
+        "finapp": "src/lib/profile-delivery-api.ts",
+        "fitapp": "src/lib/profile-delivery-api.ts"
       },
       "sha256": "7359626c1c9bcfed2ab3abccce50abd2f55a69583ca62a7691eefa930e1d3ff4"
     },
@@ -991,7 +1218,8 @@
       "copies": {
         "homehub": "src/lib/profile-delivery-store.ts",
         "familee": "src/lib/profile-delivery-store.ts",
-        "finapp": "src/lib/profile-delivery-store.ts"
+        "finapp": "src/lib/profile-delivery-store.ts",
+        "fitapp": "src/lib/profile-delivery-store.ts"
       },
       "sha256": "a82cac3b4c6c957709bf606a10df4ffed821c7ec56c16159b95279303da1ab50"
     },
@@ -1000,7 +1228,8 @@
       "copies": {
         "homehub": "src/lib/profile-key-api.ts",
         "familee": "src/lib/profile-key-api.ts",
-        "finapp": "src/lib/profile-key-api.ts"
+        "finapp": "src/lib/profile-key-api.ts",
+        "fitapp": "src/lib/profile-key-api.ts"
       },
       "sha256": "03d84f5f487f3c9f4941c21100b69e6630859911adf69447b5764df6f6b58078"
     },
@@ -1010,7 +1239,8 @@
       "copies": {
         "homehub": "src/lib/proxy-ip.ts",
         "familee": "src/lib/proxy-ip.ts",
-        "finapp": "src/lib/proxy-ip.ts"
+        "finapp": "src/lib/proxy-ip.ts",
+        "fitapp": "src/lib/proxy-ip.ts"
       }
     },
     {
@@ -1019,7 +1249,8 @@
       "copies": {
         "homehub": "src/lib/rate-limit-store.ts",
         "familee": "src/lib/rate-limit-store.ts",
-        "finapp": "src/lib/rate-limit-store.ts"
+        "finapp": "src/lib/rate-limit-store.ts",
+        "fitapp": "src/lib/rate-limit-store.ts"
       }
     },
     {
@@ -1027,7 +1258,8 @@
       "copies": {
         "homehub": "src/lib/release-client.ts",
         "familee": "src/lib/release-client.ts",
-        "finapp": "src/lib/release-client.ts"
+        "finapp": "src/lib/release-client.ts",
+        "fitapp": "src/lib/release-client.ts"
       },
       "sha256": "2283105232d163810fe3d97f8540dce69e48b4f773bd08f3a7285327bf6c7488"
     },
@@ -1036,7 +1268,8 @@
       "copies": {
         "homehub": "src/lib/release-version.ts",
         "familee": "src/lib/release-version.ts",
-        "finapp": "src/lib/release-version.ts"
+        "finapp": "src/lib/release-version.ts",
+        "fitapp": "src/lib/release-version.ts"
       },
       "sha256": "ba2ab99cb1f46d5b02e21c16cccd4d4316c5561781844990eefd0d437b8472d0"
     },
@@ -1045,7 +1278,8 @@
       "copies": {
         "homehub": "src/lib/safe-next.ts",
         "familee": "src/lib/safe-next.ts",
-        "finapp": "src/lib/safe-next.ts"
+        "finapp": "src/lib/safe-next.ts",
+        "fitapp": "src/lib/safe-next.ts"
       },
       "sha256": "5b6bdee27d223c502a9167b26813d902e309b195b7c520d31fbfa0bdfe048801"
     },
@@ -1054,7 +1288,8 @@
       "copies": {
         "homehub": "src/lib/secret-crypto.mjs",
         "familee": "src/lib/secret-crypto.mjs",
-        "finapp": "src/lib/secret-crypto.mjs"
+        "finapp": "src/lib/secret-crypto.mjs",
+        "fitapp": "src/lib/secret-crypto.mjs"
       },
       "sha256": "56e561a98a03f7f9bb8f5e433101af5bfeccc6e63d154d17be0ad97e8053aa8c"
     },
@@ -1064,14 +1299,16 @@
       "copies": {
         "homehub": "src/lib/security-headers.mjs",
         "familee": "src/lib/security-headers.mjs",
-        "finapp": "src/lib/security-headers.mjs"
+        "finapp": "src/lib/security-headers.mjs",
+        "fitapp": "src/lib/security-headers.mjs"
       }
     },
     {
       "id": "src/lib/server/http-fetch.ts",
       "copies": {
         "familee": "src/lib/server/http-fetch.ts",
-        "finapp": "src/lib/server/http-fetch.ts"
+        "finapp": "src/lib/server/http-fetch.ts",
+        "fitapp": "src/lib/server/http-fetch.ts"
       },
       "sha256": "f8dee8cf89220129953b55a8bd6155c686ca9cf1da9fc3217694f003141940a4"
     },
@@ -1079,7 +1316,8 @@
       "id": "src/lib/server/ssrf.ts",
       "copies": {
         "familee": "src/lib/server/ssrf.ts",
-        "finapp": "src/lib/server/ssrf.ts"
+        "finapp": "src/lib/server/ssrf.ts",
+        "fitapp": "src/lib/server/ssrf.ts"
       },
       "sha256": "eb0a1895b50726b00bbf2084a36fb0fdba7cf68f6e5d0fd61ba2ee3a4ddce66c"
     },
@@ -1089,7 +1327,8 @@
       "copies": {
         "homehub": "src/lib/shell-types.ts",
         "familee": "src/lib/shell-types.ts",
-        "finapp": "src/lib/shell-types.ts"
+        "finapp": "src/lib/shell-types.ts",
+        "fitapp": "src/lib/shell-types.ts"
       }
     },
     {
@@ -1097,7 +1336,8 @@
       "copies": {
         "homehub": "src/lib/shoutrrr-delivery.ts",
         "familee": "src/lib/shoutrrr-delivery.ts",
-        "finapp": "src/lib/shoutrrr-delivery.ts"
+        "finapp": "src/lib/shoutrrr-delivery.ts",
+        "fitapp": "src/lib/shoutrrr-delivery.ts"
       },
       "sha256": "e0bfae2bcb62c0540a484bbaa9b4dc70da0c740ce144d8b4389bd8efe82bce21"
     },
@@ -1107,7 +1347,8 @@
       "copies": {
         "homehub": "src/lib/sql-errors.ts",
         "familee": "src/lib/sql-errors.ts",
-        "finapp": "src/lib/sql-errors.ts"
+        "finapp": "src/lib/sql-errors.ts",
+        "fitapp": "src/lib/sql-errors.ts"
       }
     },
     {
@@ -1116,7 +1357,8 @@
       "copies": {
         "homehub": "src/lib/state-key.ts",
         "familee": "src/lib/state-key.ts",
-        "finapp": "src/lib/state-key.ts"
+        "finapp": "src/lib/state-key.ts",
+        "fitapp": "src/lib/state-key.ts"
       }
     },
     {
@@ -1125,7 +1367,8 @@
       "copies": {
         "homehub": "src/lib/ui-layers.ts",
         "familee": "src/lib/ui-layers.ts",
-        "finapp": "src/lib/ui-layers.ts"
+        "finapp": "src/lib/ui-layers.ts",
+        "fitapp": "src/lib/ui-layers.ts"
       }
     },
     {
@@ -1134,7 +1377,8 @@
       "copies": {
         "homehub": "src/lib/use-dismissable.ts",
         "familee": "src/lib/use-dismissable.ts",
-        "finapp": "src/lib/use-dismissable.ts"
+        "finapp": "src/lib/use-dismissable.ts",
+        "fitapp": "src/lib/use-dismissable.ts"
       }
     },
     {
@@ -1142,7 +1386,8 @@
       "copies": {
         "familee": "src/lib/utils.ts",
         "finapp": "src/lib/utils.ts",
-        "homehub": "src/lib/utils.ts"
+        "homehub": "src/lib/utils.ts",
+        "fitapp": "src/lib/utils.ts"
       },
       "sha256": "563831aacec9be91e4e4e1252c4cd7713a1d43bcf6b69fee028104262db47b15"
     },
@@ -1151,28 +1396,31 @@
       "copies": {
         "homehub": "src/lib/web-push-delivery.ts",
         "familee": "src/lib/web-push-delivery.ts",
-        "finapp": "src/lib/web-push-delivery.ts"
+        "finapp": "src/lib/web-push-delivery.ts",
+        "fitapp": "src/lib/web-push-delivery.ts"
       },
       "sha256": "f4e792c3e9caa6357796d3e3768ef7bb12729b5b48f7895835f195c842c49625"
     },
     {
       "id": "suite-source-checker",
-      "sha256": "1d825275cac50e98462c4b798c34a283f4b71ff26f69d64da4612d9f0200f711",
+      "sha256": "58d90e4036485cf53fe7873c27b85da7161621900b34c0c96216fe46bf892bf6",
       "copies": {
         "homehub": "scripts/check-suite.mjs",
         "familee": "scripts/check-suite.mjs",
         "finapp": "scripts/check-suite.mjs",
-        "homebro": "scripts/check-suite.mjs"
+        "homebro": "scripts/check-suite.mjs",
+        "fitapp": "scripts/check-suite.mjs"
       }
     },
     {
       "id": "suite-source-contract",
-      "sha256": "4d930b3dc5b2d7167f8b083f52acc2dc5e245d9fdd4900a9d8fc66f8d76e02cb",
+      "sha256": "e128bc19b155287a6c543c2609ee52d310c1fae2ae5d9f46f56e47bb9e55bc09",
       "copies": {
         "homehub": "tests/suite-sync.test.mjs",
         "familee": "tests/suite-sync.test.mjs",
         "finapp": "tests/suite-sync.test.mjs",
-        "homebro": "tests/suite-sync.test.mjs"
+        "homebro": "tests/suite-sync.test.mjs",
+        "fitapp": "tests/suite-sync.test.mjs"
       }
     },
     {
@@ -1181,7 +1429,8 @@
       "copies": {
         "homehub": "tests/db-core-contract.mjs",
         "familee": "tests/db-core-contract.mjs",
-        "finapp": "tests/db-core-contract.mjs"
+        "finapp": "tests/db-core-contract.mjs",
+        "fitapp": "tests/db-core-contract.mjs"
       }
     },
     {
@@ -1190,7 +1439,8 @@
       "copies": {
         "homehub": "tests/db-core.test.ts",
         "familee": "tests/db-core.test.ts",
-        "finapp": "tests/db-core.test.ts"
+        "finapp": "tests/db-core.test.ts",
+        "fitapp": "tests/db-core.test.ts"
       }
     },
     {
@@ -1199,7 +1449,8 @@
       "copies": {
         "homehub": "tests/db-result.test.ts",
         "familee": "tests/db-result.test.ts",
-        "finapp": "tests/db-result.test.ts"
+        "finapp": "tests/db-result.test.ts",
+        "fitapp": "tests/db-result.test.ts"
       }
     },
     {
@@ -1208,7 +1459,8 @@
       "copies": {
         "homehub": "tests/dom-fixture.mjs",
         "familee": "tests/dom-fixture.mjs",
-        "finapp": "tests/dom-fixture.mjs"
+        "finapp": "tests/dom-fixture.mjs",
+        "fitapp": "tests/dom-fixture.mjs"
       }
     },
     {
@@ -1217,16 +1469,18 @@
       "copies": {
         "homehub": "tests/env-contract-vectors.mjs",
         "familee": "tests/env-contract-vectors.mjs",
-        "finapp": "tests/env-contract-vectors.mjs"
+        "finapp": "tests/env-contract-vectors.mjs",
+        "fitapp": "tests/env-contract-vectors.mjs"
       }
     },
     {
       "id": "tests/env.test.ts",
-      "sha256": "a1f81d84dae2ba01504d638185e0f0aebf5298e3de4c51f0c01ab39413168050",
+      "sha256": "0388f0b4c6be0119a5549a8f070000b0ea158abcd0fc3a4f142ea35e39a02639",
       "copies": {
         "homehub": "tests/env.test.ts",
         "familee": "tests/env.test.ts",
-        "finapp": "tests/env.test.ts"
+        "finapp": "tests/env.test.ts",
+        "fitapp": "tests/env.test.ts"
       }
     },
     {
@@ -1235,16 +1489,18 @@
       "copies": {
         "homehub": "tests/i18n-core.test.ts",
         "familee": "tests/i18n-core.test.ts",
-        "finapp": "tests/i18n-core.test.ts"
+        "finapp": "tests/i18n-core.test.ts",
+        "fitapp": "tests/i18n-core.test.ts"
       }
     },
     {
       "id": "tests/invite-driver-contract.mjs",
-      "sha256": "59d97a925947ec554f43131149541966347027423e503637b0276a7293827596",
+      "sha256": "fa79011d6c7a355e299060190215ff27c972a44f2eade05ffa811587b52c3914",
       "copies": {
         "homehub": "tests/invite-driver-contract.mjs",
         "familee": "tests/invite-driver-contract.mjs",
-        "finapp": "tests/invite-driver-contract.mjs"
+        "finapp": "tests/invite-driver-contract.mjs",
+        "fitapp": "tests/invite-driver-contract.mjs"
       }
     },
     {
@@ -1253,7 +1509,8 @@
       "copies": {
         "homehub": "tests/invite-lease.test.ts",
         "familee": "tests/invite-lease.test.ts",
-        "finapp": "tests/invite-lease.test.ts"
+        "finapp": "tests/invite-lease.test.ts",
+        "fitapp": "tests/invite-lease.test.ts"
       }
     },
     {
@@ -1262,7 +1519,8 @@
       "copies": {
         "homehub": "tests/invite-pause.mjs",
         "familee": "tests/invite-pause.mjs",
-        "finapp": "tests/invite-pause.mjs"
+        "finapp": "tests/invite-pause.mjs",
+        "fitapp": "tests/invite-pause.mjs"
       }
     },
     {
@@ -1279,7 +1537,8 @@
       "copies": {
         "homehub": "tests/loader.mjs",
         "familee": "tests/loader.mjs",
-        "finapp": "tests/loader.mjs"
+        "finapp": "tests/loader.mjs",
+        "fitapp": "tests/loader.mjs"
       }
     },
     {
@@ -1287,7 +1546,8 @@
       "copies": {
         "homehub": "tests/profile-delivery.test.ts",
         "familee": "tests/profile-delivery.test.ts",
-        "finapp": "tests/profile-delivery.test.ts"
+        "finapp": "tests/profile-delivery.test.ts",
+        "fitapp": "tests/profile-delivery.test.ts"
       },
       "sha256": "621808c5ab3467746f7b00fb5523b7428694bd21f71c479d3b5915090ef35ec3"
     },
@@ -1296,7 +1556,8 @@
       "copies": {
         "homehub": "tests/profile-transport.test.ts",
         "familee": "tests/profile-transport.test.ts",
-        "finapp": "tests/profile-transport.test.ts"
+        "finapp": "tests/profile-transport.test.ts",
+        "fitapp": "tests/profile-transport.test.ts"
       },
       "sha256": "8e08e6705578df73e05830e0beecde6da39b8652d5731555603fe9934b7efc2c"
     },
@@ -1306,7 +1567,8 @@
       "copies": {
         "homehub": "tests/proxy-ip.test.ts",
         "familee": "tests/proxy-ip.test.ts",
-        "finapp": "tests/proxy-ip.test.ts"
+        "finapp": "tests/proxy-ip.test.ts",
+        "fitapp": "tests/proxy-ip.test.ts"
       }
     },
     {
@@ -1315,7 +1577,8 @@
       "copies": {
         "homehub": "tests/rate-limit-store.test.ts",
         "familee": "tests/rate-limit-store.test.ts",
-        "finapp": "tests/rate-limit-store.test.ts"
+        "finapp": "tests/rate-limit-store.test.ts",
+        "fitapp": "tests/rate-limit-store.test.ts"
       }
     },
     {
@@ -1323,7 +1586,8 @@
       "copies": {
         "homehub": "tests/release-client.test.ts",
         "familee": "tests/release-client.test.ts",
-        "finapp": "tests/release-client.test.ts"
+        "finapp": "tests/release-client.test.ts",
+        "fitapp": "tests/release-client.test.ts"
       },
       "sha256": "65660b38bd353f763d30a7b68d22dae621ecf75961a20acac5da5026b7cd747d"
     },
@@ -1333,7 +1597,8 @@
         "homehub": "tests/release.test.mjs",
         "familee": "tests/release.test.mjs",
         "finapp": "tests/release.test.mjs",
-        "homebro": "tests/release.test.mjs"
+        "homebro": "tests/release.test.mjs",
+        "fitapp": "tests/release.test.mjs"
       },
       "sha256": "05f29ea09b4d1097bfeb26f1ab8a6aa2faec239f0748e04a6bf87034e643cd94"
     },
@@ -1343,7 +1608,8 @@
       "copies": {
         "homehub": "tests/resolve.mjs",
         "familee": "tests/resolve.mjs",
-        "finapp": "tests/resolve.mjs"
+        "finapp": "tests/resolve.mjs",
+        "fitapp": "tests/resolve.mjs"
       }
     },
     {
@@ -1351,7 +1617,8 @@
       "copies": {
         "homehub": "tests/runtime-env.test.mjs",
         "familee": "tests/runtime-env.test.mjs",
-        "finapp": "tests/runtime-env.test.mjs"
+        "finapp": "tests/runtime-env.test.mjs",
+        "fitapp": "tests/runtime-env.test.mjs"
       },
       "sha256": "133b628f2bda5a0c20a5ec1ac5da9817730fea30cf4b77db4739e1e0688f874f"
     },
@@ -1360,7 +1627,8 @@
       "copies": {
         "homehub": "tests/safe-next.test.ts",
         "familee": "tests/safe-next.test.ts",
-        "finapp": "tests/safe-next.test.ts"
+        "finapp": "tests/safe-next.test.ts",
+        "fitapp": "tests/safe-next.test.ts"
       },
       "sha256": "2989ece19fd041b5ce513645215bf620de26b310c8708eff0787c52fc309d956"
     },
@@ -1378,7 +1646,8 @@
       "copies": {
         "homehub": "tests/shell-controls.test.ts",
         "familee": "tests/shell-controls.test.ts",
-        "finapp": "tests/shell-controls.test.ts"
+        "finapp": "tests/shell-controls.test.ts",
+        "fitapp": "tests/shell-controls.test.ts"
       }
     },
     {
@@ -1386,7 +1655,8 @@
       "copies": {
         "homehub": "tests/stage-drivers.test.mjs",
         "familee": "tests/stage-drivers.test.mjs",
-        "finapp": "tests/stage-drivers.test.mjs"
+        "finapp": "tests/stage-drivers.test.mjs",
+        "fitapp": "tests/stage-drivers.test.mjs"
       },
       "sha256": "9877fb790c653509874165d552c9133168622613a5eb2986bbf46ff630732436"
     },
@@ -1396,7 +1666,8 @@
       "copies": {
         "homehub": "tests/test-environment.mjs",
         "familee": "tests/test-environment.mjs",
-        "finapp": "tests/test-environment.mjs"
+        "finapp": "tests/test-environment.mjs",
+        "fitapp": "tests/test-environment.mjs"
       }
     },
     {
@@ -1405,7 +1676,8 @@
       "copies": {
         "homehub": "tests/test-harness.test.mjs",
         "familee": "tests/test-harness.test.mjs",
-        "finapp": "tests/test-harness.test.mjs"
+        "finapp": "tests/test-harness.test.mjs",
+        "fitapp": "tests/test-harness.test.mjs"
       }
     },
     {
@@ -1414,7 +1686,8 @@
       "copies": {
         "homehub": "tests/ui-core.test.ts",
         "familee": "tests/ui-core.test.ts",
-        "finapp": "tests/ui-core.test.ts"
+        "finapp": "tests/ui-core.test.ts",
+        "fitapp": "tests/ui-core.test.ts"
       }
     },
     {
@@ -1422,7 +1695,8 @@
       "copies": {
         "homehub": "tools/shoutrrr/go.mod",
         "familee": "tools/shoutrrr/go.mod",
-        "finapp": "tools/shoutrrr/go.mod"
+        "finapp": "tools/shoutrrr/go.mod",
+        "fitapp": "tools/shoutrrr/go.mod"
       },
       "sha256": "f7c6b098b2d5defa9bf297f796096bdd82d6987edcc38b48e7281c2a2cb9700f"
     },
@@ -1431,7 +1705,8 @@
       "copies": {
         "homehub": "tools/shoutrrr/go.sum",
         "familee": "tools/shoutrrr/go.sum",
-        "finapp": "tools/shoutrrr/go.sum"
+        "finapp": "tools/shoutrrr/go.sum",
+        "fitapp": "tools/shoutrrr/go.sum"
       },
       "sha256": "e0e81cea6aeb2f3c95c641fded6b274a79f0fdf354a5bd23475af6fe9d45501e"
     },
@@ -1440,7 +1715,8 @@
       "copies": {
         "homehub": "tools/shoutrrr/main.go",
         "familee": "tools/shoutrrr/main.go",
-        "finapp": "tools/shoutrrr/main.go"
+        "finapp": "tools/shoutrrr/main.go",
+        "fitapp": "tools/shoutrrr/main.go"
       },
       "sha256": "97faf04e1517b80a217a8010b13f752dbd16f04724fcb27aff88cf372cacaaab"
     },
@@ -1449,9 +1725,90 @@
       "copies": {
         "homehub": "tools/shoutrrr/main_test.go",
         "familee": "tools/shoutrrr/main_test.go",
-        "finapp": "tools/shoutrrr/main_test.go"
+        "finapp": "tools/shoutrrr/main_test.go",
+        "fitapp": "tools/shoutrrr/main_test.go"
       },
       "sha256": "4d7acb228cc59daad8ed507511e4b10a4fda5a4033c36bbc24a11cacce2664aa"
+    },
+    {
+      "id": ".github/workflows/suite-integration.yml",
+      "copies": {
+        "fitapp": ".github/workflows/suite-integration.yml",
+        "finapp": ".github/workflows/suite-integration.yml",
+        "homehub": ".github/workflows/suite-integration.yml",
+        "familee": ".github/workflows/suite-integration.yml",
+        "homebro": ".github/workflows/suite-integration.yml"
+      },
+      "sha256": "213ba07a5cf8cd549d4ba429c68135ecd90ab6d8c884a151a55d0c3c61ac0f2b"
+    },
+    {
+      "id": "scripts/test-browser-auth.mjs",
+      "copies": {
+        "fitapp": "scripts/test-browser-auth.mjs",
+        "finapp": "scripts/test-browser-auth.mjs",
+        "homehub": "scripts/test-browser-auth.mjs",
+        "familee": "scripts/test-browser-auth.mjs"
+      },
+      "sha256": "2f9e003f83986e606781dba0915d3c0fb99138c014fd0397299bae87b1f2e624"
+    },
+    {
+      "id": "src/components/auth/account-mail-form.tsx",
+      "copies": {
+        "fitapp": "src/components/auth/account-mail-form.tsx",
+        "finapp": "src/components/auth/account-mail-form.tsx",
+        "homehub": "src/components/auth/account-mail-form.tsx",
+        "familee": "src/components/auth/account-mail-form.tsx"
+      },
+      "sha256": "4d86dedd2646a36b4e24fa36ee72e5184356a2ebba53498824a564c491d9ed1f"
+    },
+    {
+      "id": "src/components/auth/reset-password-form.tsx",
+      "copies": {
+        "fitapp": "src/components/auth/reset-password-form.tsx",
+        "finapp": "src/components/auth/reset-password-form.tsx",
+        "homehub": "src/components/auth/reset-password-form.tsx",
+        "familee": "src/components/auth/reset-password-form.tsx"
+      },
+      "sha256": "db9e946bcf3b61b6ff02c82ccc33e1b4085d6438a2f25474ff3ffeb799f9c094"
+    },
+    {
+      "id": "src/components/settings/settings-anchor-focus.tsx",
+      "copies": {
+        "fitapp": "src/components/settings/settings-anchor-focus.tsx",
+        "finapp": "src/components/settings/settings-anchor-focus.tsx",
+        "homehub": "src/components/settings/settings-anchor-focus.tsx",
+        "familee": "src/components/settings/settings-anchor-focus.tsx"
+      },
+      "sha256": "352fa9b61a490a41790f5eacc7127badb8d241d7c250d70ad324b1ac0489982d"
+    },
+    {
+      "id": "src/lib/account-mail.ts",
+      "copies": {
+        "fitapp": "src/lib/account-mail.ts",
+        "finapp": "src/lib/account-mail.ts",
+        "homehub": "src/lib/account-mail.ts",
+        "familee": "src/lib/account-mail.ts"
+      },
+      "sha256": "6e513b9bae874d58ffe234b855ae539eb018838350f554ce81ef699890e132b0"
+    },
+    {
+      "id": "src/app/api/auth/account-mail/route.ts",
+      "copies": {
+        "fitapp": "src/app/api/auth/account-mail/route.ts",
+        "finapp": "src/app/api/auth/account-mail/route.ts",
+        "homehub": "src/app/api/auth/account-mail/route.ts",
+        "familee": "src/app/api/auth/account-mail/route.ts"
+      },
+      "sha256": "c7dcbbb044bb5960ca3daa64a7bb09bf9ec9939493995a551fa6c255acd938f6"
+    },
+    {
+      "id": "src/components/settings/settings-subpage.tsx",
+      "copies": {
+        "fitapp": "src/components/settings/settings-subpage.tsx",
+        "finapp": "src/components/settings/settings-subpage.tsx",
+        "homehub": "src/components/settings/settings-subpage.tsx"
+      },
+      "sha256": "e427dd1ce8ee52462be1d89db5c108b2ecb340606b4e59e5e9ce5018d29f2564"
     }
   ]
 }

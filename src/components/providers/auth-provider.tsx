@@ -34,9 +34,15 @@ interface AuthValue {
     trustDevice?: boolean,
   ) => Promise<AuthUser>;
   /** The first run: creates the administrator (only while the instance has no account). */
-  setup: (login: string, password: string, language: string) => Promise<void>;
+  setup: (login: string, email: string, password: string, language: string) => Promise<void>;
   /** Creates an account from an invitation link. */
-  acceptInvite: (code: string, login: string, password: string, language: string) => Promise<void>;
+  acceptInvite: (
+    code: string,
+    login: string,
+    email: string,
+    password: string,
+    language: string,
+  ) => Promise<void>;
   signOut: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -55,8 +61,8 @@ const AuthContext = createContext<AuthValue>({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [setupRequired, setSetupRequired] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const [setupRequired, setSetupRequired] = useState<boolean | null>(null);
 
   // The refresh cookie is the only way to learn who is signed in after a reload.
   useEffect(() => {
@@ -69,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // A network failure is not a logout: fetch rejects with TypeError, an auth rejection does not.
         if (active && !(error instanceof TypeError)) setUser(null);
       } finally {
-        if (active) setChecked(true);
+        if (active) setSessionChecked(true);
       }
     })();
     return () => {
@@ -80,14 +86,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     void (async () => {
+      let required = false;
       try {
-        const res = await fetch(`${API_BASE}/auth/setup-required`);
-        if (!res.ok) return;
-        const data = (await res.json()) as { required?: boolean };
-        if (active) setSetupRequired(Boolean(data.required));
+        const res = await fetch(`${API_BASE}/auth/setup-required`, { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as { required?: boolean };
+          required = data.required === true;
+        }
       } catch {
-        // The sign-in page says so if the instance cannot be reached.
+        // Keep sign-in available if the setup check fails.
       }
+      // A late response cannot reopen setup after successful registration or sign-in.
+      if (active) setSetupRequired((current) => current ?? required);
     })();
     return () => {
       active = false;
@@ -102,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (trustDevice !== undefined) body.trust_device = trustDevice;
       const data = await api<{ user: AuthUser }>("/auth/login", { method: "POST", body });
       setUser(data.user);
+      setSetupRequired(false);
       if (data.user?.language) {
         await rememberLocale(data.user.language);
         router.refresh();
@@ -111,15 +122,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
-  const setup = useCallback<AuthValue["setup"]>(async (login, password, language) => {
-    await api("/setup", { method: "POST", body: { login, password, language } });
+  const setup = useCallback<AuthValue["setup"]>(async (login, email, password, language) => {
+    await api("/setup", { method: "POST", body: { login, email, password, language } });
+    setSetupRequired(false);
   }, []);
 
   const acceptInvite = useCallback<AuthValue["acceptInvite"]>(
-    async (code, login, password, language) => {
+    async (code, login, email, password, language) => {
       await api(`/invite/${encodeURIComponent(code)}`, {
         method: "POST",
-        body: { login, password, language },
+        body: { login, email, password, language },
       });
     },
     [],
@@ -154,7 +166,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, checked, setupRequired, signIn, setup, acceptInvite, signOut, reload }}
+      value={{
+        user,
+        checked: sessionChecked && setupRequired !== null,
+        setupRequired: setupRequired === true,
+        signIn,
+        setup,
+        acceptInvite,
+        signOut,
+        reload,
+      }}
     >
       {children}
     </AuthContext.Provider>

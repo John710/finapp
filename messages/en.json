@@ -1,4 +1,12 @@
 {
+  "mobileNav": { "planning": "Planning", "planningShort": "Planning" },
+  "registration": {
+    "invitationEmailMismatch": "This invitation was issued to a different email address.",
+    "loginTaken": "This login is already taken.",
+    "invalidEmail": "Enter a valid email address.",
+    "emailTaken": "This email address is already in use.",
+    "invalidLogin": "Use 3 to 30 characters: Latin letters, digits, a period, or an underscore."
+  },
   "locale": {
     "name": "English"
   },
@@ -55,7 +63,7 @@
     "no_refresh_token": "No refresh token",
     "invalid_refresh_token": "Invalid refresh token",
     "invalid_current_password": "Invalid current password",
-    "password_too_short": "Password must be at least 8 characters",
+    "password_too_short": "Use a password with at least 12 characters.",
     "session_required_for_password_change": "A browser session is required to change the password. Sign in again and retry.",
     "session_not_found": "Session not found",
     "cannot_terminate_current": "Cannot terminate current session",
@@ -1244,7 +1252,7 @@
     "invite": "Accept invitation",
     "inviteHint": "Create your account to accept this invitation.",
     "reset": "Set a new password",
-    "resetHint": "Use the secure link provided by your administrator.",
+    "resetHint": "Use the secure link to choose a new password.",
     "name": "Display name",
     "email": "Email",
     "username": "Username",
@@ -1270,6 +1278,18 @@
     "useBackup": "Use backup code",
     "verificationFailed": "The verification code was not accepted.",
     "checkingInvitation": "Checking invitation…",
+    "expiredInvitation": "This invitation has expired.",
+    "usedInvitation": "This invitation has already been used.",
+    "invitationUnavailable": "The invitation check is temporarily unavailable.",
+    "retryInvitation": "Try again",
+    "changeAccountEmail": "Change email",
+    "recoverAccount": "Forgot your password?",
+    "newAccountEmail": "New email",
+    "sendAccountLink": "Send link",
+    "accountEmailLinkSent": "Check your mailbox to confirm the change.",
+    "accountResetLinkSent": "If this email has an account, you’ll receive a reset link.",
+    "accountResetInvalid": "The password reset link is invalid or expired.",
+    "accountResetPasswordLength": "This password is too long. Use fewer characters.",
     "invalidInvitation": "This invitation is invalid or has expired.",
     "accountCreated": "Account created."
   },

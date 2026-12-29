@@ -51,9 +51,15 @@ jobs:
       - run: npm ci --no-audit --fund=false
       - run: npm test
       - name: Production image (runs the application's production build)
-        run: docker build --tag suite-ci:test .
+        run: docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" --tag suite-ci:test .
       - name: Runtime permissions and health
         run: node scripts/test-container.mjs suite-ci:test
+      - name: Browser authentication and settings
+        if: needs.prepare.outputs.database == 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/suite-browser" --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/suite-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node scripts/test-browser-auth.mjs "$(node -p "require('./package.json').name")" suite-ci:test "$RUNNER_TEMP/suite-browser/node_modules/playwright/index.mjs"
   database-test:
     needs: prepare
     if: needs.prepare.outputs.database == 'true'
@@ -190,6 +196,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
           build-args: |
             APP_VERSION=${{ steps.ver.outputs.version }}
+            SOURCE_REVISION=${{ github.sha }}
             FAMILEE_VERSION=${{ steps.ver.outputs.version }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
 
