@@ -9,7 +9,6 @@ dist
 .env.*
 **/.env
 **/.env.*
-!.env.example
 data
 media
 backups
@@ -23,6 +22,9 @@ tests
 *.tsbuildinfo
 compose.server.yml
 .mcp.json
+.codex
+.cursor
+.agents
 .claude
 .dashboard
 .qoder

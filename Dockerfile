@@ -8,7 +8,7 @@ ARG TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /finapp-shoutrrr .
 
-FROM node:26-alpine AS base
+FROM node:26-alpine3.25 AS base
 RUN apk add --no-cache ca-certificates libc6-compat tini
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -42,12 +42,18 @@ ENV BETTER_AUTH_SECRET=build-only-placeholder-not-a-real-secret \
 ARG APP_VERSION=
 ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 RUN npm run build
+COPY --from=deps /drivers /drivers
+RUN node scripts/stage-standalone.mjs
 
-FROM base AS run
+FROM alpine:3.25 AS run
+RUN apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
+    addgroup -S -g 1000 node && adduser -S -D -u 1000 -G node node
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
 ARG SOURCE_REVISION=
 LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /app
 ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
     PORT=6253 \
     HOSTNAME=0.0.0.0
 # tini: PID 1 init that forwards signals and reaps zombies (the shoutrrr helper
@@ -61,17 +67,21 @@ COPY --from=notifications /finapp-shoutrrr /usr/local/bin/finapp-shoutrrr
 
 # The standalone output traces only what the server bundle actually imports.
 COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /standalone-runtime ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/messages ./messages
-COPY --from=build --chown=node:node /app/scripts ./scripts
+COPY --from=build --chown=node:node \
+    /app/scripts/entrypoint.mjs \
+    /app/scripts/runtime-env.mjs \
+    /app/scripts/runtime-start.mjs \
+    /app/scripts/migrate.mjs \
+    /app/scripts/migrate-secrets.mjs \
+    /app/scripts/secrets-migration.mjs ./scripts/
 COPY --from=build --chown=node:node /app/src/lib/env-parsers.mjs ./src/lib/env-parsers.mjs
 COPY --from=build --chown=node:node /app/src/lib/secret-crypto.mjs ./src/lib/secret-crypto.mjs
 COPY --from=build --chown=node:node /app/src/db/migrations-sqlite ./src/db/migrations-sqlite
 COPY --from=build --chown=node:node /app/src/db/migrations-pg ./src/db/migrations-pg
 COPY --from=build --chown=node:node /app/src/db/migrations-mysql ./src/db/migrations-mysql
-# The migrator's driver trees, staged in the deps stage (see there).
-COPY --from=deps --chown=node:node /drivers ./node_modules/
 RUN mkdir -p /app/data /app/.next/cache && chown -R node:node /app/data /app/.next/cache
 USER node
 VOLUME /app/data

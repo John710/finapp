@@ -89,7 +89,7 @@
         "finapp": ".dockerignore",
         "fitapp": ".dockerignore"
       },
-      "sha256": "4f203ba1a4049f20f4f66d2bb5c84fc278a437acf86b4c92018fcff5e323fc0b"
+      "sha256": "20d335a9aaedbd687e4f3b410e63772e86717a653a140607b52a7f409a8a42cb"
     },
     {
       "id": ".github/workflows/docker.yml",
@@ -508,6 +508,16 @@
         "fitapp": "scripts/stage-drivers.mjs"
       },
       "sha256": "57649b320402b90c43a575aa661a4e3ef9f8fd2a6ee73dcb79915fac1e3651d4"
+    },
+    {
+      "id": "scripts/stage-standalone.mjs",
+      "copies": {
+        "homehub": "scripts/stage-standalone.mjs",
+        "familee": "scripts/stage-standalone.mjs",
+        "finapp": "scripts/stage-standalone.mjs",
+        "fitapp": "scripts/stage-standalone.mjs"
+      },
+      "sha256": "0d545ab1afcb1c236f60f3c9e09125d30807e2646ff7e07bda27d0fa06449b8a"
     },
     {
       "id": "scripts/test-container.mjs",

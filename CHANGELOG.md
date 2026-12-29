@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Ship only the standalone runtime, required migrations and startup scripts in the container image.
+
 ## [1.7.0] - 2026-12-29
 
 - Add mobile tabs and quick entry for expenses, income and transfers.
@@ -73,7 +75,7 @@
 - Mutation Origin checks use the authenticated identity rather than the presence of an Authorization header. Personal API tokens cannot authorize cookie-backed session or linked-account operations, including requests carrying another user's cookie. Covered by 34 new authentication boundary regressions.
 - Outbound fetches follow the HomeHub redirect rules on every hop: addresses are
   SSRF-checked at connect time, caller headers never cross an origin boundary, and a
-  request body is never forwarded to another origin — CoinGecko and fiat rates go
+  request body is never forwarded to another origin вЂ” CoinGecko and fiat rates go
   through the guarded fetch too, instead of bare fetch by @John710
 - Attachment uploads are verified by raster magic bytes (the type stored is the type
   the bytes carry), and only verified images render inline when served by @John710
@@ -146,7 +148,7 @@
   - attachments modal per transaction (upload/list/download/delete)
   - budgets: optional category + tag chips target, tags shown on cards
   - categories: merge dialog (same-type target only)
-  - settings: new Access section — 2FA setup with QR, API tokens (plaintext
+  - settings: new Access section вЂ” 2FA setup with QR, API tokens (plaintext
   - login: 2FA code field appears on totp_required; api() propagates
   - viewer mode: mutating buttons hidden across all views, read-only banner,
   - service worker: offline app shell (network-first navigation,
@@ -216,7 +218,7 @@
 ### Features
 - Avatar, header profile menu, settings split, skeletons by @John710
   - profile: avatar upload (client-side resize to 256px, webp/jpeg) and removal
-  - header: avatar is now clickable — dropdown with theme, language and logout;
+  - header: avatar is now clickable вЂ” dropdown with theme, language and logout;
   - SettingsView (858 lines) split into section components:
   - skeleton loaders on every list screen (debts, budgets, categories,
 - User avatar storage and serving by @John710
