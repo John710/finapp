@@ -1630,7 +1630,7 @@
         "finapp": "tests/runtime-env.test.mjs",
         "fitapp": "tests/runtime-env.test.mjs"
       },
-      "sha256": "133b628f2bda5a0c20a5ec1ac5da9817730fea30cf4b77db4739e1e0688f874f"
+      "sha256": "15b74ecb58276a49d2b0e7d24f9826e8d022ba32778d794821bf91cad538cf14"
     },
     {
       "id": "tests/safe-next.test.ts",
@@ -1708,7 +1708,7 @@
         "finapp": "tools/shoutrrr/go.mod",
         "fitapp": "tools/shoutrrr/go.mod"
       },
-      "sha256": "f7c6b098b2d5defa9bf297f796096bdd82d6987edcc38b48e7281c2a2cb9700f"
+      "sha256": "b46f74c4aef8273452e0520b17a89817c30c1a5385a93fa5dcdf5403fff6eff0"
     },
     {
       "id": "tools/shoutrrr/go.sum",
@@ -1718,7 +1718,7 @@
         "finapp": "tools/shoutrrr/go.sum",
         "fitapp": "tools/shoutrrr/go.sum"
       },
-      "sha256": "e0e81cea6aeb2f3c95c641fded6b274a79f0fdf354a5bd23475af6fe9d45501e"
+      "sha256": "8a6834fc66c10981abac7840864ad765802e3041de2dab0c2fbb249131947964"
     },
     {
       "id": "tools/shoutrrr/main.go",

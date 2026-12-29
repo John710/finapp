@@ -145,7 +145,7 @@ describe("Docker file secrets and persisted keys", () => {
               error += value;
             });
             child.on("error", reject);
-            child.on("exit", (status) =>
+            child.on("close", (status) =>
               status === 0 ? resolve(output.trim()) : reject(new Error(error)),
             );
           }),

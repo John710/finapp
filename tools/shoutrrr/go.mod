@@ -1,15 +1,18 @@
 module suite-shoutrrr
 
-go 1.27
+go 1.27.5
 
-require github.com/nicholas-fedor/shoutrrr v0.27.0
+require github.com/nicholas-fedor/shoutrrr v0.29.0
 
 require (
-	github.com/eclipse/paho.golang v0.24.0 // indirect
-	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
+	github.com/coder/websocket v1.8.17 // indirect
+	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	github.com/nicholas-fedor/mqtt-client v0.2.0 // indirect
+	github.com/nicholas-fedor/mqtt-client/websocket v0.1.1 // indirect
+	github.com/yuin/goldmark/v2 v2.2.1 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect

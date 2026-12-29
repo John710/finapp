@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-29
+
+- Update npm and Shoutrrr dependencies, include the MCP server in Dependabot, and apply Alpine security updates at build time.
+- Use the upcoming installment schedule for debt reminders, with one reminder per unpaid installment.
 - Ship only the standalone runtime, required migrations and startup scripts in the container image.
 
 ## [1.7.0] - 2026-12-29

@@ -46,7 +46,7 @@ COPY --from=deps /drivers /drivers
 RUN node scripts/stage-standalone.mjs
 
 FROM alpine:3.25 AS run
-RUN apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libc6-compat libatomic libstdc++ tini && \
     addgroup -S -g 1000 node && adduser -S -D -u 1000 -G node node
 COPY --from=base /usr/local/bin/node /usr/local/bin/node
 ARG SOURCE_REVISION=
