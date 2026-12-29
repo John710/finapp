@@ -861,6 +861,7 @@
     "recurring_finished": "Регулярное правило завершено",
     "recurring_finished_body": "У правила \"{name}\" не осталось выплат — оно отключено",
     "debt_due_soon": "Приближается срок возврата долга",
+    "installment_due_soon_body": "Ближайший взнос по долгу «{name}» — {amount} {currency}, срок {date}.",
     "debt_due_soon_body": "Долг \"{name}\" необходимо вернуть до {date}",
     "budget_warning": "Бюджет почти исчерпан",
     "budget_warning_body": "По категории \"{category}\" достигнуто {percent}% от лимита",

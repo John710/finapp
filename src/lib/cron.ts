@@ -5,11 +5,12 @@
  * writes landed.
  */
 import Decimal from "decimal.js";
-import { and, eq, gt, isNotNull, lt, lte, ne } from "drizzle-orm";
+import { and, eq, gt, gte, isNotNull, lt, lte, ne, notExists } from "drizzle-orm";
 import cron from "node-cron";
 import { db } from "../db/index.ts";
 import { schema } from "../db/schema.ts";
 import { t } from "./i18n-server.ts";
+import { loadInstallmentOccurrences } from "./server/debt-payments";
 import { notify } from "./server/notify.ts";
 import { loadOccurrenceFlags, serverTodayText } from "./server/recurring-rules";
 import { bookDueRules } from "./server/recurring-run";
@@ -199,15 +200,61 @@ export function scheduleJobs(): void {
   // Daily at 09:00 — debt due date check.
   schedule("0 9 * * *", async () => {
     console.info("Running debt due date check");
-    const limit = shiftDays(todayText(), 3);
+    const today = todayText();
+    const limit = shiftDays(today, 3);
+    const { debts: debtTable, debtInstallments } = schema;
+    const owners = await db
+      .selectDistinct({ userId: debtTable.userId })
+      .from(debtTable)
+      .innerJoin(debtInstallments, eq(debtInstallments.debtId, debtTable.id))
+      .where(and(gte(debtInstallments.dueDate, today), lte(debtInstallments.dueDate, limit)));
+    for (const { userId } of owners) {
+      const lang = await getUserLang(userId);
+      for (const payment of await loadInstallmentOccurrences(userId, today, limit)) {
+        if (
+          payment.kind !== "debt_installment" ||
+          payment.user_id !== userId ||
+          payment.debt_type !== "borrow" ||
+          payment.installment_id === undefined ||
+          payment.amount === undefined ||
+          !payment.currency ||
+          payment.paid ||
+          payment.skipped
+        )
+          continue;
+        await notify(userId, {
+          type: "debt_due_soon",
+          title: t("notifications.debt_due_soon", {}, lang),
+          message: t(
+            "notifications.installment_due_soon_body",
+            {
+              name: payment.name ?? "",
+              amount: amountText(payment.amount),
+              currency: payment.currency,
+              date: payment.date,
+            },
+            lang,
+          ),
+          data: { entity_id: payment.debt_id, url: "/debts" },
+          channels: ["bell", "push", "shoutrrr"],
+          dedupeKey: `installment_due_soon:${payment.installment_id}:${payment.date}`,
+        });
+      }
+    }
     const debts = await db
       .select()
-      .from(schema.debts)
+      .from(debtTable)
       .where(
         and(
-          ne(schema.debts.status, "paid"),
-          isNotNull(schema.debts.dueDate),
-          lte(schema.debts.dueDate, limit),
+          ne(debtTable.status, "paid"),
+          isNotNull(debtTable.dueDate),
+          lte(debtTable.dueDate, limit),
+          notExists(
+            db
+              .select({ id: debtInstallments.id })
+              .from(debtInstallments)
+              .where(eq(debtInstallments.debtId, debtTable.id)),
+          ),
         ),
       );
     for (const debt of debts) {

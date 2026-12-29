@@ -861,6 +861,7 @@
     "recurring_finished": "Recurring rule finished",
     "recurring_finished_body": "\"{name}\" has no payments left and is now inactive",
     "debt_due_soon": "Debt due date approaching",
+    "installment_due_soon_body": "Payment for “{name}” is due on {date}: {amount} {currency}.",
     "debt_due_soon_body": "Debt \"{name}\" is due by {date}",
     "budget_warning": "Budget almost exhausted",
     "budget_warning_body": "Category \"{category}\" has reached {percent}% of the limit",
